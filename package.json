@@ -1,0 +1,46 @@
+{
+  "name": "areatrout-lures",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test 'lib/**/*.test.ts' 'src/**/*.test.ts' 'app/**/*.test.ts' 'scripts/**/*.test.ts'",
+    "batch": "tsx --env-file-if-exists=.env.local scripts/batch_enrich_lures.ts",
+    "art": "tsx --env-file-if-exists=.env.local scripts/art/generate.ts",
+    "images:optimize": "tsx scripts/optimize_images.ts",
+    "sync:affiliates": "tsx --env-file-if-exists=.env.local scripts/sync_affiliates.ts",
+    "catalog": "tsx scripts/catalog.ts"
+  },
+  "devDependencies": {
+    "@google/genai": "^3.7.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.0",
+    "google-auth-library": "^10.9.1",
+    "playwright-core": "1.65.2",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

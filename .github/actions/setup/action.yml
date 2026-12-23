@@ -1,0 +1,78 @@
+name: 'Setup Node.js, pnpm and caches'
+description: >-
+  .node-version の Node.js と package.json の pnpm を用意し、依存を入れる。
+  Node.js 本体・pnpm ストア・（任意で）Next.js のビルドキャッシュを actions/cache で使い回す。
+  先に actions/checkout を実行しておくこと。
+
+inputs:
+  install:
+    description: 'pnpm install --frozen-lockfile を実行するか'
+    default: 'true'
+  next-cache:
+    description: 'next build を実行するジョブで .next/cache を復元・保存するか'
+    default: 'false'
+  save-cache:
+    description: >-
+      キャッシュを保存するか。'false' にすると復元だけ行い、pnpm ストアもキャッシュしない。
+      AI が任意のコマンドを実行するジョブでは 'false' にする（書き換えられたキャッシュが
+      本番デプロイなど他のジョブに復元されるのを防ぐ）
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Read Node.js version
+      id: node
+      shell: bash
+      run: echo "version=$(tr -d '[:space:]' < .node-version)" >> "$GITHUB_OUTPUT"
+
+    # ランナーのツールキャッシュに無い版は setup-node が毎回 nodejs.org から落とす（約 10 秒）。
+    # 展開済みのフォルダをキャッシュしておくと、setup-node はダウンロードせずにそれを使う
+    - name: Cache Node.js binary
+      if: inputs.save-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.tool_cache }}/node/${{ steps.node.outputs.version }}
+        key: node-bin-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.version }}
+
+    - name: Restore Node.js binary (read-only)
+      if: inputs.save-cache != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.tool_cache }}/node/${{ steps.node.outputs.version }}
+        key: node-bin-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.version }}
+
+    - name: Setup pnpm (version from package.json packageManager)
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: '.node-version'
+        # setup-node は pnpm ストアを保存もするため、読み取り専用のときは使わない
+        cache: ${{ inputs.save-cache == 'true' && 'pnpm' || '' }}
+
+    - name: Install dependencies
+      if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    # Next.js（Turbopack）のビルドキャッシュ。ソースが同じなら完全一致、変わっていても
+    # 同じ依存の直近のキャッシュから温まった状態でビルドを始める
+    - name: Cache Next.js build
+      if: inputs.next-cache == 'true' && inputs.save-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.next/cache
+        key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('app/**', 'src/**', 'lib/**', 'data/**', 'public/**', 'next.config.js', 'tsconfig.json') }}
+        restore-keys: |
+          nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+    - name: Restore Next.js build cache (read-only)
+      if: inputs.next-cache == 'true' && inputs.save-cache != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.next/cache
+        key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('app/**', 'src/**', 'lib/**', 'data/**', 'public/**', 'next.config.js', 'tsconfig.json') }}
+        restore-keys: |
+          nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-

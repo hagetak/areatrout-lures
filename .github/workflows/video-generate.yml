@@ -1,0 +1,248 @@
+name: "Video: Generate Short Video"
+
+# 起動のしかた
+# - Issue に `video-slide`（ページ・添付素材のみ。安い）か `video-veo`（Veo の生成映像も上限本数まで混ぜる）ラベルを付ける
+# - そのラベルが付いた Issue に、リポジトリの管理者・共同編集者が `/video` 系のコメントをする
+#   （指示を書いた後、最後の行にコマンドだけを書く。文中の `/video` には反応しない）
+#     /video        台本を見直して判断（伸びにくいときだけ相談）
+#     /video go     相談せずに作る（AI の調整あり）
+#     /video as-is  書いた台本を変えずに作る
+on:
+  issues:
+    # 作成時にラベルを付けた場合も labeled が1回だけ発火する（opened と併用すると二重に動く）
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: short-video-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  short-video:
+    if: >-
+      (github.event_name == 'issues' &&
+        (github.event.label.name == 'video-slide' || github.event.label.name == 'video-veo')) ||
+      (github.event_name == 'issue_comment' &&
+        !github.event.issue.pull_request &&
+        contains(github.event.comment.body, '/video') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+        (contains(github.event.issue.labels.*.name, 'video-slide') || contains(github.event.issue.labels.*.name, 'video-veo')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      id-token: write # GCP への Workload Identity 連携（鍵ファイルを使わない）
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+        with:
+          install: 'false'
+          next-cache: 'true'
+
+      - name: Install dependencies (project, FFmpeg, Japanese fonts, rclone)
+        # ミラーの不調で止まったら打ち切る（普段は 30 秒ほど）
+        timeout-minutes: 5
+        run: |
+          # apt のミラーが止まっていても長く待たない（20 秒で打ち切り、3 回まで再試行）。推奨パッケージは入れない。
+          # apt と pnpm install は互いに依存しないので、apt を裏で動かして同時に進める
+          APT_OPTS="-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20"
+          APT_LOG="$RUNNER_TEMP/apt-install.log"
+          (
+            sudo apt-get update -q $APT_OPTS &&
+            sudo apt-get install -y -q --no-install-recommends $APT_OPTS ffmpeg fonts-noto-cjk rclone
+          ) > "$APT_LOG" 2>&1 &
+          APT_PID=$!
+          pnpm install --frozen-lockfile
+          if ! wait "$APT_PID"; then
+            cat "$APT_LOG"
+            echo "::error::FFmpeg / 日本語フォント / rclone のインストールに失敗しました"
+            exit 1
+          fi
+          tail -n 5 "$APT_LOG"
+
+      - name: Resolve command and mode
+        id: cmd
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const labels = context.payload.issue.labels.map((l) => l.name);
+            core.setOutput('mode', labels.includes('video-veo') ? 'veo' : 'slide');
+            let command = 'review';
+            if (context.eventName === 'issue_comment') {
+              // コマンドだけの行を探す（複数あれば最後）。lib/shortVideo.ts の parseVideoCommand と同じ規則
+              command = '';
+              for (const raw of context.payload.comment.body.split(/\r?\n/)) {
+                const m = /^\/video(?:\s+(\S+))?$/.exec(raw.trim().toLowerCase());
+                if (!m) continue;
+                const c = !m[1] ? 'review' : m[1] === 'go' ? 'go' : (m[1] === 'as-is' || m[1] === 'asis') ? 'as-is' : '';
+                if (c) command = c;
+              }
+              if (!command) { core.setOutput('skip', 'true'); return; }
+              await github.rest.reactions.createForIssueComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                comment_id: context.payload.comment.id, content: 'eyes',
+              });
+            }
+            core.setOutput('command', command);
+
+            // AI に渡すやり取り: 管理者・共同編集者と、このワークフロー自身（github-actions）のコメントだけ
+            // （第三者のコメントで AI の指示が書き換えられないようにする）
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number, per_page: 100,
+            });
+            const trusted = comments
+              .filter((c) => ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association) || c.user.login === 'github-actions[bot]')
+              .map((c) => ({ author: c.user.login, body: c.body ?? '', createdAt: c.created_at }));
+            require('fs').writeFileSync(`${process.env.RUNNER_TEMP}/issue-comments.json`, JSON.stringify(trusted));
+
+      # 既存の動画と切り口・フックが被らないよう、AI に渡す
+      - name: Collect existing videos
+        if: steps.cmd.outputs.skip != 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const n = await require('./.github/scripts/collect-existing-videos.cjs')({ github, context, out: `${process.env.RUNNER_TEMP}/existing-videos.json` });
+            core.info(`既存の動画の Issue: ${n} 件`);
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: steps.cmd.outputs.skip != 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      # video-veo でもページのシーンを混ぜられるので、どちらのモードでもビルドする
+      - name: Build site and serve it locally (for page capture)
+        if: steps.cmd.outputs.skip != 'true'
+        run: |
+          pnpm run build
+          (cd out && python3 -m http.server 3000 >/dev/null 2>&1 &)
+          sleep 2
+
+      - name: Generate short video
+        if: steps.cmd.outputs.skip != 'true'
+        # スクリプトは 20 分の予算で、作り直し・再試行を切り上げる
+        timeout-minutes: 25
+        env:
+          RUN_BUDGET_MIN: '20'
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCS_VIDEO_BUCKET: ${{ vars.GCS_VIDEO_BUCKET }}
+          GEMINI_MODEL: ${{ vars.VIDEO_GEMINI_MODEL }}
+          # 台本の採点・完成した動画の検査に使うモデル（未設定なら GEMINI_MODEL と同じ）
+          CRITIC_MODEL: ${{ vars.VIDEO_CRITIC_MODEL }}
+          VEO_MODEL: ${{ vars.VIDEO_VEO_MODEL }}
+          # video-veo のときに新しく生成する Veo の本数の上限（費用の上限）。既定 1。ライブラリの使い回しは数えない
+          VEO_MAX_CLIPS: ${{ vars.VIDEO_VEO_MAX_CLIPS }}
+          # 場面転換の効果音（SE）を有効にするか（既定オフ。true で有効）
+          VIDEO_ENABLE_SE: ${{ vars.VIDEO_ENABLE_SE }}
+          # Google Drive にもコピーするときのフォルダ名（結果にリンクの置き場所を作るだけ。鍵はこのステップに渡さない）
+          GDRIVE_VIDEO_FOLDER: ${{ vars.GDRIVE_VIDEO_FOLDER }}
+          # 非公開リポジトリで Issue の添付ファイルを取得するときだけ使う（issues: write / contents: read のみ）
+          GITHUB_TOKEN: ${{ github.token }}
+          VIDEO_MODE: ${{ steps.cmd.outputs.mode }}
+          VIDEO_COMMAND: ${{ steps.cmd.outputs.command }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_COMMENTS_FILE: ${{ runner.temp }}/issue-comments.json
+          EXISTING_VIDEOS_FILE: ${{ runner.temp }}/existing-videos.json
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LOCAL_BASE_URL: http://localhost:3000
+        run: pnpm exec tsx scripts/short-video/generate.ts
+
+      - name: Upload video
+        # 後の処理で失敗しても、できた動画は残す
+        if: always() && steps.cmd.outputs.skip != 'true' && hashFiles('.tmp-video/*.mp4') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: short-video-issue-${{ github.event.issue.number }}-run-${{ github.run_number }}
+          path: .tmp-video/*.mp4
+          retention-days: 30
+          # .tmp-video は「.」で始まるため、明示しないとアップロード対象から外れる
+          include-hidden-files: true
+
+      # Google Drive（マイドライブ/<GDRIVE_VIDEO_FOLDER>/）にもコピーする。Mac は Drive for desktop で Finder から、スマホは Drive アプリで見られる。
+      # 鍵（OAuth のトークン）はこのステップだけに渡す。スコープは drive.file（rclone が作ったファイルだけを触れる）。
+      # 失敗しても動画は Cloud Storage・Artifacts に残るので、全体は失敗にしない（結果のコメントにその旨を書く）
+      - name: Copy video to Google Drive
+        id: gdrive
+        if: always() && steps.cmd.outputs.skip != 'true' && vars.GDRIVE_VIDEO_FOLDER != '' && hashFiles('.tmp-video/*.mp4') != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          RCLONE_CONFIG_GDRIVE_TYPE: drive
+          RCLONE_CONFIG_GDRIVE_SCOPE: drive.file
+          RCLONE_CONFIG_GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          RCLONE_CONFIG_GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          RCLONE_CONFIG_GDRIVE_TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
+          FOLDER: ${{ vars.GDRIVE_VIDEO_FOLDER }}
+        run: |
+          if [ -z "$RCLONE_CONFIG_GDRIVE_TOKEN" ]; then
+            echo "::warning::Secret GDRIVE_RCLONE_TOKEN が未設定のため、Google Drive にはコピーしません"
+            exit 1
+          fi
+          file=$(ls -1 .tmp-video/*.mp4 | head -n 1)
+          name=$(basename "$file")
+          rclone copyto "$file" "gdrive:$FOLDER/$name" --retries 3 --stats-one-line -v
+          id=$(rclone lsjson "gdrive:$FOLDER" --files-only --include "/$name" | jq -r '.[0].ID // empty')
+          if [ -z "$id" ]; then
+            echo "::warning::コピーしたファイルが Drive で見つかりませんでした"
+            exit 1
+          fi
+          # 共有の設定は変えない（開けるのは Drive の持ち主だけ）
+          echo "https://drive.google.com/file/d/$id/view" > .tmp-video/gdrive-url.txt
+          echo "Google Drive: マイドライブ/$FOLDER/$name"
+
+      - name: Post result to the issue
+        if: steps.cmd.outputs.skip != 'true' && always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const hasComment = fs.existsSync('.tmp-video/comment.md');
+            const outcome = fs.existsSync('.tmp-video/outcome.json') ? JSON.parse(fs.readFileSync('.tmp-video/outcome.json', 'utf8')) : null;
+            // Google Drive のリンク（前のステップがコピーできたときだけファイルがある）
+            const driveUrl = fs.existsSync('.tmp-video/gdrive-url.txt') ? fs.readFileSync('.tmp-video/gdrive-url.txt', 'utf8').trim() : '';
+            const withDrive = (text) =>
+              text.replaceAll('{{GDRIVE_LINK}}', driveUrl ? `[📁 Google Drive で開く](${driveUrl})` : '（Google Drive へのコピーに失敗。実行ログを確認）');
+            const body = hasComment
+              ? withDrive(fs.readFileSync('.tmp-video/comment.md', 'utf8'))
+              : `⚠️ ショート動画の作成に失敗しました。\n\n- 実行ログ: ${process.env.RUN_URL}\n\n直したら \`/video\` とコメントすると再実行します。`;
+            const { data: comment } = await github.rest.issues.createComment({ owner, repo, issue_number, body });
+
+            // 本文の一番上の「現状」（点数・保存先・次にやること）を差し替える。本文のほかの部分は触らない。
+            // 実行中に本文が直されていることがあるので、最新の本文を取り直してから差し替える
+            const status = require('./.github/scripts/video-status.cjs');
+            const { data: current } = await github.rest.issues.get({ owner, repo, issue_number });
+            const next = fs.existsSync('.tmp-video/status.md')
+              ? status.upsert(current.body, withDrive(fs.readFileSync('.tmp-video/status.md', 'utf8').replaceAll('{{RESULT_COMMENT_URL}}', comment.html_url)))
+              : status.markFailed(current.body, process.env.RUN_URL);
+            if (next !== (current.body ?? '').replace(/\r\n/g, '\n')) {
+              await github.rest.issues.update({ owner, repo, issue_number, body: next });
+            }
+
+            const setLabel = async (name, on) => {
+              try {
+                if (on) await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [name] });
+                else await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+              } catch (e) { if (e.status !== 404) throw e; }
+            };
+            if (outcome) {
+              // video-done: 品質基準を満たした（投稿してよい） / video-draft: 作ったが基準に届かない（投稿しない）
+              await setLabel('video-needs-discussion', !outcome.rendered);
+              await setLabel('video-done', outcome.rendered && outcome.passed);
+              await setLabel('video-draft', outcome.rendered && !outcome.passed);
+            }

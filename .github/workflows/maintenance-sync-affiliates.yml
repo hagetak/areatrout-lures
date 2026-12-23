@@ -1,0 +1,75 @@
+name: "Maintenance: Sync Affiliates"
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_missing:
+        description: 'true の場合は rakutenItemCode 未設定のバリエーションのみ楽天API検索（false で全件の在庫・リンクを再検証）'
+        type: boolean
+        required: false
+        default: true
+      max_lures:
+        description: '1回の実行で楽天API同期を行う最大ルアー数（1リクエスト約1.1秒のため通常20〜50推奨）'
+        required: false
+        default: '50'
+      target_lures:
+        description: '特定ルアーのみ同期したい場合の slug（カンマ区切り、空欄なら全体対象）'
+        required: false
+        default: ''
+      dry_run:
+        description: 'true の場合は検索テストのみ実行し、ファイル更新・PR作成を行わない'
+        type: boolean
+        required: false
+        default: false
+  # 楽天APIキー登録後、定期実行したい場合はコメントアウトを解除
+  # schedule:
+  #   - cron: '0 19 * * 0' # 毎週月曜 04:00 JST
+
+jobs:
+  sync-affiliates:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+        with:
+          next-cache: 'true'
+
+      - name: Sync Amazon & Rakuten Affiliate Links
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          AMAZON_ASSOCIATE_TAG: ${{ vars.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG }}
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ vars.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID }}
+          RAKUTEN_REFERER: ${{ vars.RAKUTEN_REFERER }}
+          ONLY_MISSING: ${{ inputs.only_missing }}
+          MAX_LURES: ${{ inputs.max_lures }}
+          SYNC_TARGET_LURES: ${{ inputs.target_lures }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: pnpm exec tsx scripts/sync_affiliates.ts
+
+      - name: Verify Tests & Next.js Static Build
+        if: ${{ !inputs.dry_run }}
+        run: pnpm test && pnpm run build
+
+      - name: Create Pull Request
+        if: ${{ !inputs.dry_run }}
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          add-paths: |
+            data/lures.json
+          commit-message: "chore(affiliate): sync Amazon tag & Rakuten API affiliate links"
+          branch: "affiliate-sync/${{ github.run_id }}"
+          delete-branch: true
+          title: "🛒 アフィリエイトリンク同期（Amazon / 楽天API）(${{ github.run_id }})"
+          body: |
+            `scripts/sync_affiliates.ts` により Amazon アソシエイトタグ付与および楽天商品検索API（v20260701）の同期を実行し、`pnpm run build` の通過を確認しました。
+            - **only_missing:** `${{ inputs.only_missing }}`
+            - **max_lures:** `${{ inputs.max_lures }}`
+            - **target_lures:** `${{ inputs.target_lures || '(全体)' }}`

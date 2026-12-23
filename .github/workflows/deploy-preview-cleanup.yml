@@ -1,0 +1,118 @@
+name: "Deploy: Preview Cleanup (Cloudflare Pages)"
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "削除したいプレビューのブランチ名（main は削除不可）"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: cloudflare-pages-cleanup-${{ github.event.pull_request.number || inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup_preview:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete Cloudflare Pages preview deployments
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'areatrout-lures' }}
+          TARGET_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.event.pull_request.head.ref }}
+        with:
+          script: |
+            const token = (process.env.CF_TOKEN || '').trim();
+            const accountId = (process.env.CF_ACCOUNT || '').trim();
+            const project = (process.env.CF_PROJECT || 'areatrout-lures').trim();
+            const targetBranch = (process.env.TARGET_BRANCH || '').trim();
+
+            if (!token || !accountId) {
+              core.info('Cloudflare Secrets 未設定のため、プレビュー削除をスキップします。');
+              return;
+            }
+            if (!targetBranch || targetBranch === 'main' || targetBranch === 'master') {
+              core.info(`対象ブランチ "${targetBranch}" は削除対象外のためスキップします。`);
+              return;
+            }
+
+            const headers = {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            };
+            const base = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(project)}/deployments`;
+
+            // 対象ブランチに紐づく preview デプロイを全ページから収集（production は絶対に触らない）
+            const targets = [];
+            for (let page = 1; page <= 40; page++) {
+              const res = await fetch(`${base}?env=preview&page=${page}&per_page=25`, { headers });
+              const json = await res.json();
+              if (!res.ok || !json.success) {
+                throw new Error(`デプロイ一覧の取得に失敗: HTTP ${res.status} ${JSON.stringify(json.errors ?? json)}`);
+              }
+              const list = Array.isArray(json.result) ? json.result : [];
+              for (const d of list) {
+                const branch = d?.deployment_trigger?.metadata?.branch;
+                if (d?.environment === 'preview' && branch === targetBranch && d?.id) {
+                  targets.push(d.id);
+                }
+              }
+              const totalPages = json.result_info?.total_pages ?? 1;
+              if (list.length === 0 || page >= totalPages) break;
+            }
+
+            core.info(`ブランチ "${targetBranch}" のプレビューデプロイ: ${targets.length} 件`);
+
+            let deleted = 0;
+            const failed = [];
+            for (const id of targets) {
+              const res = await fetch(`${base}/${encodeURIComponent(id)}?force=true`, {
+                method: 'DELETE',
+                headers,
+              });
+              if (res.ok) {
+                deleted++;
+                core.info(`  削除完了: ${id}`);
+              } else {
+                const text = await res.text();
+                failed.push(`${id} (HTTP ${res.status}: ${text.slice(0, 200)})`);
+              }
+            }
+
+            // PR クローズ時は既存のプレビューコメントに削除済みを反映
+            if (context.payload.pull_request && deleted > 0) {
+              const marker = '<!-- cloudflare-pages-preview -->';
+              const { owner, repo } = context.repo;
+              const issue_number = context.payload.pull_request.number;
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number,
+                per_page: 100,
+              });
+              const existing = comments.find(
+                (c) => c.user?.login === 'github-actions[bot]' && c.body?.includes(marker)
+              );
+              if (existing) {
+                const body = [
+                  marker,
+                  '### Cloudflare Pages プレビュー',
+                  `- PR クローズに伴い、ブランチ \`${targetBranch}\` のプレビュー環境（${deleted} 件）を削除しました。`,
+                ].join('\n');
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              }
+            }
+
+            if (failed.length > 0) {
+              throw new Error(`一部のプレビュー削除に失敗しました:\n${failed.join('\n')}`);
+            }

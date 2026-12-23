@@ -1,0 +1,331 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ALL_BODY_MATERIALS,
+  ALL_BUOYANCIES,
+  ALL_CATEGORIES,
+  ALL_PRICE_RANGES,
+  LENGTH_DEFAULT,
+  WEIGHT_DEFAULT,
+  filterAndSortLures,
+  type LureFilterCriteria,
+} from './lureFilter';
+import type { BrandListItem, LureListItem } from './listData';
+import { parseJstDateKey } from './utils';
+
+const BRANDS: BrandListItem[] = [
+  { id: 'smith', name: 'SMITH', nameJa: 'スミス', slug: 'smith', priceRange: 'mid', description: '' },
+  { id: 'duo', name: 'DUO', nameJa: 'デュオ', slug: 'duo', priceRange: 'entry', description: '' },
+  { id: 'ito', name: 'ITO.CRAFT', nameJa: 'イトウクラフト', slug: 'ito', priceRange: 'high', description: '' },
+];
+
+const BRAND_PRICE_MAP = new Map(BRANDS.map((b) => [b.id, b.priceRange]));
+
+const LURES: LureListItem[] = [
+  {
+    id: 'smith-d-contact',
+    brandId: 'smith',
+    name: 'D-Contact',
+    nameJa: 'D-コンタクト',
+    slug: 'smith-d-contact',
+    category: 'minnow',
+    buoyancy: 'heavy-sinking',
+    bodyMaterial: 'plastic',
+    targetFish: ['yamame', 'iwana'],
+    swimRange: ['mid', 'deep'],
+    releaseYear: 2004,
+    tags: ['定番', '放流狙い'],
+    variations: [
+      { name: '50', lengthMm: 50, weightG: 4.5 },
+      { name: '63', lengthMm: 63, weightG: 7.0 },
+    ],
+  },
+  {
+    id: 'duo-ryuki',
+    brandId: 'duo',
+    name: 'Spearhead Ryuki',
+    nameJa: 'スピアヘッド リュウキ',
+    slug: 'duo-ryuki',
+    category: 'minnow',
+    buoyancy: 'sinking',
+    bodyMaterial: 'plastic',
+    targetFish: ['yamame', 'brown'],
+    swimRange: ['surface', 'mid'],
+    releaseDate: '2026-06-01',
+    releaseYear: 2026,
+    tags: ['定番', 'コスパ優秀'],
+    variations: [
+      { name: '45S', lengthMm: 45, weightG: 4.0 },
+      { name: '50F', lengthMm: 50, weightG: 2.8, buoyancy: 'floating' },
+      { name: '70S', lengthMm: 70, weightG: 7.5 },
+    ],
+  },
+  {
+    id: 'ito-bowie',
+    brandId: 'ito',
+    name: 'Bowie',
+    nameJa: 'ボウイ',
+    slug: 'ito-bowie',
+    category: 'minnow',
+    buoyancy: 'sinking',
+    bodyMaterial: 'balsa',
+    targetFish: ['iwana', 'tiger'],
+    releaseDate: '2026-06-01',
+    releaseYear: 2026,
+    tags: ['スレ対策'],
+    variations: [
+      { name: '42S', lengthMm: 42, weightG: 2.8 },
+      { name: '50S', lengthMm: 50, weightG: 4.0 },
+    ],
+  },
+];
+
+function createCriteria(overrides: Partial<LureFilterCriteria> = {}): LureFilterCriteria {
+  return {
+    selectedBrands: BRANDS.map((b) => b.id),
+    allBrandsCount: BRANDS.length,
+    selectedBuoyancies: ALL_BUOYANCIES,
+    selectedMaterials: ALL_BODY_MATERIALS,
+    selectedCategories: ALL_CATEGORIES,
+    selectedTargetFish: [],
+    selectedSwimRanges: [],
+    selectedPriceRanges: ALL_PRICE_RANGES,
+    selectedReleaseYears: [],
+    minReleaseYear: null,
+    maxReleaseYear: null,
+    selectedTags: [],
+    lengthRange: LENGTH_DEFAULT,
+    weightRange: WEIGHT_DEFAULT,
+    sortBy: 'recommended',
+    today: parseJstDateKey('2026-12-01'),
+    ...overrides,
+  };
+}
+
+describe('filterAndSortLures', () => {
+  test('既定条件では全ルアーと全バリエーションを元の順序のまま返す', () => {
+    const res = filterAndSortLures(LURES, BRAND_PRICE_MAP, createCriteria());
+    assert.deepEqual(
+      res.map((l) => l.id),
+      ['smith-d-contact', 'duo-ryuki', 'ito-bowie']
+    );
+    assert.equal(res[1].matchedVariations.length, 3);
+  });
+
+  test('メーカー・素材・価格帯で絞り込める', () => {
+    const byBrand = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedBrands: ['smith'] })
+    );
+    assert.deepEqual(byBrand.map((l) => l.id), ['smith-d-contact']);
+
+    const byMaterial = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedMaterials: ['balsa'] })
+    );
+    assert.deepEqual(byMaterial.map((l) => l.id), ['ito-bowie']);
+
+    const byPrice = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedPriceRanges: ['entry', 'high'] })
+    );
+    assert.deepEqual(byPrice.map((l) => l.id), ['duo-ryuki', 'ito-bowie']);
+  });
+
+  test('バリエーション単位の浮力・全長・自重で matchedVariations を絞り込む', () => {
+    const floatingOnly = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedBuoyancies: ['floating'] })
+    );
+    assert.deepEqual(floatingOnly.map((l) => l.id), ['duo-ryuki']);
+    assert.deepEqual(floatingOnly[0].matchedVariations.map((v) => v.name), ['50F']);
+
+    const compactLight = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({
+        lengthRange: { begin: 42, end: 45 },
+        weightRange: { begin: 2.8, end: 4.0 },
+      })
+    );
+    assert.deepEqual(compactLight.map((l) => l.id), ['duo-ryuki', 'ito-bowie']);
+    assert.deepEqual(compactLight[0].matchedVariations.map((v) => v.name), ['45S']);
+    assert.deepEqual(compactLight[1].matchedVariations.map((v) => v.name), ['42S']);
+  });
+
+  test('対象魚（OR）・水域規模（OR、未設定除外）・タグ（AND、動的「新作」対応）で絞り込む', () => {
+    const byFish = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedTargetFish: ['brown', 'tiger'] })
+    );
+    assert.deepEqual(byFish.map((l) => l.id), ['duo-ryuki', 'ito-bowie']);
+
+    const byStream = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedSwimRanges: ['surface'] })
+    );
+    assert.deepEqual(byStream.map((l) => l.id), ['duo-ryuki']);
+
+    const byTagsAnd = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedTags: ['新作', '定番'] })
+    );
+    assert.deepEqual(byTagsAnd.map((l) => l.id), ['duo-ryuki']);
+
+    // 1年経過後は動的「新作」タグが外れる
+    const expiredNew = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({
+        selectedTags: ['新作'],
+        today: parseJstDateKey('2027-06-02'),
+      })
+    );
+    assert.deepEqual(expiredNew, []);
+  });
+
+  test('発売年（指定年 OR・範囲）で絞り込める', () => {
+    const exact = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedReleaseYears: [2004] })
+    );
+    assert.deepEqual(exact.map((l) => l.id), ['smith-d-contact']);
+
+    const range = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ minReleaseYear: 2020, maxReleaseYear: 2026 })
+    );
+    assert.deepEqual(range.map((l) => l.id), ['duo-ryuki', 'ito-bowie']);
+  });
+
+  test('全ソート順（release-desc / length / weight / name-asc）が期待どおりに並ぶ', () => {
+    // release-desc: 2026-06-01 同士は日本語名昇順（スピアヘッド リュウキ < ボウイ）、次に 2004
+    const releaseDesc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'release-desc' })
+    );
+    assert.deepEqual(releaseDesc.map((l) => l.id), ['duo-ryuki', 'ito-bowie', 'smith-d-contact']);
+
+    // length-asc: minLen 42 (bowie) < 45 (ryuki) < 50 (d-contact)
+    const lengthAsc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'length-asc' })
+    );
+    assert.deepEqual(lengthAsc.map((l) => l.id), ['ito-bowie', 'duo-ryuki', 'smith-d-contact']);
+
+    // length-desc: maxLen 70 (ryuki) > 63 (d-contact) > 50 (bowie)
+    const lengthDesc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'length-desc' })
+    );
+    assert.deepEqual(lengthDesc.map((l) => l.id), ['duo-ryuki', 'smith-d-contact', 'ito-bowie']);
+
+    // weight-desc: maxW 9.0 (ryuki) > 7.0 (d-contact) > 4.0 (bowie)
+    const weightDesc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'weight-desc' })
+    );
+    assert.deepEqual(weightDesc.map((l) => l.id), ['duo-ryuki', 'smith-d-contact', 'ito-bowie']);
+
+    // weight-asc: minW 2.8 (ryuki, bowie) < 4.5 (d-contact)
+    const weightAsc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'weight-asc' })
+    );
+    assert.equal(weightAsc[2].id, 'smith-d-contact');
+
+    // name-asc: D-コンタクト < スピアヘッド リュウキ < ボウイ
+    const nameAsc = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({ sortBy: 'name-asc' })
+    );
+    assert.deepEqual(nameAsc.map((l) => l.id), ['smith-d-contact', 'duo-ryuki', 'ito-bowie']);
+  });
+
+  test('ソートは全バリエーションではなく matchedVariations に基づいて行われる', () => {
+    // 55mm以下のみに絞ると、リュウキの最大長は 50mm（70S除外）、D-コンタクトも 50mm（63除外）
+    // 自重は D-コンタクト(4.5g) > リュウキ(4.0g) = ボウイ(4.0g)
+    const res = filterAndSortLures(
+      LURES,
+      BRAND_PRICE_MAP,
+      createCriteria({
+        lengthRange: { begin: 30, end: 55 },
+        sortBy: 'weight-desc',
+      })
+    );
+    assert.equal(res[0].id, 'smith-d-contact');
+  });
+});
+
+describe('エリア向けの絞り込み', () => {
+  const SPOON: LureListItem = {
+    id: 'forest-test-spoon',
+    brandId: 'smith',
+    name: 'Test Spoon',
+    slug: 'forest-test-spoon',
+    category: 'spoon',
+    buoyancy: 'sinking',
+    bodyMaterial: 'metal',
+    targetFish: ['rainbow'],
+    hookType: 'single',
+    colorTypes: ['metallic', 'glow'],
+    // スプーンは全長非公表が多い
+    variations: [{ name: '1.6g', weightG: 1.6 }],
+  };
+  const all = [...LURES, SPOON];
+
+  test('全長が非公表のバリエーションは全長条件で落とさず、自重条件では絞る', () => {
+    const narrowLength = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ lengthRange: { begin: 60, end: 70 } }));
+    assert.ok(narrowLength.some((l) => l.id === SPOON.id));
+    const heavy = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ weightRange: { begin: 2.0, end: 8.0 } }));
+    assert.ok(!heavy.some((l) => l.id === SPOON.id));
+  });
+
+  test('全長の昇順・降順で、全長不明のものは末尾に回る', () => {
+    const asc = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ sortBy: 'length-asc' }));
+    const desc = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ sortBy: 'length-desc' }));
+    assert.equal(asc.at(-1)?.id, SPOON.id);
+    assert.equal(desc.at(-1)?.id, SPOON.id);
+  });
+
+  test('カラー系統は「その系統の色が1色でもある」で絞り込む（OR）', () => {
+    const glow = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ selectedColorTypes: ['glow'] }));
+    assert.deepEqual(glow.map((l) => l.id), [SPOON.id]);
+    const pelletOrGlow = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ selectedColorTypes: ['pellet', 'glow'] }));
+    assert.deepEqual(pelletOrGlow.map((l) => l.id), [SPOON.id]);
+    const pellet = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ selectedColorTypes: ['pellet'] }));
+    assert.deepEqual(pellet, []);
+  });
+
+  test('標準フック仕様で絞り込める（フック仕様が不明なルアーは除く）', () => {
+    const single = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ selectedHookTypes: ['single'] }));
+    assert.deepEqual(single.map((l) => l.id), [SPOON.id]);
+  });
+});
+
+describe('得意な操作での絞り込み', () => {
+  test('選んだ操作のどれかが得意なルアーだけを返す（OR）。操作が未登録のルアーは除く', () => {
+    const minnow: LureListItem = {
+      id: 'test-minnow', brandId: 'smith', name: 'Test Minnow', slug: 'test-minnow', category: 'minnow',
+      buoyancy: 'floating', bodyMaterial: 'plastic', targetFish: ['rainbow', 'iwana'],
+      retrieveStyle: ['twitch', 'stop-and-go'], variations: [{ name: '50F', lengthMm: 50, weightG: 2.5 }],
+    };
+    const res = filterAndSortLures([...LURES, minnow], BRAND_PRICE_MAP, createCriteria({ selectedRetrieveStyles: ['stop-and-go', 'lift-fall'] }));
+    assert.deepEqual(res.map((l) => l.id), ['test-minnow']);
+  });
+});

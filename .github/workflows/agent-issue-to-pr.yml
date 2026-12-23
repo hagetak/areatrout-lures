@@ -1,0 +1,478 @@
+name: "Agent: Issue to PR"
+
+on:
+  issues:
+    # Issue作成時に最初からラベルを付けた場合も labeled イベントが1回だけ発火するため、
+    # opened と併用せず labeled のみにすることで二重起動を防止する
+    types: [labeled]
+
+concurrency:
+  group: ai-dev-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  ai-implement:
+    # 今回付与されたラベルが 'ai-dev' の時だけ起動（別ラベル追加時の誤爆・二重起動を防止）
+    if: github.event.label.name == 'ai-dev'
+    runs-on: ubuntu-latest
+    # AI の作業は GEMINI_TIME_LIMIT_MIN で打ち切り、残りの時間で途中の作業の保存・検証・PR 作成を行う
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write # 途中の作業（成果物 ai-wip-issue-<番号>）の取得・削除。AI には渡さない
+      id-token: write # GCP（Vertex AI）への Workload Identity 連携（鍵ファイルを使わない）
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+        with:
+          next-cache: 'true'
+          # この後 AI が任意のコマンドを実行するので、キャッシュは復元だけにする
+          # （AI が書き換えたキャッシュが本番デプロイなど他のジョブに復元されるのを防ぐ）
+          save-cache: 'false'
+
+      # Private リポジトリの Issue 添付画像（github.com/user-attachments/...）は未認証では 404 になるため、
+      # AI 実行前に GitHub API（body_html）から署名付き URL を取得・検証してワークスペース内の一時フォルダへ保存する。
+      # （GITHUB_TOKEN はこのステップ内だけで使い、Gemini CLI には渡さない）
+      - name: Download Issue attachments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+
+            const MAX_IMAGES = 5;
+            const MAX_BYTES = 10 * 1024 * 1024;
+            const outDir = ".ai-issue-attachments";
+            const listFile = path.join(process.env.RUNNER_TEMP, "issue-attachments.txt");
+
+            function detectImageExt(buf) {
+              if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "png";
+              if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
+              if (buf.length >= 6 && buf.subarray(0, 6).toString("ascii").startsWith("GIF8")) return "gif";
+              if (buf.length >= 12 && buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") return "webp";
+              return null;
+            }
+
+            function isAllowedImageUrl(raw) {
+              try {
+                const u = new URL(raw);
+                if (u.protocol !== "https:") return false;
+                if (u.hostname === "private-user-images.githubusercontent.com") return true;
+                if (u.hostname === "user-images.githubusercontent.com") return true;
+                if (u.hostname === "github.com" && u.pathname.startsWith("/user-attachments/assets/")) return true;
+                return false;
+              } catch {
+                return false;
+              }
+            }
+
+            const apiUrl = `https://api.github.com/repos/${process.env.REPO}/issues/${process.env.ISSUE_NUMBER}`;
+            const res = await fetch(apiUrl, {
+              headers: {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                Accept: "application/vnd.github.html+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "areatrout-lures-issue-to-pr",
+              },
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!res.ok) {
+              console.log(`::warning::Issue HTML の取得に失敗しました (${res.status})`);
+              process.exit(0);
+            }
+            const data = await res.json();
+            const html = String(data.body_html ?? "");
+            const urls = [];
+            const seen = new Set();
+            for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+              const url = m[1].replace(/&amp;/g, "&");
+              if (!isAllowedImageUrl(url) || seen.has(url)) continue;
+              seen.add(url);
+              urls.push(url);
+              if (urls.length >= MAX_IMAGES) break;
+            }
+
+            const saved = [];
+            for (const url of urls) {
+              try {
+                const imgRes = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(30000) });
+                if (!imgRes.ok) {
+                  console.log(`::warning::添付画像の取得に失敗しました (${imgRes.status})`);
+                  continue;
+                }
+                const buf = Buffer.from(await imgRes.arrayBuffer());
+                if (buf.length === 0 || buf.length > MAX_BYTES) {
+                  console.log(`::warning::添付画像のサイズが範囲外です (${buf.length} bytes)`);
+                  continue;
+                }
+                const ext = detectImageExt(buf);
+                if (!ext) {
+                  console.log("::warning::添付画像が有効な画像形式ではないためスキップしました");
+                  continue;
+                }
+                fs.mkdirSync(outDir, { recursive: true });
+                const filePath = `${outDir}/image-${saved.length + 1}.${ext}`;
+                fs.writeFileSync(filePath, buf);
+                saved.push(filePath);
+                console.log(`Downloaded attachment: ${filePath} (${buf.length} bytes)`);
+              } catch (err) {
+                console.log(`::warning::添付画像のダウンロードでエラー: ${err.message}`);
+              }
+            }
+            if (saved.length > 0) {
+              fs.writeFileSync(listFile, saved.map((p) => `- ${p}`).join("\n") + "\n");
+            }
+          '
+
+      # 前回の実行が時間切れ・エラーで止まっていたら、保存した差分と進み具合のメモを当てて続きから始める。
+      # AI を動かす前（作業ツリーがチェックアウト直後のまま）に実行する
+      - name: Restore work in progress
+        id: wip
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await require('./.github/scripts/ai-wip-restore.cjs')({ github, context, core, issueNumber: context.issue.number });
+
+      # Gemini は AI Studio の API キーではなく Vertex AI（GCP 後払い）で呼ぶ。
+      # AI Studio の Tier 1 は入力トークンが 1 分 200 万までで、エージェントの往復ですぐ 429 になるため。
+      # サービスアカウントは動画・ai-ask と同じもの（GCP_VIDEO_SERVICE_ACCOUNT）を使う。
+      # 分けたくなったら Variable GCP_AGENT_SERVICE_ACCOUNT を設定すると、そちらが優先される
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_AGENT_SERVICE_ACCOUNT || vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      - name: Run Gemini CLI in Headless Mode
+        id: gemini
+        # 普段は GEMINI_TIME_LIMIT_MIN で止まる。これは万一止まらなかったときの保険
+        timeout-minutes: 18
+        env:
+          GEMINI_TIME_LIMIT_MIN: '15'
+          RESUMED: ${{ steps.wip.outputs.resumed }}
+          ATTEMPT: ${{ steps.wip.outputs.attempt }}
+          PATCH_APPLIED: ${{ steps.wip.outputs.patch_applied }}
+          GOOGLE_GENAI_USE_VERTEXAI: 'true'
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: ${{ vars.AGENT_GEMINI_LOCATION || 'global' }}
+          GEMINI_MODEL: ${{ vars.AGENT_GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          ATTACHMENTS_SECTION=""
+          if [ -s "$RUNNER_TEMP/issue-attachments.txt" ]; then
+            ATTACHMENTS_LIST=$(cat "$RUNNER_TEMP/issue-attachments.txt")
+            ATTACHMENTS_SECTION="
+
+          【Issue添付画像（取得済み）】
+          以下のローカルファイルにダウンロード済みです。画像を確認したい場合は read_file でこれらを参照してください（PR 作成前に自動削除されるためコミットしないでください）。
+          ${ATTACHMENTS_LIST}"
+          fi
+
+          RESUME_SECTION=""
+          if [ "$RESUMED" = "true" ]; then
+            if [ "$PATCH_APPLIED" = "true" ]; then
+              RESUME_DETAIL="- 前回までの変更は作業ツリーに適用済み（git status・git diff で確認できる）。やり直さずに、続きから進めること。
+          - '.ai-progress.md' に前回の進み具合のメモがある。終わっていない項目から始めること。"
+            else
+              RESUME_DETAIL="- 前回の変更は、main が先に進んだため適用できなかった。'.ai-progress.md' のメモは参考にとどめ、最初から作業すること。"
+            fi
+            RESUME_SECTION="
+
+          【前回の続き（${ATTEMPT} 回目の実行）】
+          この Issue は、前回の実行が時間切れかエラーで途中で止まっている。
+          ${RESUME_DETAIL}"
+          fi
+
+          PROMPT=$(cat <<EOF
+          あなたは優秀なNext.js / TypeScriptエンジニアです。
+          このリポジトリはエリアトラウト（管理釣り場）ルアー専門の検索・比較図鑑サイト「エリアトラウトルアー図鑑」です。
+          以下のGitHub Issueの要件をこのリポジトリに実装してください。
+
+          【Issueタイトル】
+          ${ISSUE_TITLE}
+
+          【要件詳細】
+          ${ISSUE_BODY}${ATTACHMENTS_SECTION}${RESUME_SECTION}
+
+          【作業ルール】
+          1. 既存のコードスタイル（MUI v9, Next.js App Router, 静的エクスポート output: 'export', TypeScript）および lib/types.ts / doc/data_schema_rules.md に厳密に従うこと。
+          2. エリアトラウト用ルアー（スプーン・クランク・ミノー・メタルバイブ・ボトムプラグ等）のメーカー通常ラインナップ品のみを対象とし、釣具店オリジナル・限定カラーやネイティブ専用ルアーは追加しないこと。
+          3. コードを変更した場合は、最後に必ず 'pnpm test'・'pnpm run lint'・'pnpm run build' を実行して静的エクスポートのビルドまでエラーなく通ることを確認し、エラーが出たら自分で修正すること。作業の途中では、変更したファイルに関係する確認（'pnpm run typecheck' や関係するテスト）だけにとどめ、build を毎回回さないこと（時間がかかる）。
+          4. 既存のJSONデータ（data/brands.json, data/lures.json, data/content/）は破壊しないこと。ルアー/メーカーの詳細ページは app/{lures,brands}/[slug]/page.tsx の1ファイルずつで、個別の page.tsx は作らないこと。
+          5. 作業の最後に必ずリポジトリ直下に '.ai-pr-summary.md' を作成し、以下の構成（日本語Markdown）で簡潔にまとめること（後続ステップでPR本文へ取り込み自動削除するため、コミットや削除は不要）。
+             - '## 修正内容': 変更した内容と主な対象ファイルを箇条書きで端的に（3〜5行目安）。コード変更がない場合はその旨を記載。
+             - '## Issueからの変更点・判断メモ': Issueの指示とは異なる実装・設計判断・代替案を採った場合のみ、理由とあわせて記載（該当なければ見出しごと省略）。
+             - '## 質問への回答': Issue内に質問や相談・確認事項が含まれていた場合のみ回答を記載（該当なければ見出しごと省略）。
+             - '## できなかったこと・要確認事項': 実装できなかった点、技術的制約、手動設定や確認が必要な点がある場合のみ記載（該当なければ見出しごと省略）。
+          6. '.github/' 配下、'public/_redirects'、'public/_headers'、'pnpm-lock.yaml'、'pnpm-workspace.yaml'、'GEMINI.md'、'.geminiignore' は変更しないこと（Issueで明示的に指示された場合を除き、新しい依存パッケージも追加しないこと）。
+          7. Next.js の API を使う前に 'node_modules/next/dist/docs/' の該当ドキュメントを確認すること（学習データと挙動が異なる場合がある）。
+          8. 質問のみのIssueや、要件が曖昧・制約により安全に実装できないと判断した場合は、無理にコードを変更せず '.ai-pr-summary.md' に回答や理由を書いて終了してよい。
+          9. ルアー・メーカーのデータは GEMINI.md の「ルアー・メーカーのデータの読み方」に従い、'pnpm -s run catalog' の list / brands / search / show / brand で引くこと。data/lures.json・data/brands.json を丸ごと読まないこと（以降のやり取りが毎回重くなり、上限に当たって止まる）。
+          10. Issue 本文中の画像 URL（github.com/user-attachments/... 等）を curl 等で直接ダウンロードしないこと（Private リポジトリのため未認証では壊れたファイルになりエラーになる）。添付画像は上の【Issue添付画像】に記載されたローカルファイルを read_file で参照すること。
+          11. 作業時間は約 ${GEMINI_TIME_LIMIT_MIN} 分。作業の最初に、リポジトリ直下の '.ai-progress.md' にやることをチェックリスト（'- [ ] ...'）で書き、1 項目終えるごとに '- [x]' に更新すること（前回の続きのときは、あるものを更新する）。時間切れで止まっても、このメモと変更が保存され、次の実行で続きから再開できる。PR には含めない（自動で取り除く）。
+          EOF
+          )
+
+          # 途中経過を見えるようにする: イベントを 1 行ずつ受け取り、実行ログには要点だけ、生のイベントは成果物に残す。
+          # 時間切れ・エラーでもこのステップは失敗にしない（後のステップで途中の作業を保存し、Issue に知らせる）。
+          # timeout はプロセスグループごと止めるので、pnpm dlx の下の gemini も止まる。
+          # gemini-cli はバージョン固定（サプライチェーン対策）。更新時は公開から2週間以上経過した安定版を選ぶ
+          set +e
+          timeout --signal=TERM --kill-after=30s "${GEMINI_TIME_LIMIT_MIN}m" \
+            pnpm dlx @google/gemini-cli@0.70.0 -y --output-format stream-json -p "$PROMPT" \
+            | node .github/scripts/gemini-stream-log.cjs "$RUNNER_TEMP/gemini-events.jsonl"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "interrupted=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$code" in
+            124|137) reason=timeout ;;
+            53) reason=turn_limit ;;
+            *) reason=error ;;
+          esac
+          echo "::warning::Gemini CLI が途中で止まりました（reason=${reason}, exit=${code}）。途中の作業を保存します"
+          {
+            echo "interrupted=true"
+            echo "reason=${reason}"
+            echo "exit_code=${code}"
+          } >> "$GITHUB_OUTPUT"
+
+      # AI が呼んだツール・結果・トークン数の生のイベント（実行ログには要点だけを出している）
+      - name: Upload Gemini event log
+        if: always() && steps.gemini.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gemini-log-issue-${{ github.event.issue.number }}-run-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gemini-events.jsonl
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # AI の一時ファイルを片付け、変更禁止パスへの差分を破棄する（途中で止まったときの保存より前に行う）
+      - name: Collect AI output & discard changes to protected files
+        run: |
+          # 一時保存した Issue 添付画像を確実に削除（PR に含めない・変更なし判定を邪魔しない）
+          rm -rf .ai-issue-attachments
+          # GCP 認証の設定ファイル（google-github-actions/auth がワークスペース直下に作る）を PR に含めない
+          rm -f gha-creds-*.json
+          # 進み具合のメモはリポジトリ外へ退避（PR に含めない。途中で止まったときは保存に使う）
+          if [ -s .ai-progress.md ]; then
+            mv .ai-progress.md "$RUNNER_TEMP/ai-progress.md"
+          else
+            rm -f .ai-progress.md
+          fi
+          # AIが出力した一時サマリーをリポジトリ外へ退避（PRにコミットさせない）
+          if [ -s .ai-pr-summary.md ]; then
+            mv .ai-pr-summary.md "$RUNNER_TEMP/ai-summary.md"
+          else
+            rm -f .ai-pr-summary.md
+          fi
+
+          # 変更禁止パスへの差分は破棄する（プロンプトでも禁止しているが、ここで強制する）
+          PROTECTED=".github public/_redirects public/_headers pnpm-lock.yaml pnpm-workspace.yaml .node-version GEMINI.md .geminiignore"
+          git status --porcelain -- $PROTECTED | awk '{print $2}' > "$RUNNER_TEMP/reverted.txt"
+          if [ -s "$RUNNER_TEMP/reverted.txt" ]; then
+            git checkout -- $PROTECTED 2>/dev/null || true
+            git clean -fdq -- $PROTECTED
+          fi
+
+      # 途中で止まったとき: 差分と進み具合のメモを成果物に保存し、Issue に「ラベルを付け直すと続きから再開」と知らせる。
+      # 変更禁止パスの破棄の後に置くので、AI が .github/ を書き換えていても元に戻ってから保存する
+      - name: Save work in progress
+        if: steps.gemini.outputs.interrupted == 'true'
+        env:
+          ATTEMPT: ${{ steps.wip.outputs.attempt || '1' }}
+          BASE_SHA: ${{ github.sha }}
+          REASON: ${{ steps.gemini.outputs.reason }}
+        run: |
+          d="$RUNNER_TEMP/ai-wip"
+          mkdir -p "$d"
+          git add -A
+          git diff --cached --binary HEAD > "$d/changes.patch"
+          git diff --cached --stat HEAD > "$d/stat.txt"
+          git reset -q
+          if [ -s "$RUNNER_TEMP/ai-progress.md" ]; then
+            cp "$RUNNER_TEMP/ai-progress.md" "$d/progress.md"
+          fi
+          printf '{"attempt":%s,"base":"%s","reason":"%s"}\n' "$ATTEMPT" "$BASE_SHA" "$REASON" > "$d/meta.json"
+          echo "保存した差分:"; cat "$d/stat.txt"
+
+      - name: Upload work in progress
+        if: steps.gemini.outputs.interrupted == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-wip-issue-${{ github.event.issue.number }}
+          path: ${{ runner.temp }}/ai-wip/
+          retention-days: 7
+
+      - name: Comment on Issue (interrupted)
+        if: steps.gemini.outputs.interrupted == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ATTEMPT: ${{ steps.wip.outputs.attempt || '1' }}
+          REASON: ${{ steps.gemini.outputs.reason }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const dir = path.join(process.env.RUNNER_TEMP, 'ai-wip');
+            const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8').trim() : '');
+            const reason = { timeout: '時間切れ', turn_limit: 'やり取りの回数の上限', error: 'エラー' }[process.env.REASON] ?? 'エラー';
+            const attempt = Number(process.env.ATTEMPT);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const progress = read('progress.md');
+            const stat = read('stat.txt');
+            const lines = [
+              `⏸️ AI の作業が**${reason}**で途中で止まりました（${attempt} 回目の実行）。途中までの変更と進み具合のメモを 7 日間保存しました。`,
+              '',
+              '**`ai-dev` ラベルを外して付け直すと、続きから再開します。**',
+              '',
+              '### 進み具合（AI のメモ）',
+              progress || '（メモはありません）',
+              '',
+              '### 途中までの変更',
+              stat ? ['```text', stat, '```'].join('\n') : '（変更はありません）',
+              '',
+              `- 実行ログ: ${runUrl}（AI が呼んだツールと時間は「Run Gemini CLI」ステップ、詳しいイベントは成果物 gemini-log-*）`,
+              `- 最初からやり直したいときは、実行ログのページで成果物 \`ai-wip-issue-${context.issue.number}\` を削除してからラベルを付け直してください。`,
+            ];
+            if (attempt >= 3) {
+              lines.push('', `> ${attempt} 回続けて止まっています。Issue を小さく分けるか、IDE で作業することを検討してください。`);
+            }
+            await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body: lines.join('\n') });
+
+      - name: Stop (interrupted)
+        if: steps.gemini.outputs.interrupted == 'true'
+        run: |
+          echo "::error::AI の作業が途中で止まったため、検証と PR 作成は行いません（途中の作業は保存済み）"
+          exit 1
+
+      - name: Verify Build & Prepare PR Body
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          REVERTED=$(cat "$RUNNER_TEMP/reverted.txt" 2>/dev/null || true)
+
+          # コード差分がある場合のみ検証を実行
+          # （GITHUB_TOKEN で作成した PR では他のワークフローが起動しないため、ここでテスト・lint・ビルドまで確認する）
+          if [ -n "$(git status --porcelain)" ]; then
+            pnpm test
+            pnpm run lint
+            pnpm run build
+            rm -f tsconfig.tsbuildinfo
+          fi
+
+          # PR本文を生成（RUNNER_TEMP 配下に置くためコミット対象外）
+          {
+            echo "Closes #${ISSUE_NUMBER}"
+            echo ""
+            if [ -s "$RUNNER_TEMP/ai-summary.md" ]; then
+              cat "$RUNNER_TEMP/ai-summary.md"
+            else
+              echo "## 修正内容"
+              echo "GitHub Issue の指示に基づき、Gemini Agent が実装を行いました。"
+              echo ""
+              echo '```text'
+              git status --short
+              echo '```'
+            fi
+            echo ""
+            if [ -n "$REVERTED" ]; then
+              echo "## ⚠️ 破棄した変更"
+              echo "変更禁止パスへの差分を自動で破棄しました: \`$(echo $REVERTED | tr '\n' ' ')\`"
+              echo ""
+            fi
+            echo "---"
+            echo "> 🤖 Gemini Agent により実装し、\`pnpm test\` / \`pnpm run lint\` / \`pnpm run build\` の通過を確認済みです。"
+            echo "> ⚠️ この PR は GITHUB_TOKEN で作成されているため、プレビューデプロイ（CI: Check & Deploy）が起動しないか、ジョブ 0 件の失敗として表示されることがあります。プレビューで確認したい場合は、PR を一度 Close → Reopen してください。"
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Create Pull Request
+        id: cpr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "feat: resolve #${{ github.event.issue.number }} via Gemini Agent"
+          branch: "ai-dev/issue-${{ github.event.issue.number }}"
+          delete-branch: true
+          title: "🤖 [AI実装] ${{ github.event.issue.title }} (#${{ github.event.issue.number }})"
+          body-path: ${{ runner.temp }}/pr-body.md
+
+      - name: Comment on Issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const summaryPath = path.join(process.env.RUNNER_TEMP, 'ai-summary.md');
+            const summary = fs.existsSync(summaryPath)
+              ? fs.readFileSync(summaryPath, 'utf8').trim()
+              : '';
+
+            const prNumber = process.env.PR_NUMBER;
+            const prUrl = process.env.PR_URL;
+
+            let body = '';
+            if (prNumber) {
+              body = `🤖 AIエージェントによる実装が完了し、Pull Requestを作成しました！\n\n- **PR:** ${prUrl}`;
+              if (summary) {
+                body += `\n\n---\n\n${summary}`;
+              }
+            } else if (summary) {
+              body = `🤖 AIエージェントからの報告です（コード変更・PR作成は行われませんでした）。\n\n${summary}`;
+            } else {
+              return;
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+      # 成功したら、前回までに保存した途中の作業は不要になるので消す（次に ai-dev を付けたとき最初から始まるように）
+      - name: Delete saved work in progress
+        if: success() && steps.wip.outputs.artifact_ids != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ARTIFACT_IDS: ${{ steps.wip.outputs.artifact_ids }}
+        with:
+          script: |
+            for (const id of process.env.ARTIFACT_IDS.split(',').filter(Boolean)) {
+              try {
+                await github.rest.actions.deleteArtifact({ owner: context.repo.owner, repo: context.repo.repo, artifact_id: Number(id) });
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+            }
+
+      # 検証で失敗した・ジョブが打ち切られた場合は、Issue に知らせる
+      # （途中で止まった場合は上で知らせているので除く）
+      - name: Comment on failure
+        if: (failure() || cancelled()) && steps.gemini.outputs.interrupted != 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `⚠️ AI の実装が検証（テスト・lint・ビルドのいずれか）を通らなかったか、実行が打ち切られたため、PR は作成しませんでした。\n\n- 実行ログ: ${runUrl}\n\nIssue の内容を見直して、\`ai-dev\` ラベルを付け直すと再実行されます。`,
+            });

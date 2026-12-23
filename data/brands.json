@@ -1,0 +1,263 @@
+{
+  "brands": [
+    {
+      "id": "forest",
+      "name": "Forest",
+      "nameJa": "フォレスト",
+      "country": "JP",
+      "website": "https://forestjp.com/",
+      "description": "MIU・PAL・マーシャルなど、エリアトラウトの定番スプーンを長年送り出してきた国産メーカー。1g前後のマイクロスプーンから3g超の遠投モデルまでウエイト展開が細かく、20色以上のカラーラインナップでローテーションを組みやすい。スプーニングクランク「S-CRA」やエリアチューンのミノーなどプラグも展開する。",
+      "priceRange": "entry",
+      "materials": [
+        "metal",
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "スプーン定番",
+        "コスパ優秀"
+      ],
+      "slug": "forest",
+      "referenceSources": [
+        {
+          "title": "Forest 公式サイト",
+          "url": "https://forestjp.com/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein",
+      "name": "ValkeIN",
+      "nameJa": "ヴァルケイン",
+      "country": "JP",
+      "website": "https://valkein.jp/",
+      "description": "ハイバーストをはじめとするスプーン群と、クーガ・ヘイズなどのクランク、ジョイントミノー「ハイドラム」まで揃えるエリアトラウト専門ブランド。スプーンはウエイトごとにシルエット・カップ・板厚を変える設計で、ウォブリング／ロール／ボトムなどタイプ別にローテーションを組み立てやすい。自社大会「ヴァルケインスーパーカップ」も主催する。",
+      "priceRange": "mid",
+      "materials": [
+        "metal",
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "エリア専門",
+        "トーナメント"
+      ],
+      "slug": "valkein",
+      "referenceSources": [
+        {
+          "title": "ValkeIN 公式サイト",
+          "url": "https://valkein.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai",
+      "name": "MUKAI",
+      "nameJa": "ムカイ",
+      "country": "JP",
+      "website": "https://www.mukai-fishing.jp/",
+      "description": "ザンム系のエリアクランクやボトム用ルアー「POGO」シリーズで知られる国産メーカー。マイクロクランクからシンキングクランク、エリアミノー、低価格帯のスプーンまでエリア向けの製品を幅広く展開している。",
+      "priceRange": "mid",
+      "materials": [
+        "plastic",
+        "metal"
+      ],
+      "tags": [
+        "国産メーカー",
+        "クランク定番",
+        "ボトム系"
+      ],
+      "slug": "mukai",
+      "referenceSources": [
+        {
+          "title": "MUKAI 公式サイト",
+          "url": "https://www.mukai-fishing.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories",
+      "name": "NORIES",
+      "nameJa": "ノリーズ",
+      "country": "JP",
+      "website": "https://trout.nories.com/",
+      "description": "田辺哲男監修のエリアスプーン「鱒玄人（マスクロウト）」を軸に、デッドスロー向けクランク「クランキンピューパ」、ボトム攻略の「トラウトZX」「ボトムチョッパー」、テールワンフックのエリアミノー「ペリカンミノー」などを展開するトラウトライン（NORIES TROUT）。",
+      "priceRange": "mid",
+      "materials": [
+        "metal",
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "スプーン定番",
+        "ボトム系"
+      ],
+      "slug": "nories",
+      "referenceSources": [
+        {
+          "title": "NORIES 公式サイト",
+          "url": "https://trout.nories.com/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "alfred",
+      "name": "ALFRED",
+      "nameJa": "アルフレッド",
+      "country": "JP",
+      "website": "https://alfred-fishinglife.jp/",
+      "description": "0.55g〜3.5gのALFスプーンや、デッドスロー特化のクランク「CROTO」、ブレードにバネ材を使ったエリア用メタルバイブ「ギロチン」を展開するエリアトラウトブランド。ルアーケースなどのタックルボックス類も手がける。",
+      "priceRange": "mid",
+      "materials": [
+        "metal",
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "エリア専門",
+        "メタルバイブ"
+      ],
+      "slug": "alfred",
+      "referenceSources": [
+        {
+          "title": "ALFRED 公式サイト",
+          "url": "https://alfred-fishinglife.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa",
+      "name": "DAIWA",
+      "nameJa": "ダイワ",
+      "country": "JP",
+      "website": "https://www.daiwa.com/jp/",
+      "description": "エリアトラウト用ブランド「PRESSO（プレッソ）」でクランク・ミノー・ニョロ系プラグなどを展開する総合釣具メーカー。エリア向けシングルフックを標準装備したモデルが多く、入手性が高い。",
+      "priceRange": "mid",
+      "materials": [
+        "plastic",
+        "metal"
+      ],
+      "tags": [
+        "国産メーカー",
+        "大手総合",
+        "PRESSO"
+      ],
+      "slug": "daiwa",
+      "referenceSources": [
+        {
+          "title": "DAIWA 公式サイト",
+          "url": "https://www.daiwa.com/jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "timon",
+      "name": "Timon",
+      "nameJa": "ティモン（ジャッカル）",
+      "country": "JP",
+      "website": "https://www.jackall.co.jp/timon/",
+      "description": "ジャッカルのトラウトブランド。小粒クランク「ちびパニクラ」「キビパニ」やメタルバイブ「クロボール」など、エリアトラウト向けのプラグを中心にラインナップしている。",
+      "priceRange": "mid",
+      "materials": [
+        "plastic",
+        "metal"
+      ],
+      "tags": [
+        "国産メーカー",
+        "ジャッカル",
+        "クランク"
+      ],
+      "slug": "timon",
+      "referenceSources": [
+        {
+          "title": "Timon 公式サイト",
+          "url": "https://www.jackall.co.jp/timon/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lucky-craft",
+      "name": "Lucky Craft",
+      "nameJa": "ラッキークラフト",
+      "country": "JP",
+      "website": "https://www.luckycraft.co.jp/",
+      "description": "バスルアーで知られる国産メーカー。エリアトラウト向けにはディープクラ・ピーシリーズ、ビーフリーズのエリアモデル、ベビーバイブなどのプラグを展開している。",
+      "priceRange": "mid",
+      "materials": [
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "クランク",
+        "ミノー"
+      ],
+      "slug": "lucky-craft",
+      "referenceSources": [
+        {
+          "title": "Lucky Craft 公式サイト",
+          "url": "https://www.luckycraft.co.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "smith",
+      "name": "SMITH",
+      "nameJa": "スミス",
+      "country": "JP",
+      "website": "https://www.smith.jp/",
+      "description": "渓流から湖・エリアまでトラウト用ルアーを幅広く手がける老舗メーカー。エリア向けにはパニッシュの固定重心チューン「DDパニッシュエリアR」や、ボトムで自立する「ボトムノックスイマーエリア」、エリア仕様のスプーンなどを展開している。",
+      "priceRange": "mid",
+      "materials": [
+        "plastic",
+        "metal"
+      ],
+      "tags": [
+        "国産メーカー",
+        "老舗",
+        "トラウト総合"
+      ],
+      "slug": "smith",
+      "referenceSources": [
+        {
+          "title": "SMITH 公式サイト",
+          "url": "https://www.smith.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "ivyline",
+      "name": "IVYLINE",
+      "nameJa": "アイビーライン",
+      "country": "JP",
+      "website": "https://www.ivyline.jp/",
+      "description": "エリアトラウト用スプーン・プラグに加え、エリア用シングルフック「マンティス」シリーズなどの小物も手がけるブランド。ペンタシリーズなどの小型スプーンでマイクロウエイトのローテーションを組みやすい。",
+      "priceRange": "mid",
+      "materials": [
+        "metal",
+        "plastic"
+      ],
+      "tags": [
+        "国産メーカー",
+        "エリア専門",
+        "フック"
+      ],
+      "slug": "ivyline",
+      "referenceSources": [
+        {
+          "title": "IVYLINE 公式サイト",
+          "url": "https://www.ivyline.jp/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    }
+  ]
+}

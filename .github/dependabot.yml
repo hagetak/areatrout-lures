@@ -1,0 +1,15 @@
+# GitHub Actions の SHA 固定を月1回まとめて更新提案する（ノーメンテ寄りの運用のため頻度は低め）
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # composite action（.github/actions/*）の中で使っている Action も対象にする
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ['*']

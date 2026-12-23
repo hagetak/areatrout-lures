@@ -1,0 +1,27 @@
+# Cloudflare Pages レスポンスヘッダー定義（firebase.json の headers と同等＋pages.dev の noindex 防止）
+
+# pages.dev の既定ドメインおよび PR プレビュー URL が検索エンジンに重複インデックスされないようにする
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:preview.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# 全ページ共通のセキュリティ・キャッシュヘッダー
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# 画像は 1 日キャッシュ（/* の Cache-Control を ! で解除してから上書き）
+/images/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+# ハッシュ付きビルド成果物は長期 immutable キャッシュ
+/_next/static/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

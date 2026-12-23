@@ -1,0 +1,84 @@
+name: "Video: Propose Short Videos"
+
+# AI がショート動画のテーマを考え、台本つきの Issue を作る（Actions タブ → この workflow → Run workflow）。
+# Issue には video-proposal ラベルだけを付ける。動画にするかは人が決め、video-slide / video-veo ラベルを付けると作られる。
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: '提案する件数（1〜3）'
+        type: number
+        default: 3
+      themes:
+        description: 'テーマ（任意。複数は「、」区切り。例: 放流直後のスプーン選び、デッドスロー用クランク）。空ならネットで流行・よく検索される悩みを調べて選ぶ'
+        type: string
+        required: false
+
+concurrency:
+  group: propose-short-videos
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    # 時間の上限: スクリプトは 10 分の予算で切り上げ、できた分だけ Issue にする（無料枠の実行時間を使い切らない）
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      id-token: write # GCP への Workload Identity 連携（鍵ファイルを使わない）
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+
+      # 同じテーマ・切り口を提案しないよう、既存の動画の Issue（本文と、作った動画の台本）を集める
+      - name: Collect existing videos
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const n = await require('./.github/scripts/collect-existing-videos.cjs')({ github, context, out: `${process.env.RUNNER_TEMP}/existing-videos.json` });
+            core.info(`既存の動画の Issue: ${n} 件`);
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      - name: Propose themes and scripts (Vertex AI)
+        timeout-minutes: 12
+        env:
+          RUN_BUDGET_MIN: '10'
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCS_VIDEO_BUCKET: ${{ vars.GCS_VIDEO_BUCKET }}
+          GEMINI_MODEL: ${{ vars.VIDEO_GEMINI_MODEL }}
+          CRITIC_MODEL: ${{ vars.VIDEO_CRITIC_MODEL }}
+          # 入力は環境変数で渡す（スクリプトに直接埋め込まない）
+          PROPOSAL_COUNT: ${{ inputs.count }}
+          PROPOSAL_THEMES: ${{ inputs.themes }}
+          EXISTING_VIDEOS_FILE: ${{ runner.temp }}/existing-videos.json
+        run: pnpm exec tsx scripts/short-video/propose.ts
+
+      # 前のステップが失敗・時間切れでも、それまでにできた提案は Issue にする
+      - name: Create issues
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('.tmp-video/proposals.json')) { core.warning('作れた提案はありませんでした'); return; }
+            const proposals = JSON.parse(fs.readFileSync('.tmp-video/proposals.json', 'utf8'));
+            const created = [];
+            for (const p of proposals) {
+              const { data } = await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo, title: p.title, body: p.body, labels: p.labels,
+              });
+              created.push(`- #${data.number} ${p.title}`);
+            }
+            await core.summary.addHeading('作成した提案').addRaw(created.join('\n') || '（なし）').write();

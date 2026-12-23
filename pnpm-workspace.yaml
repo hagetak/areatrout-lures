@@ -1,0 +1,7 @@
+# 公開から3日（4320分）以上経過したパッケージバージョンのみインストールを許可する（サプライチェーン攻撃対策）
+minimumReleaseAge: 4320
+
+# install 時のビルドスクリプト（postinstall 等）の実行可否。既定は拒否で、必要なものだけ明示的に許可する。
+allowBuilds:
+  esbuild: true # tsx が利用するネイティブバイナリの配置に必要
+  protobufjs: false # @google/genai 経由。postinstall は不要

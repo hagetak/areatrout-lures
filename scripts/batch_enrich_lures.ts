@@ -1,0 +1,1662 @@
+import { GoogleGenAI, Type, Schema, ThinkingLevel } from '@google/genai';
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+  STATIC_LURE_TAGS,
+  type Brand,
+  type BrandPageContent,
+  type Lure,
+  type LurePageContent,
+  type LureVariation,
+  type ReferenceSource,
+} from '../lib/types';
+import { getContentFilePath, normalizeBrandPageContent, normalizeLurePageContent } from '../lib/content';
+import { findSameSeriesLure, findSameSeriesLureByQuery } from '../lib/lureIdentity';
+import { regenerateDocs } from './catalog_docs';
+import { optimizeImage } from './image_utils';
+import { resolveAmazonUrl, resolveRakutenUrl } from '../lib/affiliate';
+import { SITE_NAME, normalizeReleaseDate } from '../lib/utils';
+import {
+  ACTION_TYPE_LABELS,
+  BODY_MATERIAL_LABELS,
+  BUOYANCY_LABELS,
+  CATEGORY_LABELS,
+  COLOR_TYPE_LABELS,
+  HOOK_TYPE_LABELS,
+  LIP_TYPE_LABELS,
+  RETRIEVE_STYLE_LABELS,
+  SWIM_RANGE_LABELS,
+  TARGET_FISH_LABELS,
+  WEIGHT_SYSTEM_LABELS,
+} from '../lib/labels';
+
+/** スキーマの enum はラベル表から作る（型・UI・AI の選択肢を一致させる） */
+const enumOf = (table: Record<string, string>): string[] => Object.keys(table);
+import {
+  cleanCanonicalUrl,
+  isGroundingRedirectUrl,
+  resolveGroundingRedirectUrl,
+  resolveReferenceSourcesList,
+} from './resolve_grounding_urls';
+
+// GitHub Actions では Vertex AI（GCP、Workload Identity 連携）で呼ぶ（USE_VERTEXAI=true と GCP_PROJECT_ID を指定）。
+// AI Studio の Tier 1 は入力トークンが 1 分 200 万までで、まとめて処理すると 429 で止まりやすいため。
+// 手元で動かすときは、指定が無ければ Google AI Studio 直の API キー（GEMINI_API_KEY）を使う。
+const USE_VERTEXAI =
+  process.env.USE_VERTEXAI === 'true' || process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true';
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || '';
+const GCP_LOCATION = process.env.GCP_LOCATION || process.env.GOOGLE_CLOUD_LOCATION || 'global';
+// 既定は文章品質・発掘力のバランスが良い gemini-3.8-flash（最安重視なら GEMINI_MODEL=gemini-3.5-flash-lite）
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const ALLOW_MODEL_DOWNGRADE = process.env.ALLOW_MODEL_DOWNGRADE === 'true';
+const HARD_MAX_ITEMS = 100;
+const PERSONA_VERSION = 'area-v1';
+
+const BRANDS_JSON = path.resolve('data/brands.json');
+const LURES_JSON = path.resolve('data/lures.json');
+const ENRICHMENT_META_JSON = path.resolve('scripts/.enrichment-meta.json');
+const EDITORIAL_PERSONA_MD = path.resolve('scripts/editorial_persona.md');
+
+type BatchMode = 'specify' | 'discover' | 'refresh_incomplete' | 'refresh_existing';
+type RefreshScope = 'lures' | 'brands' | 'both';
+
+// --- 内部生成メタデータ管理 ---
+
+interface EnrichmentMetaEntry {
+  model: string;
+  tier: number;
+  personaVersion?: string;
+  updatedAt: string;
+}
+
+interface EnrichmentMetaStore {
+  version: number;
+  brands: Record<string, EnrichmentMetaEntry>;
+  lures: Record<string, EnrichmentMetaEntry>;
+}
+
+function getModelTier(model: string): number {
+  const m = model.toLowerCase();
+  if (m.includes('pro') || m.includes('ultra')) return 3;
+  if (m.includes('lite')) return 1;
+  if (m.includes('flash')) return 2;
+  return 2;
+}
+
+function loadEnrichmentMeta(): EnrichmentMetaStore {
+  try {
+    if (!fs.existsSync(ENRICHMENT_META_JSON)) {
+      return { version: 1, brands: {}, lures: {} };
+    }
+    const raw = JSON.parse(fs.readFileSync(ENRICHMENT_META_JSON, 'utf-8')) as Partial<EnrichmentMetaStore>;
+    return {
+      version: raw.version ?? 1,
+      brands: raw.brands && typeof raw.brands === 'object' ? raw.brands : {},
+      lures: raw.lures && typeof raw.lures === 'object' ? raw.lures : {},
+    };
+  } catch {
+    return { version: 1, brands: {}, lures: {} };
+  }
+}
+
+function saveEnrichmentMeta(meta: EnrichmentMetaStore): void {
+  fs.writeFileSync(ENRICHMENT_META_JSON, `${JSON.stringify(meta, null, 2)}\n`, 'utf-8');
+}
+
+function loadEditorialPersona(): string {
+  try {
+    if (fs.existsSync(EDITORIAL_PERSONA_MD)) {
+      return fs.readFileSync(EDITORIAL_PERSONA_MD, 'utf-8').trim();
+    }
+  } catch {
+    // fallback below
+  }
+  return 'エリアトラウト（管理釣り場）に通い込むアングラーの視点で、公式スペックの事実と実釣での評判を自然な「です・ます」調で解説してください。';
+}
+
+const EDITORIAL_PERSONA_GUIDE = loadEditorialPersona();
+const CURRENT_MODEL_TIER = getModelTier(GEMINI_MODEL);
+
+// --- 型定義 ---
+
+interface DiscoveryResult {
+  missingBrands: string[];
+  newLures: string[];
+}
+
+interface BrandGenerationResult {
+  brand: Brand;
+  pageContent: BrandPageContent;
+}
+
+interface LureGenerationResult {
+  lure: Lure;
+  pageContent: LurePageContent;
+}
+
+interface GroundingChunk {
+  web?: {
+    uri?: string;
+    title?: string;
+  };
+}
+
+interface GroundingMetadataLike {
+  groundingChunks?: GroundingChunk[];
+  webSearchQueries?: string[];
+}
+
+// --- 使用トークン・概算コストトラッカー ---
+
+const usageStats = {
+  apiCalls: 0,
+  promptTokens: 0,
+  outputTokens: 0,
+  thoughtTokens: 0,
+  searchQueries: 0,
+};
+
+function recordUsage(
+  usage:
+    | {
+        promptTokenCount?: number;
+        candidatesTokenCount?: number;
+        thoughtsTokenCount?: number;
+        toolUsePromptTokenCount?: number;
+      }
+    | undefined,
+  grounding: GroundingMetadataLike | undefined
+): void {
+  usageStats.apiCalls += 1;
+  if (usage) {
+    usageStats.promptTokens += (usage.promptTokenCount || 0) + (usage.toolUsePromptTokenCount || 0);
+    usageStats.outputTokens += usage.candidatesTokenCount || 0;
+    usageStats.thoughtTokens += usage.thoughtsTokenCount || 0;
+  }
+  if (grounding?.webSearchQueries?.length) {
+    usageStats.searchQueries += grounding.webSearchQueries.length;
+  }
+}
+
+function getModelRatesUsdPer1M(model: string): { input: number; output: number } {
+  // 概算用（実際の料金は AI Studio の料金ページで確認すること）
+  if (model.includes('3.8-flash')) {
+    return { input: 0.75, output: 3.75 };
+  }
+  if (model.includes('3.5-flash-lite')) {
+    return { input: 0.3, output: 2.5 };
+  }
+  if (model.includes('flash-lite')) {
+    return { input: 0.1, output: 0.4 };
+  }
+  if (model.includes('flash')) {
+    return { input: 0.3, output: 2.5 };
+  }
+  return { input: 1.25, output: 10.0 };
+}
+
+function logUsageSummary(): void {
+  const rates = getModelRatesUsdPer1M(GEMINI_MODEL);
+  const inputCostUsd = (usageStats.promptTokens / 1_000_000) * rates.input;
+  const outputCostUsd = ((usageStats.outputTokens + usageStats.thoughtTokens) / 1_000_000) * rates.output;
+  const totalUsd = inputCostUsd + outputCostUsd;
+  const totalJpy = totalUsd * 155;
+
+  const backendLabel = USE_VERTEXAI
+    ? `Vertex AI (project=${GCP_PROJECT_ID}, location=${GCP_LOCATION})`
+    : 'Google AI Studio (GEMINI_API_KEY)';
+  console.log('\n--- Gemini API 利用サマリー ---');
+  console.log(`Backend: ${backendLabel} / Model: ${GEMINI_MODEL}`);
+  console.log(`API呼び出し回数: ${usageStats.apiCalls}`);
+  console.log(
+    `Tokens: input=${usageStats.promptTokens.toLocaleString()}, output=${usageStats.outputTokens.toLocaleString()}, thoughts=${usageStats.thoughtTokens.toLocaleString()}`
+  );
+  console.log(`Google Searchクエリ数: ${usageStats.searchQueries}`);
+  console.log(`概算トークン費用: $${totalUsd.toFixed(4)} (約 ¥${totalJpy.toFixed(2)})`);
+}
+
+// --- 1. Gemini 出力スキーマ定義 ---
+
+const discoverySchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    missingBrands: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: '発見したエリアトラウト用ルアーのうち、既存メーカーリストに未登録のメーカー名',
+    },
+    newLures: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description:
+        '既存ルアーリストに未登録のエリアトラウト（管理釣り場）向けルアー（スプーン・クランク・ミノー・メタルバイブ・ボトムプラグ等）の「メーカー名 + シリーズ名」の配列',
+    },
+  },
+  required: ['missingBrands', 'newLures'],
+};
+
+const brandOutputSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    brand: {
+      type: Type.OBJECT,
+      properties: {
+        id: { type: Type.STRING, description: '小文字ケバブケースID (例: smith, duo, ito-craft, palms)' },
+        name: { type: Type.STRING, description: '公式英語/アルファベット表記' },
+        nameJa: { type: Type.STRING, description: '日本語表記' },
+        country: { type: Type.STRING, description: '2文字国コード (JP, FI, US, SE 等)' },
+        website: { type: Type.STRING, description: '公式サイトの短い正規URL' },
+        description: { type: Type.STRING, description: 'メーカーの特徴説明（200〜300文字・meta description兼用）' },
+        priceRange: { type: Type.STRING, enum: ['entry', 'mid', 'high', 'premium'] },
+        materials: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING, enum: ['plastic', 'balsa', 'wood', 'resin', 'metal'] },
+        },
+        tags: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: 'メーカーの特色タグ2〜4個（例: 国産メーカー, エリア専門, スプーン定番, クランク定番, ボトム系, トーナメント, コスパ優秀）',
+        },
+        slug: { type: Type.STRING, description: 'idと同じ小文字ケバブケース' },
+      },
+      required: ['id', 'name', 'country', 'website', 'description', 'priceRange', 'slug'],
+    },
+    pageContent: {
+      type: Type.OBJECT,
+      properties: {
+        overviewParagraph: {
+          type: Type.STRING,
+          description: '「〇〇とは」セクションの解説文（350〜450文字。メーカーの歴史、エリアトラウトシーンでの立ち位置を自然な日本語で解説）',
+        },
+        features: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              detail: { type: Type.STRING, description: '具体的な強み・設計思想を100〜150文字程度で解説' },
+            },
+            required: ['title', 'detail'],
+          },
+          description: '主な特徴3〜5項目',
+        },
+        lineupGuide: {
+          type: Type.STRING,
+          description: '代表シリーズの住み分け（スプーン・クランク・ミノー・ボトム系、ウエイト・泳層別）と選び方（250〜350文字）',
+        },
+        reputationSummary: {
+          type: Type.STRING,
+          description: 'エリアアングラーの間でのリアルな評判（評価されている点と注意点・入手性など、250〜350文字）',
+        },
+        faqs: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              question: { type: Type.STRING },
+              answer: { type: Type.STRING },
+            },
+            required: ['question', 'answer'],
+          },
+          description: '購入検討者がよく調べる疑問と回答3〜4項目',
+        },
+      },
+      required: ['overviewParagraph', 'features', 'lineupGuide', 'reputationSummary', 'faqs'],
+    },
+  },
+  required: ['brand', 'pageContent'],
+};
+
+const lureOutputSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    lure: {
+      type: Type.OBJECT,
+      properties: {
+        id: { type: Type.STRING, description: 'brandId-lure-slug 形式の小文字ケバブケース (例: forest-miu, valkein-hi-burst)' },
+        brandId: { type: Type.STRING, description: 'brands.jsonのidと一致させる小文字ケバブケース' },
+        name: { type: Type.STRING, description: '英語/アルファベット名' },
+        nameJa: { type: Type.STRING, description: '日本語名（カタカナ等）' },
+        category: {
+          type: Type.STRING,
+          enum: enumOf(CATEGORY_LABELS),
+          description: 'spoon=スプーン, crank=クランク・シャッド系, minnow=ミノー（ジョイント含む）, vibration=メタルバイブ・樹脂バイブ, bottom=ボトム専用プラグ, topwater=トップ, other=ニョロ系など',
+        },
+        buoyancy: { type: Type.STRING, enum: enumOf(BUOYANCY_LABELS), description: 'スプーン・メタルバイブは sinking' },
+        bodyMaterial: { type: Type.STRING, enum: enumOf(BODY_MATERIAL_LABELS) },
+        targetFish: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING, enum: enumOf(TARGET_FISH_LABELS) },
+          description: '基本は rainbow。イロモノ狙いの記載がある場合のみ brown / iwana / yamame / tiger、大型狙いは donaldson',
+        },
+        actionType: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING, enum: enumOf(ACTION_TYPE_LABELS) },
+        },
+        lipType: { type: Type.STRING, enum: enumOf(LIP_TYPE_LABELS) },
+        weightSystem: {
+          type: Type.STRING,
+          enum: enumOf(WEIGHT_SYSTEM_LABELS),
+        },
+        swimRange: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING, enum: enumOf(SWIM_RANGE_LABELS) },
+          description: '得意な泳層（表層 surface / 表層直下〜上層 shallow / 中層 mid / 深場 deep / ボトム bottom）',
+        },
+        retrieveStyle: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING, enum: enumOf(RETRIEVE_STYLE_LABELS) },
+        },
+        hookType: { type: Type.STRING, enum: enumOf(HOOK_TYPE_LABELS), description: '標準装備フックの種類（公式に明記がある場合のみ）' },
+        barbless: { type: Type.BOOLEAN, description: '標準フックがバーブレスと公式に明記されている場合のみ true（不明なら省略）' },
+        releaseDate: {
+          type: Type.STRING,
+          description: '発売日（YYYY-MM-DD または YYYY-MM 形式。月日まで不明な場合は省略し releaseYear のみ設定）',
+        },
+        releaseYear: { type: Type.NUMBER, description: '発売年（YYYY。releaseDate が判明している場合はその年と一致。不明な場合は省略）' },
+        referencePriceJpy: { type: Type.NUMBER, description: '代表モデルの参考定価・税込目安（円）' },
+        officialProductUrl: {
+          type: Type.STRING,
+          description: '公式サイトの当該製品ページの短い正規URL（不明またはリダイレクトURLのみの場合は空文字）',
+        },
+        slug: { type: Type.STRING, description: 'idと同じ小文字ケバブケース' },
+        tags: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description:
+            `表示バッジ・クイック絞り込み用の静的タグ（なお「新作」は発売日から1年以内をフロントエンドで動的判定するため出力しないこと）。公式説明や実績で明確な強みがある場合のみ次の候補から0〜3個付与（該当なしは空配列 []）: ${STATIC_LURE_TAGS.join(', ')}`,
+        },
+        variations: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING, description: '例: 1.6g, 2.4g（スプーン）, 30F, 30SS, MR, DR（プラグ）' },
+              lengthMm: { type: Type.NUMBER, description: '全長 (mm)。スプーンなどで公式に記載が無い場合は省略（推測しない）' },
+              weightG: { type: Type.NUMBER, description: '自重 (g)' },
+              buoyancy: {
+                type: Type.STRING,
+                enum: enumOf(BUOYANCY_LABELS),
+              },
+              depthRange: { type: Type.STRING, description: '潜行深度 (例: 約0.6m, 最大約1.2m)' },
+              hookSize: { type: Type.STRING, description: '標準フック (例: #6, VANFOOK SP-21F #8)' },
+              ringSize: { type: Type.STRING, description: '標準リングサイズ (例: #1)' },
+              priceJpy: { type: Type.NUMBER, description: '税込定価目安（円）' },
+              releaseDate: {
+                type: Type.STRING,
+                description: 'バリエーション固有の発売日（追加サイズ等がある場合のみ YYYY-MM-DD または YYYY-MM）',
+              },
+            },
+            required: ['name', 'weightG'],
+          },
+        },
+        colors: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING, description: 'カラー名 (例: 赤金, オリーブ, 蛍光ピンク, ピンクGLOW)' },
+              code: { type: Type.STRING, description: '公式カラーコード（任意）' },
+              colorType: {
+                type: Type.STRING,
+                enum: enumOf(COLOR_TYPE_LABELS),
+                description: 'metallic=金銀・メッキ, appeal=蛍光・派手, natural=クリア・パール, dark=茶・オリーブ・黒などの地味系, pellet=ペレット系, glow=グロー（蓄光）',
+              },
+            },
+            required: ['name', 'colorType'],
+          },
+          description: 'メーカー公式の通常ラインナップのカラーをすべて（釣具店オリジナル・限定カラーは含めない）。全色を確認できない場合は確認できた分のみ',
+        },
+      },
+      required: ['id', 'brandId', 'name', 'category', 'buoyancy', 'bodyMaterial', 'targetFish', 'slug', 'variations'],
+    },
+    pageContent: {
+      type: Type.OBJECT,
+      properties: {
+        catchHeadline: { type: Type.STRING, description: 'SEOを意識したH2見出し用キャッチコピー（45文字以内）' },
+        overviewParagraph: {
+          type: Type.STRING,
+          description: '公式スペックの事実をベースに、エリアでのローテーション上の立ち位置と魅力をアングラー目線で語る総評（350〜500文字）',
+        },
+        swimAndActionReview: {
+          type: Type.STRING,
+          description: '泳ぎの質（ウォブリング/ローリング/ウォブンロール等）、巻き速度ごとの動きの変化、デッドスローでの安定性、レンジキープ力を具体的に解説（350〜450文字）',
+        },
+        castAndFieldHandling: {
+          type: Type.STRING,
+          description: 'キャスタビリティ・飛距離、沈下速度とカウントダウンでのレンジの刻み方、ポンド/ストリームエリアでの使い分け、ロッド角度の付け方（220〜320文字）',
+        },
+        sizeAndColorGuide: {
+          type: Type.STRING,
+          description: 'ウエイト・サイズ展開の使い分けと、放流直後〜スレた時間帯のカラーローテーション（金・派手系 → 地味系・クリア・グロー等）の目安（220〜320文字）',
+        },
+        suitableFields: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: '相性の良いシチュエーション（3〜4点。例: 放流直後の表層：強いアピールで群れを引き寄せる / 日中のスレた中層：弱波動で口を使わせる）',
+        },
+        recommendedFor: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: 'こんなアングラーにおすすめ（具体的なスタイルベースで3〜5点）',
+        },
+        cautions: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: '購入前の注意点・向いていない場面（デメリットも正直に2〜3点）',
+        },
+        faqs: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              question: { type: Type.STRING },
+              answer: { type: Type.STRING },
+            },
+            required: ['question', 'answer'],
+          },
+          description: '検索意図の強いよくある質問と回答（フックの交換・バーブレス対応、定番他機種との比較、ウエイトの選び方等、3〜4問）',
+        },
+      },
+      required: [
+        'catchHeadline',
+        'overviewParagraph',
+        'swimAndActionReview',
+        'castAndFieldHandling',
+        'sizeAndColorGuide',
+        'suitableFields',
+        'recommendedFor',
+        'cautions',
+        'faqs',
+      ],
+    },
+  },
+  required: ['lure', 'pageContent'],
+};
+
+// --- 2. 文字列正規化・サニタイズ・JSONパースヘルパー ---
+
+function toKebabSlug(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function normalizeLookupKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+async function extractReferenceSources(chunks: GroundingChunk[] | undefined): Promise<ReferenceSource[]> {
+  if (!chunks || chunks.length === 0) return [];
+  const seenRaw = new Set<string>();
+  const rawCandidates: ReferenceSource[] = [];
+
+  for (const chunk of chunks) {
+    const uri = chunk.web?.uri?.trim();
+    const title = chunk.web?.title?.trim();
+    if (!uri || !title || !uri.startsWith('http') || seenRaw.has(uri)) continue;
+    seenRaw.add(uri);
+    rawCandidates.push({ title, url: uri });
+    if (rawCandidates.length >= 12) break;
+  }
+
+  return resolveReferenceSourcesList(rawCandidates, 5);
+}
+
+function parseJsonSafely<T>(rawText: string | undefined, contextLabel: string): T {
+  if (!rawText || !rawText.trim()) {
+    throw new Error(`[${contextLabel}] Gemini returned empty JSON response.`);
+  }
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch (err) {
+    const head = cleaned.slice(0, 160).replace(/\s+/g, ' ');
+    const tail = cleaned.slice(-160).replace(/\s+/g, ' ');
+    throw new Error(
+      `[${contextLabel}] JSON parse failed (length=${cleaned.length}): ${
+        err instanceof Error ? err.message : String(err)
+      } | head="${head}..." | tail="...${tail}"`
+    );
+  }
+}
+
+function sanitizeOfficialUrl(url: string | undefined): string | undefined {
+  const trimmed = url?.trim();
+  if (!trimmed || !trimmed.startsWith('http')) return undefined;
+  const cleaned = cleanCanonicalUrl(trimmed);
+  if (isGroundingRedirectUrl(cleaned) || cleaned.length > 300) {
+    return undefined;
+  }
+  return cleaned;
+}
+
+async function resolveOfficialUrl(url: string | undefined): Promise<string | undefined> {
+  const trimmed = url?.trim();
+  if (!trimmed || !trimmed.startsWith('http')) return undefined;
+  if (isGroundingRedirectUrl(trimmed)) {
+    const resolved = await resolveGroundingRedirectUrl(trimmed);
+    return sanitizeOfficialUrl(resolved);
+  }
+  return sanitizeOfficialUrl(trimmed);
+}
+
+function isGemini3OrNewer(model: string): boolean {
+  return /^gemini-[3-9]/i.test(model);
+}
+
+function supportsMinimalThinking(model: string): boolean {
+  const m = model.toLowerCase();
+  return m.includes('lite') || m.includes('3.6-flash') || m.includes('3-flash');
+}
+
+function resolveThinkingLevel(model: string, requested?: ThinkingLevel): ThinkingLevel {
+  const defaultLevel = supportsMinimalThinking(model) ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW;
+  const level = requested ?? defaultLevel;
+  if (level === ThinkingLevel.MINIMAL && !supportsMinimalThinking(model)) {
+    return ThinkingLevel.LOW;
+  }
+  return level;
+}
+
+// --- 3. Gemini 構造化データ取得（単一呼び出し優先＋2段階フォールバック） ---
+
+async function generateGroundedStructuredData<T>(
+  ai: GoogleGenAI,
+  params: {
+    contextLabel: string;
+    singlePassPrompt: string;
+    researchPrompt: string;
+    extractionPrompt: string;
+    schema: Schema;
+    maxOutputTokens?: number;
+    thinkingLevel?: ThinkingLevel;
+    modelOverride?: string;
+  }
+): Promise<{ data: T; referenceSources: ReferenceSource[] }> {
+  const model = params.modelOverride || GEMINI_MODEL;
+  const maxOutputTokens = params.maxOutputTokens ?? 4096;
+  const thinkingLevel = resolveThinkingLevel(model, params.thinkingLevel);
+  const thinkingConfig = isGemini3OrNewer(model)
+    ? { thinkingLevel, includeThoughts: false }
+    : undefined;
+
+  // Gemini 3系は Search Grounding + Structured Output 単一呼び出し優先
+  if (isGemini3OrNewer(model)) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: params.singlePassPrompt,
+        config: {
+          tools: [{ googleSearch: {} }],
+          responseMimeType: 'application/json',
+          responseSchema: params.schema,
+          maxOutputTokens,
+          ...(thinkingConfig ? { thinkingConfig } : {}),
+        },
+      });
+
+      const candidate = response.candidates?.[0];
+      const grounding = candidate?.groundingMetadata as GroundingMetadataLike | undefined;
+      recordUsage(response.usageMetadata, grounding);
+
+      if (candidate?.finishReason === 'MAX_TOKENS') {
+        throw new Error(`[${params.contextLabel}] Single-pass output hit maxOutputTokens (${maxOutputTokens}).`);
+      }
+
+      const data = parseJsonSafely<T>(response.text, params.contextLabel);
+      const referenceSources = await extractReferenceSources(grounding?.groundingChunks);
+      return { data, referenceSources };
+    } catch (err) {
+      console.warn(
+        `[Fallback -> 2-Pass] ${params.contextLabel}: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  }
+
+  // 2段階パイプライン（Gemini 2.5系・フォールバック用）
+  const searchResponse = await ai.models.generateContent({
+    model,
+    contents: params.researchPrompt,
+    config: {
+      tools: [{ googleSearch: {} }],
+      maxOutputTokens: 3200,
+      ...(thinkingConfig ? { thinkingConfig } : {}),
+    },
+  });
+
+  const searchCandidate = searchResponse.candidates?.[0];
+  const grounding = searchCandidate?.groundingMetadata as GroundingMetadataLike | undefined;
+  recordUsage(searchResponse.usageMetadata, grounding);
+
+  const researchText = (searchResponse.text || '').trim().slice(0, 8000);
+  const referenceSources = await extractReferenceSources(grounding?.groundingChunks);
+  const safeRefLines = referenceSources
+    .filter((r) => !isGroundingRedirectUrl(r.url) && r.url.length <= 200)
+    .map((r) => `- ${r.title}: ${r.url}`);
+
+  const structuredResponse = await ai.models.generateContent({
+    model,
+    contents: [
+      params.extractionPrompt,
+      '',
+      '--- Web検索による調査結果 ---',
+      researchText,
+      safeRefLines.length > 0 ? `\n--- 参照URL一覧 ---\n${safeRefLines.join('\n')}` : '',
+    ].join('\n'),
+    config: {
+      responseMimeType: 'application/json',
+      responseSchema: params.schema,
+      maxOutputTokens,
+      ...(thinkingConfig ? { thinkingConfig } : {}),
+    },
+  });
+
+  recordUsage(structuredResponse.usageMetadata, undefined);
+  const data = parseJsonSafely<T>(structuredResponse.text, `${params.contextLabel}:2pass`);
+  return { data, referenceSources };
+}
+
+// --- 4. 公式画像（OGP / アイコン等）の自動取得ヘルパー ---
+
+function isSameAsOtherImage(data: Buffer, fullPath: string): boolean {
+  const dir = path.dirname(fullPath);
+  if (!fs.existsSync(dir)) return false;
+  return fs
+    .readdirSync(dir)
+    .map((name) => path.join(dir, name))
+    .some((other) => other !== fullPath && fs.statSync(other).size === data.length && fs.readFileSync(other).equals(data));
+}
+
+async function tryDownloadOfficialImage(
+  pageUrl: string | undefined,
+  saveRelPath: string,
+  allowIconFallback = false
+): Promise<string | undefined> {
+  if (!pageUrl || !pageUrl.startsWith('http')) return undefined;
+  const ua =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+  try {
+    const res = await fetch(pageUrl, {
+      headers: { 'User-Agent': ua },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return undefined;
+
+    const html = await res.text();
+    const candidates: string[] = [];
+
+    const pushMatch = (regex: RegExp) => {
+      const m = html.match(regex);
+      if (m?.[1]) candidates.push(m[1].trim());
+    };
+
+    pushMatch(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+    pushMatch(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    pushMatch(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+    pushMatch(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i);
+
+    if (allowIconFallback) {
+      pushMatch(/<link[^>]+rel=["']apple-touch-icon[^"']*["'][^>]+href=["']([^"']+)["']/i);
+      pushMatch(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']apple-touch-icon[^"']*["']/i);
+      pushMatch(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]+href=["']([^"']+)["']/i);
+    }
+
+    for (const rawCandidate of Array.from(new Set(candidates))) {
+      try {
+        const imgUrl = new URL(rawCandidate, pageUrl).toString();
+        const imgRes = await fetch(imgUrl, {
+          headers: { 'User-Agent': ua },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!imgRes.ok) continue;
+
+        const contentType = (imgRes.headers.get('content-type') || '').toLowerCase();
+        if (
+          !contentType.startsWith('image/') ||
+          contentType.includes('x-icon') ||
+          contentType.includes('vnd.microsoft.icon')
+        ) {
+          continue;
+        }
+
+        const buffer = Buffer.from(await imgRes.arrayBuffer());
+        if (buffer.length < 1024) continue;
+
+        // 原寸のまま保存しない（数 MB の画像や、拡張子と形式の不一致を防ぐ）
+        const fullPath = path.resolve('public', saveRelPath.replace(/^\//, ''));
+        const optimized = await optimizeImage(buffer, allowIconFallback ? 'brand' : 'lure', fullPath);
+        // 他のルアー・メーカーと同じ画像は、製品画像ではなくサイト共通の OGP 画像なので使わない
+        if (isSameAsOtherImage(optimized, fullPath)) {
+          console.log(`  [Image] ${saveRelPath}: 他と同じ画像（サイト共通の OGP 画像）のため保存しません`);
+          continue;
+        }
+        fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+        fs.writeFileSync(fullPath, optimized);
+        return imgUrl;
+      } catch {
+        continue;
+      }
+    }
+
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// --- 5. 詳細ページ本文（data/content/*.json）の書き出し ---
+// 本文はデータとして保存し、app/{lures,brands}/[slug]/page.tsx の固定コンポーネントで描画する。
+// LLM の出力をコード（TSX）として書き出さないため、生成文がコードとして実行されることはない。
+
+function writeContentJson(section: 'lures' | 'brands', slug: string, content: unknown): void {
+  const filePath = getContentFilePath(section, slug);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, `${JSON.stringify(content, null, 2)}\n`, 'utf-8');
+}
+
+// --- 6. Discover / メーカー / ルアーエンリッチ処理 ---
+
+interface DiscoveryAngle {
+  id: string;
+  label: string;
+  focusInstruction: string;
+  searchHints: string;
+}
+
+const DISCOVERY_ANGLES: DiscoveryAngle[] = [
+  {
+    id: 'area-spoons',
+    label: 'エリア定番スプーン（マイクロ〜3g台）',
+    focusInstruction:
+      'エリアトラウト（管理釣り場）で定番・高実績のスプーン（Rodio Craft ノア / ノアJr / スーパーノア、Forest、ValkeIN、NORIES 鱒玄人、ALFRED、Mukai、DAIWA PRESSO、SHIMANO Cardiff、IVYLINE、Smith、Neo Style、Tict 等）のうち未登録モデルを発掘してください。0.3g〜1g前後のマイクロスプーン、ボトム用スプーンも対象です。',
+    searchHints:
+      '検索の切り口例: 「エリアスプーン 定番 おすすめ」「管釣り マイクロスプーン」「ロデオクラフト ノア」「ボトムスプーン エリア」',
+  },
+  {
+    id: 'area-cranks',
+    label: 'エリアクランク（F / SS / MR / DR / シャロー）',
+    focusInstruction:
+      'エリアトラウト用クランク（マイクロクランク、デッドスロー用クランク、シンキングクランク、ディープクランク、シャッド系）の定番・人気モデル（Rodio Craft モカ、Mukai ザンム / スマッシュ、ValkeIN クーガ / ヘイズ、Timon ちびパニクラ、DAIWA プレッソ、Jackall、ZIPBAITS、Lucky Craft 等）のうち未登録モデルを発掘してください。',
+    searchHints:
+      '検索の切り口例: 「エリアクランク おすすめ」「管釣り クランク デッドスロー」「ロデオクラフト モカ」「ムカイ ザンム」',
+  },
+  {
+    id: 'area-minnows',
+    label: 'エリア専用ミノー（シングルフック標準モデル優先）',
+    focusInstruction:
+      'エリアトラウト専用設計のミノー（ストップ&ゴー・トゥイッチ用、ダートでイロモノ（ヤマメ・イワナ・ブラウン・タイガー）を狙うミノー、ボトムミノー、ジョイントミノー）を発掘してください。テールワンフックなどシングルフックを標準装備したモデルを優先してください。ネイティブ用ミノーは、エリア専用チューン（エリアモデル）が出ているものだけを対象にします。',
+    searchHints:
+      '検索の切り口例: 「エリアミノー シングルフック」「管釣り ミノー イロモノ」「エリア イワナ ミノー トゥイッチ」「エリア ボトムミノー」「エリアチューン ミノー」',
+  },
+  {
+    id: 'area-vibes-bottom',
+    label: 'メタルバイブ・ボトムプラグ・トップ',
+    focusInstruction:
+      'エリアトラウト用のメタルバイブ（ALFRED ギロチン、ValkeIN ヴァルキャノン、Timon クロボール等）、ボトム専用プラグ（ボトム系ルアー、ダート系）、トップウォーター、ニョロ系プラグのうち未登録モデルを発掘してください。',
+    searchHints:
+      '検索の切り口例: 「エリア メタルバイブ」「管釣り ボトム ルアー」「エリアトラウト トップウォーター」「ニョロ系 ルアー エリア」',
+  },
+  {
+    id: 'new-releases',
+    label: '新作・話題のエリアトラウトルアー（直近2年）',
+    focusInstruction:
+      '直近2年以内に新発売またはリニューアルされたエリアトラウト（管理釣り場）用ルアーの新作を優先して発掘してください。',
+    searchHints:
+      '検索の切り口例: 「エリアトラウト 新製品」「管釣り 新作 ルアー」「トラウトキング 新作」',
+  },
+];
+
+function pickDiscoveryAngles(limit: number): DiscoveryAngle[] {
+  const pool = [...DISCOVERY_ANGLES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const angleCount = limit >= 15 ? pool.length : Math.min(3, pool.length);
+  return pool.slice(0, angleCount);
+}
+
+async function discoverNewLures(
+  ai: GoogleGenAI,
+  brandsData: { brands: Brand[] },
+  luresData: { lures: Lure[] },
+  limit: number
+): Promise<DiscoveryResult> {
+  const selectedAngles = pickDiscoveryAngles(limit);
+  const perAngleQuota = Math.max(3, Math.ceil(limit / selectedAngles.length) + 2);
+
+  console.log(
+    `[Discovery] Searching across ${selectedAngles.length} angles (target=${limit}): ${selectedAngles
+      .map((a) => a.label)
+      .join(' / ')}`
+  );
+
+  const existingBrandNames = brandsData.brands.map((b) => `${b.name} (${b.id})`).join(', ');
+  const existingLureNames = luresData.lures.map((l) => `${l.brandId} ${l.name}`).join(', ');
+
+  const angleResults = await Promise.allSettled(
+    selectedAngles.map(async (angle) => {
+      const prompt = [
+        `【調査テーマ: ${angle.label}】`,
+        angle.focusInstruction,
+        angle.searchHints,
+        '',
+        `Web検索を活用し、下記の「既存ルアーリスト」に**まだ含まれていない**実在のエリアトラウト（管理釣り場）向けルアーを最大 ${perAngleQuota} 件ピックアップしてください。`,
+        '',
+        '厳守ルール:',
+        '- 対象はエリアトラウト向けのスプーン・クランク・ミノー・メタルバイブ・ボトムプラグ・トップ・ニョロ系プラグ。スピナー・ワーム・フライ・ジグヘッドは含めない。',
+        '- **メーカーの通常ラインナップ品のみ**。釣具店オリジナル・限定カラーだけの製品やコラボ限定品は含めないこと。',
+        '- ネイティブ（渓流・湖）専用ルアーは含めない（エリア専用チューン・エリアモデルがあるものはそのモデル名で可）。',
+        `- newLures は最大 ${perAngleQuota} 件、重複なし。「メーカー名 シリーズ名」の簡潔な正規名称にすること（1.6g / 30SS 等のウエイト・サイズ枝番は付けずシリーズ単位で表記）。`,
+        '- 既存メーカーリストに含まれているメーカー（表記ゆれ含む）は missingBrands に含めないこと。',
+        '- 既存ルアーリストに含まれているシリーズは newLures に含めないこと。',
+        '- 実在しない架空の製品名は絶対に出力しないこと。',
+        '',
+        '【既存メーカーリスト】',
+        existingBrandNames || '(なし)',
+        '',
+        '【既存ルアーリスト】',
+        existingLureNames || '(なし)',
+      ].join('\n');
+
+      const { data } = await generateGroundedStructuredData<DiscoveryResult>(ai, {
+        contextLabel: `Discovery:${angle.id}`,
+        singlePassPrompt: prompt,
+        researchPrompt: prompt,
+        extractionPrompt: `上記の調査結果から missingBrands と newLures（最大${perAngleQuota}件・エリアトラウト用ルアーのみ）を指定スキーマのJSONで抽出してください。`,
+        schema: discoverySchema,
+        maxOutputTokens: 2048,
+        thinkingLevel: ThinkingLevel.LOW,
+      });
+
+      console.log(
+        `  [Discovery:${angle.id}] found lures=${data.newLures?.length || 0}, brands=${data.missingBrands?.length || 0}`
+      );
+      return data;
+    })
+  );
+
+  const existingBrandKeys = new Set(
+    brandsData.brands.flatMap((b) => [
+      normalizeLookupKey(b.id),
+      normalizeLookupKey(b.name),
+      ...(b.nameJa ? [normalizeLookupKey(b.nameJa)] : []),
+    ])
+  );
+  const existingLureKeys = new Set(
+    luresData.lures.flatMap((l) => [
+      normalizeLookupKey(l.id),
+      normalizeLookupKey(`${l.brandId}${l.name}`),
+      normalizeLookupKey(l.name),
+    ])
+  );
+
+  const missingBrandBuckets: string[][] = [];
+  const lureBuckets: string[][] = [];
+
+  for (const res of angleResults) {
+    if (res.status === 'fulfilled') {
+      missingBrandBuckets.push((res.value.missingBrands || []).map((s) => s.trim()).filter(Boolean));
+      lureBuckets.push((res.value.newLures || []).map((s) => s.trim()).filter(Boolean));
+    } else {
+      console.warn(
+        `⚠️ [Discovery angle failed]: ${res.reason instanceof Error ? res.reason.message : String(res.reason)}`
+      );
+    }
+  }
+
+  const seenBrands = new Set<string>();
+  const missingBrands: string[] = [];
+  const maxBrandLen = Math.max(0, ...missingBrandBuckets.map((b) => b.length));
+  for (let i = 0; i < maxBrandLen; i++) {
+    for (const bucket of missingBrandBuckets) {
+      const name = bucket[i];
+      if (!name) continue;
+      const key = normalizeLookupKey(name);
+      if (!key || existingBrandKeys.has(key) || seenBrands.has(key)) continue;
+      seenBrands.add(key);
+      missingBrands.push(name);
+    }
+  }
+
+  const seenLures = new Set<string>();
+  const newLures: string[] = [];
+  const maxLureLen = Math.max(0, ...lureBuckets.map((b) => b.length));
+  for (let i = 0; i < maxLureLen && newLures.length < limit; i++) {
+    for (const bucket of lureBuckets) {
+      if (newLures.length >= limit) break;
+      const name = bucket[i];
+      if (!name) continue;
+      const key = normalizeLookupKey(name);
+      if (!key || existingLureKeys.has(key) || seenLures.has(key)) continue;
+      // サイズ枝番違い・ブランド名の重複などの表記ゆれで、既存シリーズと同じものは除く
+      const sameSeries = findSameSeriesLureByQuery(name, luresData.lures, brandsData.brands);
+      if (sameSeries) {
+        console.log(`  [Discovery] skip "${name}" (既存シリーズ ${sameSeries.slug} と同一とみなす)`);
+        continue;
+      }
+      seenLures.add(key);
+      newLures.push(name);
+    }
+  }
+
+  return { missingBrands, newLures };
+}
+
+const inFlightBrands = new Map<string, Promise<Brand>>();
+
+async function enrichBrand(
+  ai: GoogleGenAI,
+  brandQuery: string,
+  brandsData: { brands: Brand[] },
+  enrichmentMeta: EnrichmentMetaStore,
+  preferredBrandId?: string
+): Promise<Brand> {
+  const lockKey = preferredBrandId || toKebabSlug(brandQuery);
+  const existingPromise = inFlightBrands.get(lockKey);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const task = (async () => {
+    console.log(`[Brand] Processing: ${brandQuery}`);
+
+    const existingSummary = brandsData.brands.map((b) => `${b.id}:${b.name}`).join(', ');
+
+    const writingStyle = [
+      EDITORIAL_PERSONA_GUIDE,
+      '',
+      '【メーカー解説ページ向けの記事要件】',
+      '- エリアトラウト（管理釣り場）分野におけるメーカーの強み、代表シリーズ（スプーン・クランク・ミノー・ボトム系）の住み分け、実釣での評判、よくある質問を1,500〜2,000文字程度でまとめること。',
+    ].join('\n');
+
+    const constraints = [
+      '制約:',
+      '- id と slug は同一の小文字ケバブケース (a-z0-9-) にすること。',
+      preferredBrandId ? `- id と slug は "${preferredBrandId}" を使用すること。` : '',
+      `- 既存メーカーに該当する場合は既存IDに一致させること: ${existingSummary}`,
+      '- materials は plastic / balsa / wood / resin / metal のみ、priceRange は entry / mid / high / premium のみ使用すること。',
+      '- website はメーカー公式の短い正規URLのみ出力すること。',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const { data: parsed, referenceSources } = await generateGroundedStructuredData<BrandGenerationResult>(ai, {
+      contextLabel: `Brand:${brandQuery}`,
+      singlePassPrompt: [
+        `エリアトラウトルアーメーカー「${brandQuery}」について、公式サイトおよびエリアアングラーの評判をWeb検索で調査し、指定スキーマのJSONを生成してください。`,
+        writingStyle,
+        constraints,
+      ].join('\n'),
+      researchPrompt: [
+        `エリアトラウトルアーメーカー「${brandQuery}」について、公式サイト正規URL、国コード、価格帯、主要素材（メタル/インジェクション等）、エリア向けの代表ラインナップ（スプーン・クランク・ミノー・バイブ・ボトム系）と特徴、アングラーからの評判を詳しく調査してください。`,
+      ].join('\n'),
+      extractionPrompt: [
+        `エリアトラウトルアーメーカー「${brandQuery}」の調査結果をもとに、指定スキーマのJSONを生成してください。`,
+        writingStyle,
+        constraints,
+      ].join('\n'),
+      schema: brandOutputSchema,
+      maxOutputTokens: 6144,
+    });
+
+    const normalizedSlug = toKebabSlug(preferredBrandId || parsed.brand.slug || parsed.brand.id || brandQuery);
+    const idx = brandsData.brands.findIndex((b) => b.id === normalizedSlug);
+    const existingBrand = idx >= 0 ? brandsData.brands[idx] : undefined;
+    const sanitizedWebsite =
+      (await resolveOfficialUrl(parsed.brand.website)) ||
+      (await resolveOfficialUrl(existingBrand?.website)) ||
+      '';
+
+    const newBrand: Brand = {
+      ...parsed.brand,
+      id: normalizedSlug,
+      slug: normalizedSlug,
+      website: sanitizedWebsite,
+      lastUpdatedAt: new Date().toISOString(),
+      ...(referenceSources.length > 0 ? { referenceSources } : {}),
+    };
+
+    const logoRelPath = `/images/brands/${newBrand.id}.png`;
+    const fetchedLogoUrl = await tryDownloadOfficialImage(newBrand.website, logoRelPath, true);
+    if (fetchedLogoUrl) {
+      newBrand.logo = logoRelPath;
+      newBrand.logoSourceUrl = fetchedLogoUrl;
+    }
+
+    const contentPath = getContentFilePath('brands', normalizedSlug);
+    const existingMeta = enrichmentMeta.brands[normalizedSlug];
+    const isDowngradeBlocked =
+      !ALLOW_MODEL_DOWNGRADE &&
+      Boolean(existingMeta && existingMeta.tier > CURRENT_MODEL_TIER) &&
+      fs.existsSync(contentPath);
+
+    const mergedBrand: Brand = existingBrand
+      ? {
+          ...existingBrand,
+          ...newBrand,
+          description: isDowngradeBlocked ? existingBrand.description : newBrand.description,
+          logo: newBrand.logo || existingBrand.logo,
+          logoSourceUrl: newBrand.logoSourceUrl || existingBrand.logoSourceUrl,
+          referenceSources:
+            newBrand.referenceSources && newBrand.referenceSources.length > 0
+              ? newBrand.referenceSources
+              : existingBrand.referenceSources,
+        }
+      : newBrand;
+
+    if (idx >= 0) {
+      brandsData.brands[idx] = mergedBrand;
+    } else {
+      brandsData.brands.push(mergedBrand);
+    }
+
+    if (isDowngradeBlocked && existingMeta) {
+      console.log(
+        `🛡️ [Downgrade Guard] Brand "${mergedBrand.id}" は上位モデル (${existingMeta.model}) で生成済みのため上書きスキップ。`
+      );
+    } else {
+      writeContentJson('brands', mergedBrand.slug, normalizeBrandPageContent(parsed.pageContent));
+      enrichmentMeta.brands[mergedBrand.id] = {
+        model: GEMINI_MODEL,
+        tier: CURRENT_MODEL_TIER,
+        personaVersion: PERSONA_VERSION,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+
+    return mergedBrand;
+  })();
+
+  inFlightBrands.set(lockKey, task);
+  try {
+    return await task;
+  } finally {
+    inFlightBrands.delete(lockKey);
+  }
+}
+
+function chooseColors(incoming: Lure['colors'], existing: Lure['colors']): Lure['colors'] {
+  const inc = (incoming || []).filter((c) => c?.name?.trim());
+  const prev = existing || [];
+  if (prev.length > inc.length) return prev;
+  return inc.length > 0 ? inc : undefined;
+}
+
+function mergeVariations(
+  incoming: LureVariation[],
+  existing: LureVariation[] | undefined,
+  brandName: string,
+  lureName: string,
+  fallbackOfficialUrl?: string
+): LureVariation[] {
+  const existingMap = new Map((existing || []).map((v) => [v.name.toLowerCase(), v]));
+
+  return incoming.map((v) => {
+    const prev = existingMap.get(v.name.toLowerCase());
+    const officialLink =
+      sanitizeOfficialUrl(v.officialLink) ||
+      sanitizeOfficialUrl(prev?.officialLink) ||
+      fallbackOfficialUrl;
+    const asin = v.asin?.trim() || prev?.asin || undefined;
+    const rakutenItemCode = v.rakutenItemCode?.trim() || prev?.rakutenItemCode || undefined;
+    const normalizedVarRelease =
+      normalizeReleaseDate(v.releaseDate).releaseDate ||
+      normalizeReleaseDate(prev?.releaseDate).releaseDate;
+
+    const mergedBase: LureVariation = {
+      name: v.name,
+      lengthMm: v.lengthMm,
+      weightG: v.weightG,
+      ...(v.buoyancy ? { buoyancy: v.buoyancy } : prev?.buoyancy ? { buoyancy: prev.buoyancy } : {}),
+      ...(v.depthRange ? { depthRange: v.depthRange } : prev?.depthRange ? { depthRange: prev.depthRange } : {}),
+      ...(v.hookSize ? { hookSize: v.hookSize } : prev?.hookSize ? { hookSize: prev.hookSize } : {}),
+      ...(v.ringSize ? { ringSize: v.ringSize } : prev?.ringSize ? { ringSize: prev.ringSize } : {}),
+      ...(v.priceJpy ? { priceJpy: v.priceJpy } : prev?.priceJpy ? { priceJpy: prev.priceJpy } : {}),
+      ...(normalizedVarRelease ? { releaseDate: normalizedVarRelease } : {}),
+      ...(officialLink ? { officialLink } : {}),
+      ...(v.amazonLink?.trim()
+        ? { amazonLink: v.amazonLink.trim() }
+        : prev?.amazonLink
+        ? { amazonLink: prev.amazonLink }
+        : {}),
+      ...(v.rakutenLink?.trim()
+        ? { rakutenLink: v.rakutenLink.trim() }
+        : prev?.rakutenLink
+        ? { rakutenLink: prev.rakutenLink }
+        : {}),
+      ...(asin ? { asin } : {}),
+      ...(rakutenItemCode ? { rakutenItemCode } : {}),
+    };
+
+    return {
+      ...mergedBase,
+      amazonLink: resolveAmazonUrl(mergedBase, brandName, lureName),
+      rakutenLink: resolveRakutenUrl(mergedBase, brandName, lureName),
+    };
+  });
+}
+
+async function enrichLure(
+  ai: GoogleGenAI,
+  lureQuery: string,
+  brandsData: { brands: Brand[] },
+  luresData: { lures: Lure[] },
+  enrichmentMeta: EnrichmentMetaStore
+): Promise<Lure> {
+  console.log(`[Lure] Processing: ${lureQuery}`);
+
+  const existingBrandsSummary = brandsData.brands.map((b) => `${b.id}:${b.name}`).join(', ');
+
+  const writingStyle = [
+    EDITORIAL_PERSONA_GUIDE,
+    '',
+    '【エリアトラウトルアー詳細ページ向けの記事要件】',
+    '- 管理釣り場（ポンド・ストリームエリア）での実戦目線で、泳ぎ・巻き速度ごとの変化・レンジの刻み方・ローテーションでの立ち位置（放流直後〜スレた時間帯）・ウエイト選び・カラーローテーション・注意点を1,800〜2,500文字程度でまとめること。',
+    '- 多くの管理釣り場がシングルフック・バーブレスをルールにしている前提で、標準フック仕様と交換時の注意にも触れること（釣り場ごとのルール確認を促す）。',
+    '- ミノーの場合は、トゥイッチ・ダート・ストップ&ゴーなど操作ごとの動きの違いと、ニジマスとイロモノ（ヤマメ・イワナ・ブラウン等）での使い分けに必ず触れること。targetFish のイロモノは、公式説明や評判で明確にイロモノ向けとされている場合のみ付けること。',
+  ].join('\n');
+
+  const constraints = [
+    '制約:',
+    `- 既存メーカーに該当する場合は必ず既存IDを brandId に使用すること: ${existingBrandsSummary}`,
+    '- 既存にない新メーカーの場合のみ小文字ケバブケース (a-z0-9-) の brandId を設定すること。',
+    '- id と slug は `brandId-lure-slug` 形式の小文字ケバブケース (a-z0-9-) に統一すること。',
+    '- 発売日 (releaseDate: YYYY-MM-DD または YYYY-MM) と発売年 (releaseYear) が公式ニュース・製品ページ等で確認できる場合は正確に記載すること（不明な場合は推測せず省略）。',
+    `- tags は任意（0〜3個）。なお「新作」タグは発売日から1年以内をフロントエンド側で自動付与するため出力しないこと。該当する強みが明確な場合のみ次の候補から付与すること: ${STATIC_LURE_TAGS.join(', ')}`,
+    '- variations は最大12件まで。ウエイト・サイズ展開（例: スプーン 0.8g / 1.6g / 2.4g、クランク 30F / 30SS）の正確な weightG / lengthMm（公式記載がある場合のみ）/ buoyancy / depthRange / hookSize を記載すること。',
+    '- colors はメーカー通常ラインナップの全色（釣具店オリジナル・限定色は除く）。公式に記載のある名称・コードをそのまま使うこと。',
+    '- hookType / barbless は公式に明記がある場合のみ記載すること（推測しない）。',
+    '- officialProductUrl はメーカー公式の短い正規URLのみ出力すること。',
+  ].join('\n');
+
+  const { data: parsed, referenceSources } = await generateGroundedStructuredData<LureGenerationResult>(ai, {
+    contextLabel: `Lure:${lureQuery}`,
+    singlePassPrompt: [
+      `エリアトラウトルアー「${lureQuery}」について、メーカー公式スペック（発売日・発売年・自重g・全長mm・浮力F/SS/S/SP・素材・潜行深度・標準フック（シングル/ダブル/トレブル・バーブレスか）・定価・公式URL・カラーラインナップ）とエリアアングラーの評判をWeb検索で詳しく調査し、指定スキーマのJSONを生成してください。`,
+      writingStyle,
+      constraints,
+    ].join('\n'),
+    researchPrompt: [
+      `エリアトラウトルアー「${lureQuery}」について、公式製品ページ正規URL、発売日・発売年、ウエイト・サイズ展開（モデル名・自重g・全長mm・浮力・潜行深度・標準フック・リングサイズ・定価）、ボディ素材、アクション特性、得意な泳層、カラーラインナップ、およびエリアアングラーの実釣評価（得意な活性・巻き速度・ローテーションでの使い分け・注意点）を詳しく調査してください。`,
+    ].join('\n'),
+    extractionPrompt: [
+      `エリアトラウトルアー「${lureQuery}」の調査結果をもとに、指定スキーマのJSONを生成してください。`,
+      writingStyle,
+      constraints,
+    ].join('\n'),
+    schema: lureOutputSchema,
+    maxOutputTokens: 6144,
+  });
+
+  // 対象カテゴリ外（スピナー等）は登録しない（ブランド登録より前に判定し、不要なメーカーを作らない）
+  if (!Object.hasOwn(CATEGORY_LABELS, parsed.lure.category)) {
+    throw new Error(`対象外のカテゴリ（category=${parsed.lure.category}）のため登録しません: ${lureQuery}`);
+  }
+
+  const normalizedBrandId = toKebabSlug(parsed.lure.brandId);
+  const rawSlug = toKebabSlug(parsed.lure.slug || parsed.lure.id || lureQuery);
+  const candidateSlug = rawSlug.startsWith(`${normalizedBrandId}-`)
+    ? rawSlug
+    : `${normalizedBrandId}-${rawSlug}`;
+  // 名寄せ: 同一シリーズが既にあれば、その slug に統合する（新しいページを作らない）
+  const sameSeries = findSameSeriesLure(
+    { brandId: normalizedBrandId, name: parsed.lure.name, nameJa: parsed.lure.nameJa, slug: candidateSlug },
+    luresData.lures,
+    brandsData.brands
+  );
+  const mergedIntoSeries = sameSeries && sameSeries.slug !== candidateSlug ? sameSeries : undefined;
+  if (mergedIntoSeries) {
+    console.log(`[Identity] "${lureQuery}" (${candidateSlug}) は既存の ${mergedIntoSeries.slug} と同一シリーズとして更新します`);
+  }
+  const normalizedSlug = sameSeries ? sameSeries.slug : candidateSlug;
+
+  let matchedBrand = brandsData.brands.find((b) => b.id === normalizedBrandId);
+  if (!matchedBrand) {
+    console.log(`[Brand Auto-Sync] Brand "${normalizedBrandId}" not found in brands.json. Enriching brand...`);
+    matchedBrand = await enrichBrand(
+      ai,
+      normalizedBrandId.replace(/-/g, ' '),
+      brandsData,
+      enrichmentMeta,
+      normalizedBrandId
+    );
+  }
+
+  const existingIdx = luresData.lures.findIndex((l) => l.id === normalizedSlug || l.slug === normalizedSlug);
+  const existingLure = existingIdx >= 0 ? luresData.lures[existingIdx] : undefined;
+
+  const officialProductUrl =
+    (await resolveOfficialUrl(parsed.lure.officialProductUrl)) ||
+    (await resolveOfficialUrl(existingLure?.officialProductUrl));
+
+  const variations = mergeVariations(
+    parsed.lure.variations,
+    existingLure?.variations,
+    matchedBrand.name,
+    parsed.lure.nameJa || parsed.lure.name,
+    officialProductUrl
+  );
+
+  const allowedTagSet = new Set<string>(STATIC_LURE_TAGS);
+  const sanitizedParsedTags = Array.from(new Set((parsed.lure.tags || []).filter((t) => allowedTagSet.has(t))));
+  const sanitizedExistingTags = Array.from(new Set((existingLure?.tags || []).filter((t) => allowedTagSet.has(t))));
+  const resolvedTags = sanitizedParsedTags.length > 0 ? sanitizedParsedTags : sanitizedExistingTags;
+
+  const parsedRelease = normalizeReleaseDate(parsed.lure.releaseDate);
+  const existingRelease = normalizeReleaseDate(existingLure?.releaseDate);
+  const resolvedReleaseDate = parsedRelease.releaseDate || existingRelease.releaseDate;
+  const rawParsedYear =
+    typeof parsed.lure.releaseYear === 'number' &&
+    Number.isInteger(parsed.lure.releaseYear) &&
+    parsed.lure.releaseYear >= 1950 &&
+    parsed.lure.releaseYear <= 2100
+      ? parsed.lure.releaseYear
+      : undefined;
+  const resolvedReleaseYear =
+    parsedRelease.releaseYear || rawParsedYear || existingRelease.releaseYear || existingLure?.releaseYear;
+
+  const parsedLureRest: Partial<Lure> & typeof parsed.lure = { ...parsed.lure };
+  delete parsedLureRest.tags;
+  delete parsedLureRest.releaseDate;
+  delete parsedLureRest.releaseYear;
+  const newLure: Lure = {
+    ...parsedLureRest,
+    id: normalizedSlug,
+    slug: normalizedSlug,
+    brandId: matchedBrand.id,
+    // 名寄せで既存シリーズに統合した場合は、既存のシリーズ名を保つ（"Rigge 70" などのサイズ付きの名前で上書きしない）
+    ...(mergedIntoSeries
+      ? { name: mergedIntoSeries.name, ...(mergedIntoSeries.nameJa ? { nameJa: mergedIntoSeries.nameJa } : {}) }
+      : {}),
+    ...(resolvedReleaseDate ? { releaseDate: resolvedReleaseDate } : {}),
+    ...(resolvedReleaseYear ? { releaseYear: resolvedReleaseYear } : {}),
+    ...(officialProductUrl ? { officialProductUrl } : {}),
+    ...(sanitizedParsedTags.length > 0 ? { tags: sanitizedParsedTags } : {}),
+    // カラーは「メーカー標準色の全色」を持つ。手で確認した既存リストより AI の結果が短い場合は既存を残す
+    ...(chooseColors(parsed.lure.colors, existingLure?.colors)
+      ? { colors: chooseColors(parsed.lure.colors, existingLure?.colors) }
+      : {}),
+    variations,
+    lastUpdatedAt: new Date().toISOString(),
+    ...(referenceSources.length > 0 ? { referenceSources } : {}),
+  };
+
+  const imgRelPath = `/images/lures/${newLure.id}.jpg`;
+  const fetchedImgUrl = await tryDownloadOfficialImage(newLure.officialProductUrl, imgRelPath);
+  if (fetchedImgUrl) {
+    newLure.image = imgRelPath;
+    newLure.imageSourceUrl = fetchedImgUrl;
+  }
+
+  const contentPath = getContentFilePath('lures', normalizedSlug);
+  const existingMeta = enrichmentMeta.lures[normalizedSlug];
+  const isDowngradeBlocked =
+    !ALLOW_MODEL_DOWNGRADE &&
+    Boolean(existingMeta && existingMeta.tier > CURRENT_MODEL_TIER) &&
+    fs.existsSync(contentPath);
+
+  const mergedLure: Lure = existingLure
+    ? {
+        ...existingLure,
+        ...newLure,
+        image: newLure.image || existingLure.image,
+        imageSourceUrl: newLure.imageSourceUrl || existingLure.imageSourceUrl,
+        officialProductUrl: newLure.officialProductUrl || existingLure.officialProductUrl,
+        ...(resolvedReleaseDate ? { releaseDate: resolvedReleaseDate } : {}),
+        ...(resolvedReleaseYear ? { releaseYear: resolvedReleaseYear } : {}),
+        ...(resolvedTags.length > 0 ? { tags: resolvedTags } : { tags: undefined }),
+        referenceSources:
+          newLure.referenceSources && newLure.referenceSources.length > 0
+            ? newLure.referenceSources
+            : existingLure.referenceSources,
+      }
+    : newLure;
+
+  if (!mergedLure.tags || mergedLure.tags.length === 0) {
+    delete mergedLure.tags;
+  }
+
+  if (existingIdx >= 0) {
+    luresData.lures[existingIdx] = mergedLure;
+  } else {
+    luresData.lures.push(mergedLure);
+  }
+
+  if (isDowngradeBlocked && existingMeta) {
+    console.log(
+      `🛡️ [Downgrade Guard] Lure "${mergedLure.slug}" は上位モデル (${existingMeta.model}) で生成済みのため上書きスキップ。`
+    );
+  } else {
+    writeContentJson('lures', mergedLure.slug, normalizeLurePageContent(parsed.pageContent));
+    enrichmentMeta.lures[mergedLure.slug] = {
+      model: GEMINI_MODEL,
+      tier: CURRENT_MODEL_TIER,
+      personaVersion: PERSONA_VERSION,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  return mergedLure;
+}
+
+// --- 7. ドキュメント再生成 ---
+
+
+// --- 8. モード判定・上限計算・鮮度フィルタ ---
+
+function resolveBatchMode(): BatchMode {
+  const rawMode = (process.env.BATCH_MODE || '').trim().toLowerCase();
+  if (rawMode === 'specify' || rawMode === 'discover' || rawMode === 'refresh_incomplete' || rawMode === 'refresh_existing') {
+    return rawMode;
+  }
+  if (process.env.DISCOVER_NEW === 'true') {
+    return 'discover';
+  }
+  return 'specify';
+}
+
+function resolveRefreshScope(): RefreshScope {
+  const raw = (process.env.REFRESH_SCOPE || 'lures').trim().toLowerCase();
+  if (raw === 'brands' || raw === 'both' || raw === 'lures') return raw;
+  if (raw === 'products') return 'lures';
+  return 'lures';
+}
+
+function resolveMaxItems(defaultValue: number): number {
+  const raw = process.env.MAX_ITEMS || process.env.DISCOVER_LIMIT || String(defaultValue);
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return defaultValue;
+  return Math.min(parsed, HARD_MAX_ITEMS);
+}
+
+function resolveStaleDays(defaultValue: number): number {
+  const raw = process.env.STALE_DAYS;
+  if (raw === undefined || raw.trim() === '') return defaultValue;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return defaultValue;
+  return parsed;
+}
+
+function parseTimestampMs(iso: string | undefined): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function filterAndSortByStaleness<T extends { lastUpdatedAt?: string }>(
+  items: T[],
+  staleDays: number
+): { eligible: T[]; skippedFreshCount: number } {
+  const nowMs = Date.now();
+  const thresholdMs = staleDays * 24 * 60 * 60 * 1000;
+  const eligible: T[] = [];
+  let skippedFreshCount = 0;
+
+  for (const item of items) {
+    const updatedMs = parseTimestampMs(item.lastUpdatedAt);
+    if (staleDays > 0 && updatedMs > 0 && nowMs - updatedMs < thresholdMs) {
+      skippedFreshCount += 1;
+      continue;
+    }
+    eligible.push(item);
+  }
+
+  eligible.sort((a, b) => parseTimestampMs(a.lastUpdatedAt) - parseTimestampMs(b.lastUpdatedAt));
+  return { eligible, skippedFreshCount };
+}
+
+// --- 9. メイン実行処理 ---
+
+async function main() {
+  const mode = resolveBatchMode();
+  const dryRun = process.env.DRY_RUN === 'true';
+  const rawBrands = (process.env.TARGET_BRANDS || '').trim();
+  const rawLures = (process.env.TARGET_LURES || process.env.TARGET_PRODUCTS || '').trim();
+
+  const brandsData: { brands: Brand[] } = JSON.parse(fs.readFileSync(BRANDS_JSON, 'utf-8'));
+  const luresData: { lures: Lure[] } = JSON.parse(fs.readFileSync(LURES_JSON, 'utf-8'));
+  const enrichmentMeta = loadEnrichmentMeta();
+
+  console.log(
+    USE_VERTEXAI
+      ? `[Config] mode=${mode}, backend=vertexai, project=${GCP_PROJECT_ID || '(unset)'}, location=${GCP_LOCATION}, model=${GEMINI_MODEL} (tier=${CURRENT_MODEL_TIER}), persona=${PERSONA_VERSION}`
+      : `[Config] mode=${mode}, backend=google-ai-studio, model=${GEMINI_MODEL} (tier=${CURRENT_MODEL_TIER}), persona=${PERSONA_VERSION}`
+  );
+
+  let targetBrands: string[] = [];
+  let targetLures: string[] = [];
+
+  if (mode === 'specify') {
+    const maxItems = resolveMaxItems(10);
+    targetBrands = rawBrands.split(',').map((s) => s.trim()).filter(Boolean);
+    targetLures = rawLures.split(',').map((s) => s.trim()).filter(Boolean);
+
+    if (targetBrands.length === 0 && targetLures.length === 0) {
+      console.log(
+        'ℹ️ [mode=specify] TARGET_BRANDS と TARGET_LURES が空のため、安全のため処理をスキップしました。'
+      );
+      return;
+    }
+
+    const total = targetBrands.length + targetLures.length;
+    if (total > maxItems) {
+      console.warn(`⚠️ 指定件数 (${total}) が上限 MAX_ITEMS (${maxItems}) を超えたため、先頭から上限件数のみ処理します。`);
+      targetBrands = targetBrands.slice(0, maxItems);
+      targetLures = targetLures.slice(0, Math.max(0, maxItems - targetBrands.length));
+    }
+  } else if (mode === 'refresh_incomplete' || mode === 'refresh_existing') {
+    const scope = resolveRefreshScope();
+    const maxItems = resolveMaxItems(5);
+    const staleDays = resolveStaleDays(30);
+    const brandNameMap = new Map(brandsData.brands.map((b) => [b.id, b.name]));
+
+    const baseCandidateBrands =
+      mode === 'refresh_incomplete'
+        ? brandsData.brands.filter(
+            (b) => !b.referenceSources?.length || !b.logo || !fs.existsSync(getContentFilePath('brands', b.slug))
+          )
+        : brandsData.brands;
+
+    const baseCandidateLures =
+      mode === 'refresh_incomplete'
+        ? luresData.lures.filter(
+            (l) =>
+              !l.referenceSources?.length ||
+              !l.officialProductUrl ||
+              !l.image ||
+              !fs.existsSync(getContentFilePath('lures', l.slug))
+          )
+        : luresData.lures;
+
+    let skippedHigherTierBrands = 0;
+    const rawCandidateBrands = ALLOW_MODEL_DOWNGRADE
+      ? baseCandidateBrands
+      : baseCandidateBrands.filter((b) => {
+          const metaTier = enrichmentMeta.brands[b.id]?.tier ?? 0;
+          if (metaTier > CURRENT_MODEL_TIER) {
+            skippedHigherTierBrands += 1;
+            return false;
+          }
+          return true;
+        });
+
+    let skippedHigherTierLures = 0;
+    const rawCandidateLures = ALLOW_MODEL_DOWNGRADE
+      ? baseCandidateLures
+      : baseCandidateLures.filter((l) => {
+          const metaTier = enrichmentMeta.lures[l.slug]?.tier ?? 0;
+          if (metaTier > CURRENT_MODEL_TIER) {
+            skippedHigherTierLures += 1;
+            return false;
+          }
+          return true;
+        });
+
+    const { eligible: candidateBrands, skippedFreshCount: skippedBrands } = filterAndSortByStaleness(
+      rawCandidateBrands,
+      staleDays
+    );
+    const { eligible: candidateLures, skippedFreshCount: skippedLures } = filterAndSortByStaleness(
+      rawCandidateLures,
+      staleDays
+    );
+
+    const formatLureQuery = (l: Lure): string => {
+      const brandName = (brandNameMap.get(l.brandId) || l.brandId).trim();
+      const lureName = l.name.trim();
+      return lureName.toLowerCase().startsWith(brandName.toLowerCase()) ? lureName : `${brandName} ${lureName}`;
+    };
+
+    if (scope === 'brands') {
+      targetBrands = candidateBrands.slice(0, maxItems).map((b) => b.name);
+    } else if (scope === 'lures') {
+      targetLures = candidateLures.slice(0, maxItems).map(formatLureQuery);
+    } else {
+      const brandQuota = Math.min(candidateBrands.length, Math.ceil(maxItems / 2));
+      const lureQuota = Math.max(0, maxItems - brandQuota);
+      targetBrands = candidateBrands.slice(0, brandQuota).map((b) => b.name);
+      targetLures = candidateLures.slice(0, lureQuota).map(formatLureQuery);
+    }
+
+    const tierSkipSummary =
+      skippedHigherTierBrands > 0 || skippedHigherTierLures > 0
+        ? ` / 上位モデル保護スキップ: brands=${skippedHigherTierBrands}件, lures=${skippedHigherTierLures}件`
+        : '';
+
+    if (targetBrands.length === 0 && targetLures.length === 0) {
+      console.log(
+        `ℹ️ [mode=${mode}, scope=${scope}, staleDays=${staleDays}] 更新対象はありませんでした（直近${staleDays}日以内の更新済みスキップ: brands=${skippedBrands}件, lures=${skippedLures}件${tierSkipSummary}）。`
+      );
+      return;
+    }
+
+    console.log(
+      `[mode=${mode}, scope=${scope}, staleDays=${staleDays}, maxItems=${maxItems}] 今回対象: brands=${targetBrands.length}件, lures=${targetLures.length}件`
+    );
+  }
+
+  let ai: GoogleGenAI;
+  if (USE_VERTEXAI) {
+    if (!GCP_PROJECT_ID) {
+      throw new Error(
+        'USE_VERTEXAI=true が指定されていますが、環境変数 GCP_PROJECT_ID が設定されていません。'
+      );
+    }
+    ai = new GoogleGenAI({
+      vertexai: true,
+      project: GCP_PROJECT_ID,
+      location: GCP_LOCATION,
+    });
+  } else {
+    if (!GEMINI_API_KEY) {
+      throw new Error(
+        '環境変数 GEMINI_API_KEY（Google AI Studio API キー）が設定されていません。'
+      );
+    }
+    ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+  }
+
+  if (mode === 'discover') {
+    const limit = resolveMaxItems(5);
+    const discovered = await discoverNewLures(ai, brandsData, luresData, limit);
+    // 未登録メーカーは先に登録しない（ルアーが 1 件もないメーカーページができるため）。
+    // ルアーを登録するときに、そのメーカーが未登録なら enrichLure の Brand Auto-Sync で登録される。
+    targetBrands = [];
+    targetLures = discovered.newLures;
+
+    console.log(
+      `[Discovery] 未登録メーカー（参考・ルアー登録時に自動追加） (${discovered.missingBrands.length}件): ${discovered.missingBrands.join(', ') || '(なし)'}`
+    );
+    console.log(`[Discovery] 未登録エリアルアー (${targetLures.length}件): ${targetLures.join(', ') || '(なし)'}`);
+
+    if (dryRun) {
+      console.log('ℹ️ DRY_RUN=true のため、発見結果の表示のみで終了します（個別ページの生成なし）。');
+      logUsageSummary();
+      return;
+    }
+
+    if (targetLures.length === 0) {
+      console.log('ℹ️ 新規に追加すべき未登録のエリアルアーはありませんでした。');
+      logUsageSummary();
+      return;
+    }
+  }
+
+  const succeededBrands: string[] = [];
+  const succeededLures: string[] = [];
+  const failedItems: { type: 'brand' | 'lure'; name: string; error: string }[] = [];
+
+  const CHUNK_SIZE = 3;
+  for (let i = 0; i < targetBrands.length; i += CHUNK_SIZE) {
+    const chunk = targetBrands.slice(i, i + CHUNK_SIZE);
+    await Promise.all(
+      chunk.map(async (brandName) => {
+        try {
+          const brand = await enrichBrand(ai, brandName, brandsData, enrichmentMeta);
+          succeededBrands.push(`${brand.name} (${brand.id})`);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error(`❌ [Brand Failed] ${brandName}: ${message}`);
+          failedItems.push({ type: 'brand', name: brandName, error: message });
+        }
+      })
+    );
+  }
+
+  for (let i = 0; i < targetLures.length; i += CHUNK_SIZE) {
+    const chunk = targetLures.slice(i, i + CHUNK_SIZE);
+    await Promise.all(
+      chunk.map(async (lureName) => {
+        try {
+          const lure = await enrichLure(ai, lureName, brandsData, luresData, enrichmentMeta);
+          succeededLures.push(`${lure.brandId}/${lure.name} (${lure.slug})`);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error(`❌ [Lure Failed] ${lureName}: ${message}`);
+          failedItems.push({ type: 'lure', name: lureName, error: message });
+        }
+      })
+    );
+  }
+
+  const totalSucceeded = succeededBrands.length + succeededLures.length;
+  if (totalSucceeded > 0) {
+    fs.writeFileSync(BRANDS_JSON, `${JSON.stringify(brandsData, null, 2)}\n`, 'utf-8');
+    fs.writeFileSync(LURES_JSON, `${JSON.stringify(luresData, null, 2)}\n`, 'utf-8');
+    saveEnrichmentMeta(enrichmentMeta);
+    regenerateDocs(brandsData.brands, luresData.lures);
+  }
+
+  console.log('\n--- 実行結果サマリー ---');
+  console.log(`✅ 成功メーカー (${succeededBrands.length}件): ${succeededBrands.join(', ') || '(なし)'}`);
+  console.log(`✅ 成功ルアー (${succeededLures.length}件): ${succeededLures.join(', ') || '(なし)'}`);
+  if (failedItems.length > 0) {
+    console.warn(`⚠️ 失敗 (${failedItems.length}件):`);
+    for (const f of failedItems) {
+      console.warn(`  - [${f.type}] ${f.name}: ${f.error}`);
+    }
+  }
+
+  logUsageSummary();
+
+  if (totalSucceeded === 0 && failedItems.length > 0) {
+    throw new Error(`全件 (${failedItems.length}件) の処理に失敗しました。`);
+  }
+
+  console.log(`✅ ${SITE_NAME} Batch completed!`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

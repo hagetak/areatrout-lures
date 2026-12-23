@@ -1,0 +1,64 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import robots from './robots';
+import sitemap from './sitemap';
+import { GET as getSearchIndex } from './search-index.json/route';
+import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
+import { SITE_URL } from '@/lib/utils';
+
+describe('app/robots.ts', () => {
+  test('全クローラーにルートを許可し sitemap.xml を指す', () => {
+    const result = robots();
+    assert.deepEqual(result.rules, { userAgent: '*', allow: '/' });
+    assert.equal(result.sitemap, `${SITE_URL}/sitemap.xml`);
+  });
+});
+
+describe('app/sitemap.ts', () => {
+  test('固定ページ・全ルアー・掲載対象メーカーのみを重複なく末尾スラッシュ付きで出力する', () => {
+    const entries = sitemap();
+    const urls = entries.map((e) => e.url);
+
+    // 重複 URL がないこと
+    assert.equal(new Set(urls).size, urls.length, 'sitemap に重複 URL がある');
+
+    // 全 URL が末尾スラッシュ付きで SITE_URL 始まり、lastModified が有効な Date
+    for (const entry of entries) {
+      assert.ok(entry.url.startsWith(`${SITE_URL}/`), `不正な URL: ${entry.url}`);
+      assert.ok(entry.url.endsWith('/'), `末尾スラッシュがない URL: ${entry.url}`);
+      assert.ok(entry.lastModified instanceof Date && !Number.isNaN(entry.lastModified.getTime()));
+    }
+
+    // 固定ページが含まれる
+    for (const staticPath of ['/', '/brands/', '/lures/', '/about/', '/privacy/', '/contact/']) {
+      assert.ok(urls.includes(`${SITE_URL}${staticPath}`), `固定ページが不足: ${staticPath}`);
+    }
+
+    // 全ルアーが含まれる
+    const lures = getAllLures();
+    for (const l of lures) {
+      assert.ok(urls.includes(`${SITE_URL}/lures/${l.slug}/`), `ルアーが不足: ${l.slug}`);
+    }
+
+    // ルアー1件以上のメーカーのみ含まれ、0件のメーカーは除外される
+    const listedBrandIds = new Set(getListedBrands().map((b) => b.id));
+    for (const b of getAllBrands()) {
+      const brandUrl = `${SITE_URL}/brands/${b.slug}/`;
+      if (listedBrandIds.has(b.id)) {
+        assert.ok(urls.includes(brandUrl), `掲載メーカーが不足: ${b.slug}`);
+      } else {
+        assert.ok(!urls.includes(brandUrl), `ルアー0件メーカーが含まれている: ${b.slug}`);
+      }
+    }
+  });
+});
+
+describe('app/search-index.json/route.ts', () => {
+  test('GET() が getSearchItems() と一致する JSON 配列を返す', async () => {
+    const response = await getSearchIndex();
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.ok(Array.isArray(body));
+    assert.deepEqual(body, JSON.parse(JSON.stringify(getSearchItems())));
+  });
+});

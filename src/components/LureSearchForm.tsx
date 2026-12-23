@@ -1,0 +1,593 @@
+'use client';
+import React, { useMemo, useCallback } from 'react';
+import {
+  Box,
+  Checkbox,
+  Chip,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  InputLabel,
+  MenuItem,
+  Select,
+  Typography,
+  Button,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Divider,
+  Tooltip,
+} from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import { useLureFilter } from '../hooks/useLureFilter';
+import { RangeSlider } from './RangeSlider';
+import {
+  BodyMaterial,
+  BuoyancyType,
+  HookType,
+  LureCategory,
+  LureColorType,
+  RetrieveStyle,
+  PriceRange,
+  SwimRange,
+  TargetFish,
+} from '../../lib/types';
+import type { BrandListItem } from '../../lib/listData';
+import {
+  mapBodyMaterialToJapanese,
+  mapBuoyancyToJapanese,
+  mapCategoryToJapanese,
+  mapColorTypeToJapanese,
+  mapHookTypeToJapanese,
+  mapPriceRangeToJapanese,
+  mapRetrieveStyleToJapanese,
+  mapSwimRangeToJapanese,
+  mapTargetFishToJapanese,
+} from '../../lib/utils';
+
+type LureSearchFormProps = {
+  filters: ReturnType<typeof useLureFilter>['filters'];
+  handlers: ReturnType<typeof useLureFilter>['handlers'];
+  hideSliders?: boolean;
+};
+
+interface MultiSelectFilterProps {
+  items: readonly string[];
+  selectedItems: string[];
+  onSelectionChange: (newSelection: string[]) => void;
+  itemMap?: Map<string, string>;
+  brandDataMap?: Map<string, BrandListItem>;
+  hideBulkButtons?: boolean;
+}
+
+const MultiSelectFilter: React.FC<MultiSelectFilterProps> = React.memo(
+  ({ items, selectedItems, onSelectionChange, itemMap, brandDataMap, hideBulkButtons }) => {
+    const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
+
+    const handleToggle = useCallback(
+      (item: string) => {
+        const newSelection = selectedSet.has(item)
+          ? selectedItems.filter((i) => i !== item)
+          : [...selectedItems, item];
+        onSelectionChange(newSelection);
+      },
+      [selectedSet, selectedItems, onSelectionChange]
+    );
+
+    const handleSelectAll = useCallback(() => {
+      onSelectionChange(items.map(String));
+    }, [items, onSelectionChange]);
+
+    const handleClearAll = useCallback(() => {
+      onSelectionChange([]);
+    }, [onSelectionChange]);
+
+    return (
+      <FormControl component="fieldset" variant="standard" sx={{ mb: 0, width: '100%' }}>
+        {!hideBulkButtons && (
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
+            <Button onClick={handleSelectAll} size="small" sx={{ mr: 0.5, fontSize: '0.75rem' }}>
+              全選択
+            </Button>
+            <Button onClick={handleClearAll} size="small" sx={{ fontSize: '0.75rem' }}>
+              解除
+            </Button>
+          </Box>
+        )}
+        <FormGroup>
+          {items.map((item) => (
+            <FormControlLabel
+              key={item}
+              control={
+                <Checkbox
+                  checked={selectedSet.has(item)}
+                  onChange={() => handleToggle(item)}
+                  name={item}
+                  size="small"
+                />
+              }
+              label={
+                brandDataMap ? (
+                  <Tooltip
+                    title={brandDataMap.get(item)?.description || ''}
+                    placement="right"
+                    arrow
+                  >
+                    <Typography variant="body2">
+                      {itemMap ? itemMap.get(item) || item : item}
+                    </Typography>
+                  </Tooltip>
+                ) : (
+                  <Typography variant="body2">
+                    {itemMap ? itemMap.get(item) || item : item}
+                  </Typography>
+                )
+              }
+            />
+          ))}
+        </FormGroup>
+      </FormControl>
+    );
+  }
+);
+
+MultiSelectFilter.displayName = 'MultiSelectFilter';
+
+export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
+  ({ filters, handlers, hideSliders }) => {
+    const brandIdToNameMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_BRANDS.map((b) => [
+            b.id,
+            b.nameJa && b.nameJa !== b.name ? `${b.name} (${b.nameJa})` : b.name,
+          ])
+        ),
+      [filters.constants.ALL_BRANDS]
+    );
+    const brandDataMap = useMemo(
+      () => new Map(filters.constants.ALL_BRANDS.map((b) => [b.id, b])),
+      [filters.constants.ALL_BRANDS]
+    );
+    const buoyancyMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_BUOYANCIES.map((b) => [b, mapBuoyancyToJapanese(b)])
+        ),
+      [filters.constants.ALL_BUOYANCIES]
+    );
+    const materialMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_BODY_MATERIALS.map((m) => [m, mapBodyMaterialToJapanese(m)])
+        ),
+      [filters.constants.ALL_BODY_MATERIALS]
+    );
+    const fishMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_TARGET_FISH.map((f) => [f, mapTargetFishToJapanese(f)])
+        ),
+      [filters.constants.ALL_TARGET_FISH]
+    );
+    const scaleMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_SWIM_RANGES.map((s) => [s, mapSwimRangeToJapanese(s)])
+        ),
+      [filters.constants.ALL_SWIM_RANGES]
+    );
+    const categoryMap = useMemo(
+      () =>
+        new Map(filters.constants.ALL_CATEGORIES.map((c) => [c, mapCategoryToJapanese(c)])),
+      [filters.constants.ALL_CATEGORIES]
+    );
+    const retrieveStyleMap = useMemo(
+      () =>
+        new Map(filters.constants.ALL_RETRIEVE_STYLES.map((r) => [r, mapRetrieveStyleToJapanese(r)])),
+      [filters.constants.ALL_RETRIEVE_STYLES]
+    );
+    const colorTypeMap = useMemo(
+      () =>
+        new Map(filters.constants.ALL_COLOR_TYPES.map((c) => [c, mapColorTypeToJapanese(c)])),
+      [filters.constants.ALL_COLOR_TYPES]
+    );
+    const hookTypeMap = useMemo(
+      () =>
+        new Map(filters.constants.ALL_HOOK_TYPES.map((h) => [h, mapHookTypeToJapanese(h)])),
+      [filters.constants.ALL_HOOK_TYPES]
+    );
+    const priceRangeMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_PRICE_RANGES.map((pr) => [pr, mapPriceRangeToJapanese(pr)])
+        ),
+      [filters.constants.ALL_PRICE_RANGES]
+    );
+
+    const hasReleaseYearFilter =
+      filters.selectedReleaseYears.length > 0 ||
+      filters.minReleaseYear !== null ||
+      filters.maxReleaseYear !== null;
+
+    const releaseYearSummaryLabel = useMemo(() => {
+      if (filters.selectedReleaseYears.length > 0) {
+        return filters.selectedReleaseYears.map((y) => `${y}年`).join(', ');
+      }
+      if (filters.minReleaseYear !== null && filters.maxReleaseYear !== null) {
+        return `${filters.minReleaseYear}〜${filters.maxReleaseYear}年`;
+      }
+      if (filters.minReleaseYear !== null) {
+        return `${filters.minReleaseYear}年以降`;
+      }
+      if (filters.maxReleaseYear !== null) {
+        return `${filters.maxReleaseYear}年以前`;
+      }
+      return '';
+    }, [filters.selectedReleaseYears, filters.minReleaseYear, filters.maxReleaseYear]);
+
+    const accordionStyle = {
+      mt: 1,
+      bgcolor: 'transparent',
+      boxShadow: 'none',
+      '&:before': { display: 'none' },
+      '&.Mui-expanded': { margin: '8px 0 0 0' },
+    };
+
+    const accordionDetailsStyle = { p: 0, pb: 1 };
+
+    return (
+      <Box>
+        {!hideSliders && (
+          <>
+            <RangeSlider
+              title="全長 (mm)"
+              value={filters.lengthRange}
+              min={filters.constants.LENGTH_MIN}
+              max={filters.constants.LENGTH_MAX}
+              step={1}
+              unit="mm"
+              onChange={handlers.handleLengthChange}
+            />
+            <RangeSlider
+              title="自重 (g)"
+              value={filters.weightRange}
+              min={filters.constants.WEIGHT_MIN}
+              max={filters.constants.WEIGHT_MAX}
+              step={0.1}
+              unit="g"
+              onChange={handlers.handleWeightChange}
+            />
+            <Divider sx={{ my: 1.5 }} />
+          </>
+        )}
+
+        {/* ルアー種別フィルター (デフォルト展開) */}
+        <Accordion defaultExpanded sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              ルアー種別（スプーン / クランク / ミノー / バイブ など）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_CATEGORIES}
+              selectedItems={filters.selectedCategories}
+              onSelectionChange={(sel) => handlers.setSelectedCategories(sel as LureCategory[])}
+              itemMap={categoryMap}
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* 浮力タイプフィルター (デフォルト展開) */}
+        <Accordion defaultExpanded sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              浮力タイプ (F / SP / SS / S)
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_BUOYANCIES}
+              selectedItems={filters.selectedBuoyancies}
+              onSelectionChange={(sel) => handlers.setSelectedBuoyancies(sel as BuoyancyType[])}
+              itemMap={buoyancyMap}
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* メーカーフィルター (デフォルト展開) */}
+        <Accordion defaultExpanded sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              メーカー
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_BRANDS.map((b) => b.id)}
+              selectedItems={filters.selectedBrands}
+              onSelectionChange={handlers.setSelectedBrands}
+              itemMap={brandIdToNameMap}
+              brandDataMap={brandDataMap}
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* ボディ素材フィルター (デフォルト展開) */}
+        <Accordion defaultExpanded sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              ボディ素材
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_BODY_MATERIALS}
+              selectedItems={filters.selectedMaterials}
+              onSelectionChange={(sel) => handlers.setSelectedMaterials(sel as BodyMaterial[])}
+              itemMap={materialMap}
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* 発売年フィルター (デフォルト展開) */}
+        {filters.constants.ALL_RELEASE_YEARS.length > 0 && (
+          <>
+            <Accordion defaultExpanded sx={accordionStyle}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    pr: 1,
+                    gap: 1,
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    発売年
+                  </Typography>
+                  {releaseYearSummaryLabel && (
+                    <Typography
+                      variant="caption"
+                      color="primary.main"
+                      sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+                    >
+                      {releaseYearSummaryLabel}
+                    </Typography>
+                  )}
+                </Box>
+              </AccordionSummary>
+              <AccordionDetails sx={accordionDetailsStyle}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: 0.5 }}>
+                  {/* 期間指定 (開始年〜終了年) */}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <FormControl size="small" fullWidth>
+                      <InputLabel id="release-year-min-label">開始年</InputLabel>
+                      <Select
+                        labelId="release-year-min-label"
+                        value={filters.minReleaseYear === null ? '' : String(filters.minReleaseYear)}
+                        label="開始年"
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          handlers.setMinReleaseYear(raw === '' ? null : Number(raw));
+                        }}
+                      >
+                        <MenuItem value="">指定なし</MenuItem>
+                        {filters.constants.ALL_RELEASE_YEARS.map(({ year }) => (
+                          <MenuItem key={year} value={String(year)}>
+                            {year}年
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                    <Typography variant="body2" color="text.secondary">
+                      〜
+                    </Typography>
+                    <FormControl size="small" fullWidth>
+                      <InputLabel id="release-year-max-label">終了年</InputLabel>
+                      <Select
+                        labelId="release-year-max-label"
+                        value={filters.maxReleaseYear === null ? '' : String(filters.maxReleaseYear)}
+                        label="終了年"
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          handlers.setMaxReleaseYear(raw === '' ? null : Number(raw));
+                        }}
+                      >
+                        <MenuItem value="">指定なし</MenuItem>
+                        {filters.constants.ALL_RELEASE_YEARS.map(({ year }) => (
+                          <MenuItem key={year} value={String(year)}>
+                            {year}年
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Box>
+
+                  {/* 年チップ（1クリック複数選択） */}
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                    {filters.constants.ALL_RELEASE_YEARS.map(({ year, count }) => {
+                      const active = filters.selectedReleaseYears.includes(year);
+                      return (
+                        <Chip
+                          key={year}
+                          label={`${year}年 (${count})`}
+                          size="small"
+                          clickable
+                          color={active ? 'primary' : 'default'}
+                          variant={active ? 'filled' : 'outlined'}
+                          aria-pressed={active}
+                          onClick={() => handlers.toggleReleaseYear(year)}
+                          sx={{ fontWeight: active ? 700 : 500 }}
+                        />
+                      );
+                    })}
+                  </Box>
+
+                  {hasReleaseYearFilter && (
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <Button
+                        size="small"
+                        onClick={handlers.clearReleaseYearFilter}
+                        sx={{ fontSize: '0.75rem', minWidth: 'auto', px: 1 }}
+                      >
+                        発売年をクリア
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              </AccordionDetails>
+            </Accordion>
+            <Divider />
+          </>
+        )}
+
+        {/* 対象魚フィルター（オプトイン） */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              対象魚（イロモノ＝ヤマメ・イワナ・ブラウン・タイガー）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_TARGET_FISH}
+              selectedItems={filters.selectedTargetFish}
+              onSelectionChange={(sel) => handlers.setSelectedTargetFish(sel as TargetFish[])}
+              itemMap={fishMap}
+              hideBulkButtons
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* 泳層（オプトイン） */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              得意な泳層（表層〜ボトム）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_SWIM_RANGES}
+              selectedItems={filters.selectedSwimRanges}
+              onSelectionChange={(sel) => handlers.setSelectedSwimRanges(sel as SwimRange[])}
+              itemMap={scaleMap}
+              hideBulkButtons
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* 得意な操作（オプトイン） */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              得意な操作（トゥイッチ・ストップ&ゴーなど）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_RETRIEVE_STYLES}
+              selectedItems={filters.selectedRetrieveStyles}
+              onSelectionChange={(sel) => handlers.setSelectedRetrieveStyles(sel as RetrieveStyle[])}
+              itemMap={retrieveStyleMap}
+              hideBulkButtons
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* カラー系統（オプトイン） */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              カラー系統（その系統の色があるルアー）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+              ローテーション用に「グローのあるスプーン」などを探せます。系統は色名からの目安です。
+            </Typography>
+            <MultiSelectFilter
+              items={filters.constants.ALL_COLOR_TYPES}
+              selectedItems={filters.selectedColorTypes}
+              onSelectionChange={(sel) => handlers.setSelectedColorTypes(sel as LureColorType[])}
+              itemMap={colorTypeMap}
+              hideBulkButtons
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* フック仕様（オプトイン） */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              標準フック仕様（指定なし＝すべて）
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_HOOK_TYPES}
+              selectedItems={filters.selectedHookTypes}
+              onSelectionChange={(sel) => handlers.setSelectedHookTypes(sel as HookType[])}
+              itemMap={hookTypeMap}
+              hideBulkButtons
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Divider />
+
+        {/* 価格帯フィルター */}
+        <Accordion defaultExpanded={false} sx={accordionStyle}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              メーカー価格帯
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={accordionDetailsStyle}>
+            <MultiSelectFilter
+              items={filters.constants.ALL_PRICE_RANGES}
+              selectedItems={filters.selectedPriceRanges}
+              onSelectionChange={(sel) => handlers.setSelectedPriceRanges(sel as PriceRange[])}
+              itemMap={priceRangeMap}
+            />
+          </AccordionDetails>
+        </Accordion>
+
+        <Box sx={{ mt: 2 }}>
+          <Button
+            fullWidth
+            variant="outlined"
+            size="small"
+            startIcon={<RestartAltIcon />}
+            onClick={handlers.resetAllFilters}
+          >
+            条件をリセット
+          </Button>
+        </Box>
+      </Box>
+    );
+  }
+);
+
+LureSearchForm.displayName = 'LureSearchForm';

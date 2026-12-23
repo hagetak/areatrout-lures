@@ -1,0 +1,96 @@
+name: "Agent: Ask AI"
+
+# 仕様・コード・運用についての質問に、AI がリポジトリを読んで答える（読み取り専用。開発はしない）。
+# - Issue に ai-ask ラベルを付けると、本文の質問に答える
+# - ai-ask ラベルの付いた開いている Issue に、管理者・共同編集者がコメントすると、続けて答える（何往復でも）
+# - 終わったら Issue を閉じる
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: ask-ai-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  answer:
+    if: >-
+      github.event.issue.state == 'open' &&
+      ((github.event_name == 'issues' && github.event.label.name == 'ai-ask') ||
+      (github.event_name == 'issue_comment' &&
+        !github.event.issue.pull_request &&
+        contains(github.event.issue.labels.*.name, 'ai-ask') &&
+        github.event.comment.user.login != 'github-actions[bot]' &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    # スクリプトは 6 分の予算で、残りが少なくなればそれまでに読んだ内容で答える
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      id-token: write # GCP への Workload Identity 連携（鍵ファイルを使わない）
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # 変更履歴（git log）の質問にも答えられるように
+          fetch-depth: 0
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+
+      - name: Collect the conversation
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            if (context.eventName === 'issue_comment') {
+              await github.rest.reactions.createForIssueComment({
+                owner: context.repo.owner, repo: context.repo.repo, comment_id: context.payload.comment.id, content: 'eyes',
+              });
+            }
+            // AI に渡すのは、管理者・共同編集者とこのワークフロー自身（github-actions）のコメントだけ
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, per_page: 100,
+            });
+            const trusted = comments
+              .filter((c) => ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association) || c.user.login === 'github-actions[bot]')
+              .map((c) => ({ author: c.user.login, body: c.body ?? '', createdAt: c.created_at }));
+            require('fs').writeFileSync(`${process.env.RUNNER_TEMP}/ask-comments.json`, JSON.stringify(trusted));
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      - name: Answer (Vertex AI)
+        timeout-minutes: 8
+        env:
+          RUN_BUDGET_MIN: '6'
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          ASK_MODEL: ${{ vars.ASK_GEMINI_MODEL }}
+          ASK_TITLE: ${{ github.event.issue.title }}
+          ASK_BODY: ${{ github.event.issue.body }}
+          ASK_COMMENTS_FILE: ${{ runner.temp }}/ask-comments.json
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: pnpm exec tsx scripts/ask/answer.ts
+
+      - name: Post the answer
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const fs = require('fs');
+            const file = '.tmp-ask/comment.md';
+            const ok = '${{ job.status }}' === 'success';
+            if (ok && !fs.existsSync(file)) return; // 答えることがなかった
+            const body = ok
+              ? fs.readFileSync(file, 'utf8')
+              : `⚠️ 回答の作成に失敗しました。\n\n- 実行ログ: ${process.env.RUN_URL}\n\nもう一度コメントすると再実行します。`;
+            await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });

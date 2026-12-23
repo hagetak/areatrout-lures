@@ -1,0 +1,56 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# production
+/build
+out/
+
+# misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+.firebase/*
+.github/*
+!.github/dependabot.yml
+!.github/workflows/
+!.github/workflows/**
+# Issue テンプレート（.github/* は除外しているため個別に許可）
+!.github/ISSUE_TEMPLATE/
+!.github/ISSUE_TEMPLATE/**
+# ショート動画のワークフローが使うスクリプト
+!.github/scripts/
+!.github/scripts/**
+# ワークフロー共通の composite action
+!.github/actions/
+!.github/actions/**
+.idea/*
+.next/*
+
+
+# Next.js が dev/build 時に自動生成する
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# ショート動画の作業ディレクトリ
+.tmp-video/
+# AI の質問への回答の作業ディレクトリ
+.tmp-ask/
+# アセット生成の生 PNG・セルフテスト出力
+.art/
+
+# google-github-actions/auth が作る GCP 認証の設定ファイル
+gha-creds-*.json

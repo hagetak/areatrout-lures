@@ -1,0 +1,7432 @@
+{
+  "lures": [
+    {
+      "id": "forest-jerk-run",
+      "brandId": "forest",
+      "name": "Jerk Run",
+      "nameJa": "ジャークラン",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "dart"
+      ],
+      "swimRange": [
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "stop-and-go",
+        "twitch"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1452,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/jerk-run/",
+      "slug": "forest-jerk-run",
+      "variations": [
+        {
+          "name": "50F",
+          "weightG": 1.4,
+          "lengthMm": 50,
+          "hookSize": "VANFOOK BC-33F #10",
+          "priceJpy": 1452
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "Jerk Run ジャークラン – Forest",
+          "url": "https://forestjp.com/products/area-lure/jerk-run/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-miu",
+      "brandId": "forest",
+      "name": "MIU",
+      "nameJa": "ミュー",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll",
+        "irregular"
+      ],
+      "swimRange": [
+        "surface",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/miu-1-5g-3-5g/",
+      "slug": "forest-miu",
+      "variations": [
+        {
+          "name": "1.4g",
+          "weightG": 1.4,
+          "hookSize": "VANFOOK SP-21F #7",
+          "priceJpy": 638,
+          "officialLink": "https://forestjp.com/products/area-lure/miu-1-4g/"
+        },
+        {
+          "name": "1.5g",
+          "weightG": 1.5,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638
+        },
+        {
+          "name": "2.2g",
+          "weightG": 2.2,
+          "priceJpy": 638,
+          "officialLink": "https://forestjp.com/products/area-lure/miu2025_color/"
+        },
+        {
+          "name": "2.8g",
+          "weightG": 2.8,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638,
+          "officialLink": "https://forestjp.com/products/area-lure/miu-2-8g/"
+        },
+        {
+          "name": "3.5g",
+          "weightG": 3.5,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "赤金ラメ",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "ブルーテール",
+          "colorType": "appeal",
+          "code": "2"
+        },
+        {
+          "name": "グリーンレッド",
+          "colorType": "appeal",
+          "code": "3"
+        },
+        {
+          "name": "シルバーピンク",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "ゴールドテール",
+          "colorType": "metallic",
+          "code": "5"
+        },
+        {
+          "name": "グリーンパープル",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "うぐい",
+          "colorType": "dark",
+          "code": "7"
+        },
+        {
+          "name": "レモン",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "みかん",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "空",
+          "colorType": "appeal",
+          "code": "10"
+        },
+        {
+          "name": "赤黒",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "ピンクイエロー",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "緑虫",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "イエローレッドテール",
+          "colorType": "appeal",
+          "code": "14"
+        },
+        {
+          "name": "ブルーイエローテール",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "マットブルー",
+          "colorType": "appeal",
+          "code": "16"
+        },
+        {
+          "name": "蛍光ピンク(ラメ入り)",
+          "colorType": "appeal",
+          "code": "17"
+        },
+        {
+          "name": "蛍光オレンジ(ラメ入り)",
+          "colorType": "appeal",
+          "code": "18"
+        },
+        {
+          "name": "ライトピンク(赤ラメ入り)",
+          "colorType": "appeal",
+          "code": "19"
+        },
+        {
+          "name": "スキンカラー(青ラメ入り)",
+          "colorType": "metallic",
+          "code": "20"
+        },
+        {
+          "name": "ブドウ虫(青ラメ入り)",
+          "colorType": "appeal",
+          "code": "21"
+        },
+        {
+          "name": "ライトオリーブ(赤ラメ入り)",
+          "colorType": "appeal",
+          "code": "22"
+        },
+        {
+          "name": "ブラウン(青ラメ入り)",
+          "colorType": "dark",
+          "code": "23"
+        },
+        {
+          "name": "オリーブ(青ラメ入り)",
+          "colorType": "dark",
+          "code": "24"
+        },
+        {
+          "name": "ブラック(青ラメ入り)",
+          "colorType": "dark",
+          "code": "25"
+        },
+        {
+          "name": "GLOW(蓄光)",
+          "colorType": "glow",
+          "code": "26"
+        }
+      ],
+      "tags": [
+        "定番",
+        "トーナメント実績"
+      ],
+      "referenceSources": [
+        {
+          "title": "MIU 1.5g 3.5g – Forest",
+          "url": "https://forestjp.com/products/area-lure/miu-1-5g-3-5g/"
+        },
+        {
+          "title": "MIU 2.8g – Forest",
+          "url": "https://forestjp.com/products/area-lure/miu-2-8g/"
+        },
+        {
+          "title": "MIU 1.4g – Forest",
+          "url": "https://forestjp.com/products/area-lure/miu-1-4g/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-s-cra",
+      "brandId": "forest",
+      "name": "S-CRA",
+      "nameJa": "エスクラ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1452,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/s_cra/",
+      "slug": "forest-s-cra",
+      "variations": [
+        {
+          "name": "21F",
+          "weightG": 0.9,
+          "lengthMm": 21,
+          "buoyancy": "floating",
+          "hookSize": "テール VANFOOK SP21F #8",
+          "priceJpy": 1452
+        },
+        {
+          "name": "21SS",
+          "weightG": 1.1,
+          "lengthMm": 21,
+          "buoyancy": "slow-sinking",
+          "hookSize": "テール VANFOOK SP21F #8",
+          "priceJpy": 1452
+        },
+        {
+          "name": "25F",
+          "weightG": 1.4,
+          "lengthMm": 25,
+          "buoyancy": "floating",
+          "hookSize": "ベリー SP21F #10 / テール SP21F #8",
+          "priceJpy": 1452
+        },
+        {
+          "name": "25SS",
+          "weightG": 1.6,
+          "lengthMm": 25,
+          "buoyancy": "slow-sinking",
+          "hookSize": "ベリー SP21F #10 / テール SP21F #8",
+          "priceJpy": 1452
+        },
+        {
+          "name": "30F",
+          "weightG": 2.5,
+          "lengthMm": 30,
+          "buoyancy": "floating",
+          "hookSize": "ベリー CK33W #8 / テール SP21F #8",
+          "priceJpy": 1452
+        },
+        {
+          "name": "30SS",
+          "weightG": 2.8,
+          "lengthMm": 30,
+          "buoyancy": "slow-sinking",
+          "hookSize": "ベリー CK33W #8 / テール SP21F #8",
+          "priceJpy": 1452
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "S-CRA – Forest",
+          "url": "https://forestjp.com/products/area-lure/s_cra/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-valcyanom",
+      "brandId": "valkein",
+      "name": "VALCYANOM",
+      "nameJa": "ヴァルキャノン",
+      "category": "vibration",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "lift-fall",
+        "bottom-bump"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 858,
+      "officialProductUrl": "https://valkein.jp/products/metalvibe/valcyanom/",
+      "slug": "valkein-valcyanom",
+      "variations": [
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "lengthMm": 25,
+          "hookSize": "Gyro Hook Ride #7",
+          "ringSize": "#0",
+          "priceJpy": 858
+        },
+        {
+          "name": "2.8g",
+          "weightG": 2.8,
+          "lengthMm": 27,
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 858
+        },
+        {
+          "name": "4.0g",
+          "weightG": 4.0,
+          "lengthMm": 33,
+          "hookSize": "Gyro Hook Ride #5",
+          "ringSize": "#0",
+          "priceJpy": 858
+        }
+      ],
+      "colors": [
+        {
+          "name": "クロッカンクランキー",
+          "colorType": "other",
+          "code": "C266"
+        },
+        {
+          "name": "アイスアメーバブル",
+          "colorType": "other",
+          "code": "C267"
+        },
+        {
+          "name": "ハンターオリーブ",
+          "colorType": "dark",
+          "code": "C268"
+        },
+        {
+          "name": "パッショングローレッド",
+          "colorType": "glow",
+          "code": "M137"
+        },
+        {
+          "name": "パッショングローオレンジ",
+          "colorType": "glow",
+          "code": "M138"
+        },
+        {
+          "name": "パッショングロー",
+          "colorType": "glow",
+          "code": "M139"
+        },
+        {
+          "name": "スプリットオーカーグロー",
+          "colorType": "glow",
+          "code": "M140"
+        },
+        {
+          "name": "アースグロー",
+          "colorType": "glow",
+          "code": "M141"
+        },
+        {
+          "name": "アーミーレッドラメ",
+          "colorType": "appeal",
+          "code": "M143"
+        },
+        {
+          "name": "ロイヤルオリーブ",
+          "colorType": "dark",
+          "code": "C144"
+        },
+        {
+          "name": "ロイヤルブラウン",
+          "colorType": "dark",
+          "code": "C145"
+        },
+        {
+          "name": "マットアーススプラッシュ",
+          "colorType": "dark",
+          "code": "M146"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "オリーブジャック",
+          "colorType": "dark",
+          "code": "C175"
+        },
+        {
+          "name": "コットンパム",
+          "colorType": "natural",
+          "code": "C204"
+        },
+        {
+          "name": "マジックポイズン",
+          "colorType": "other",
+          "code": "C205"
+        },
+        {
+          "name": "メタルトリュフグロー",
+          "colorType": "glow",
+          "code": "C206"
+        },
+        {
+          "name": "パパオレSP",
+          "colorType": "other",
+          "code": "M207"
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "VALCYANOM（ヴァルキャノン） | ValkeIN",
+          "url": "https://valkein.jp/products/metalvibe/valcyanom/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-bottom-chopper",
+      "brandId": "nories",
+      "name": "BOTTOM CHOPPER",
+      "nameJa": "ボトムチョッパー",
+      "category": "bottom",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "lift-fall",
+        "bottom-bump"
+      ],
+      "referencePriceJpy": 770,
+      "officialProductUrl": "https://trout.nories.com/products/bottom-chopper/",
+      "slug": "nories-bottom-chopper",
+      "variations": [
+        {
+          "name": "1.2g",
+          "weightG": 1.2,
+          "lengthMm": 19,
+          "hookSize": "#9",
+          "priceJpy": 770
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリア",
+          "colorType": "natural",
+          "code": "BC01"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "BC02"
+        },
+        {
+          "name": "ライトブラウン",
+          "colorType": "dark",
+          "code": "BC03"
+        },
+        {
+          "name": "ダークブラウン",
+          "colorType": "dark",
+          "code": "BC04"
+        },
+        {
+          "name": "カーキ",
+          "colorType": "dark",
+          "code": "BC05"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "BC06"
+        },
+        {
+          "name": "グリーングロウ",
+          "colorType": "glow",
+          "code": "BC07"
+        },
+        {
+          "name": "レッドグロウ",
+          "colorType": "glow",
+          "code": "BC08"
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "BOTTOM CHOPPER | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/bottom-chopper/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-presso-nyoro-crazy",
+      "brandId": "daiwa",
+      "name": "PRESSO NYORO CRAZY",
+      "nameJa": "プレッソ ニョロクレイジー",
+      "category": "other",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "referencePriceJpy": 1430,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/lzjgdqq",
+      "slug": "daiwa-presso-nyoro-crazy",
+      "variations": [
+        {
+          "name": "57S",
+          "weightG": 3.5,
+          "lengthMm": 57,
+          "buoyancy": "sinking",
+          "hookSize": "SaqSas ショートマルチ #8 ×2",
+          "ringSize": "#0",
+          "priceJpy": 1430
+        },
+        {
+          "name": "57SS",
+          "weightG": 2.6,
+          "lengthMm": 57,
+          "buoyancy": "slow-sinking",
+          "hookSize": "SaqSas ショートマルチ #8 ×2",
+          "ringSize": "#0",
+          "priceJpy": 1430
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリア",
+          "colorType": "natural"
+        },
+        {
+          "name": "胡麻塩グロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "ひよこピヨちゃん",
+          "colorType": "appeal"
+        },
+        {
+          "name": "フルレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "オレッドRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "ブルパダブルピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "ブルパグリーンスパイス",
+          "colorType": "appeal"
+        },
+        {
+          "name": "デリシャスペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "トリプルRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "ツートンバイト",
+          "colorType": "other"
+        },
+        {
+          "name": "チャーミングパプリカ",
+          "colorType": "appeal"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "プレッソ ニョロクレイジー S/SS | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/lzjgdqq"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-i-fish-at",
+      "brandId": "forest",
+      "name": "i-Fish AT",
+      "nameJa": "アイフィッシュ AT（エリアチューン）",
+      "category": "minnow",
+      "buoyancy": "heavy-sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "dart"
+      ],
+      "weightSystem": "fixed",
+      "swimRange": [
+        "bottom",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "lift-fall",
+        "twitch"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 1265,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/i-fish-at/",
+      "slug": "forest-i-fish-at",
+      "variations": [
+        {
+          "name": "50HW",
+          "weightG": 5.5,
+          "lengthMm": 50,
+          "hookSize": "VANFOOK SP-31BL #6",
+          "priceJpy": 1265
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴーストブラウン",
+          "colorType": "natural",
+          "code": "1"
+        },
+        {
+          "name": "サイトベージュ",
+          "colorType": "dark",
+          "code": "2"
+        },
+        {
+          "name": "パンプキングロー",
+          "colorType": "glow",
+          "code": "3"
+        },
+        {
+          "name": "チョコピングロー",
+          "colorType": "glow",
+          "code": "4"
+        },
+        {
+          "name": "ペレットグロー",
+          "colorType": "glow",
+          "code": "5"
+        },
+        {
+          "name": "シュリンプグロー",
+          "colorType": "glow",
+          "code": "6"
+        },
+        {
+          "name": "ベースグローⅠ",
+          "colorType": "glow",
+          "code": "7"
+        },
+        {
+          "name": "ベースグローⅡ",
+          "colorType": "glow",
+          "code": "8"
+        }
+      ],
+      "tags": [
+        "ボトム攻略",
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "i-Fish AT – Forest",
+          "url": "https://forestjp.com/products/area-lure/i-fish-at/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-pal",
+      "brandId": "forest",
+      "name": "PAL",
+      "nameJa": "パル",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "surface",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/pal-2016/",
+      "slug": "forest-pal",
+      "variations": [
+        {
+          "name": "1.6g",
+          "weightG": 1.6,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638
+        },
+        {
+          "name": "2.5g",
+          "weightG": 2.5,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638
+        },
+        {
+          "name": "3.8g",
+          "weightG": 3.8,
+          "hookSize": "OWNER Cultiva SBL-31 #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "赤金",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "青銀",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "イーストグリーン",
+          "colorType": "appeal",
+          "code": "3"
+        },
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "シルバーホワイト",
+          "colorType": "metallic",
+          "code": "5"
+        },
+        {
+          "name": "フラッシュレッド",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "フラッシュブルー",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "フラッシュグリーン",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "蛍光イエロー",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "蛍光グリーン",
+          "colorType": "appeal",
+          "code": "10"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "セカンドイエローⅡ",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "ライトピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "チョコパイ",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "ストライクブルー",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "パステルグリーン",
+          "colorType": "appeal",
+          "code": "16"
+        },
+        {
+          "name": "オレンジウグイス",
+          "colorType": "appeal",
+          "code": "17"
+        },
+        {
+          "name": "シャイニーオリーブ",
+          "colorType": "dark",
+          "code": "18"
+        },
+        {
+          "name": "マロン",
+          "colorType": "dark",
+          "code": "19"
+        },
+        {
+          "name": "ライトペレット",
+          "colorType": "pellet",
+          "code": "20"
+        },
+        {
+          "name": "オリーブ(青ラメ)",
+          "colorType": "dark",
+          "code": "21"
+        },
+        {
+          "name": "オレンジストライプ",
+          "colorType": "appeal",
+          "code": "22"
+        },
+        {
+          "name": "マットブラック(青ラメ)",
+          "colorType": "dark",
+          "code": "23"
+        },
+        {
+          "name": "ピンクＧＬＯＷ",
+          "colorType": "glow",
+          "code": "24"
+        },
+        {
+          "name": "グリーンＧＬＯＷ",
+          "colorType": "glow",
+          "code": "25"
+        }
+      ],
+      "tags": [
+        "定番"
+      ],
+      "referenceSources": [
+        {
+          "title": "PAL – Forest",
+          "url": "https://forestjp.com/products/area-lure/pal-2016/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-kuga",
+      "brandId": "valkein",
+      "name": "KuGa",
+      "nameJa": "クーガ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "lipType": "standard",
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1540,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/kuga/",
+      "slug": "valkein-kuga",
+      "variations": [
+        {
+          "name": "F",
+          "weightG": 2.1,
+          "lengthMm": 36,
+          "depthRange": "約0.6m（実用潜行深度）",
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 1540
+        }
+      ],
+      "colors": [
+        {
+          "name": "コアグリーン",
+          "colorType": "appeal",
+          "code": "C045"
+        },
+        {
+          "name": "マットレッドグロー",
+          "colorType": "glow",
+          "code": "M047"
+        },
+        {
+          "name": "クロキンオレンジベリー",
+          "colorType": "metallic",
+          "code": "C070"
+        },
+        {
+          "name": "コアピンク",
+          "colorType": "appeal",
+          "code": "C081"
+        },
+        {
+          "name": "マッチオリーブ",
+          "colorType": "dark",
+          "code": "M097"
+        },
+        {
+          "name": "クリアアボカド",
+          "colorType": "natural",
+          "code": "M112"
+        },
+        {
+          "name": "ワラシナシューティングチャート",
+          "colorType": "appeal",
+          "code": "M158"
+        },
+        {
+          "name": "カニステルスラッシュ",
+          "colorType": "dark",
+          "code": "C159"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "ゆず羊羹",
+          "colorType": "appeal",
+          "code": "C222"
+        },
+        {
+          "name": "極上粒あん",
+          "colorType": "dark",
+          "code": "C223"
+        },
+        {
+          "name": "おこげあずき",
+          "colorType": "dark",
+          "code": "C236"
+        },
+        {
+          "name": "灰カモフラージュ",
+          "colorType": "dark",
+          "code": "C237"
+        }
+      ],
+      "tags": [
+        "定番"
+      ],
+      "referenceSources": [
+        {
+          "title": "KuGa（クーガ） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/kuga/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai-hi-stamp",
+      "brandId": "mukai",
+      "name": "Hi-STAMP",
+      "nameJa": "ハイスタンプ",
+      "category": "vibration",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "lift-fall",
+        "bottom-bump"
+      ],
+      "releaseYear": 2022,
+      "referencePriceJpy": 847,
+      "officialProductUrl": "https://www.mukai-fishing.jp/archives/2147.html",
+      "slug": "mukai-hi-stamp",
+      "variations": [
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "priceJpy": 847
+        },
+        {
+          "name": "2.5g",
+          "weightG": 2.5,
+          "priceJpy": 847
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "Hi-STAMP - MUKAI FISHING",
+          "url": "https://www.mukai-fishing.jp/archives/2147.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "smith-bottom-knock-swimmer-area",
+      "brandId": "smith",
+      "name": "BOTTOM KNOCK SWIMMER AREA",
+      "nameJa": "ボトムノックスイマーエリア",
+      "category": "bottom",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling",
+        "dart"
+      ],
+      "swimRange": [
+        "bottom",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "bottom-bump",
+        "steady",
+        "twitch"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 1430,
+      "officialProductUrl": "https://www.smith.jp/product/trout/btkswimmerarea/btksarea.html",
+      "slug": "smith-bottom-knock-swimmer-area",
+      "variations": [
+        {
+          "name": "2.2g",
+          "weightG": 2.2,
+          "lengthMm": 30,
+          "hookSize": "ヴァンフック SP-31BL #8",
+          "priceJpy": 1430
+        }
+      ],
+      "colors": [
+        {
+          "name": "オリーブイエロー",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "サンドペレット",
+          "colorType": "pellet",
+          "code": "16"
+        },
+        {
+          "name": "チョコレートブラウン",
+          "colorType": "dark",
+          "code": "17"
+        },
+        {
+          "name": "バナナイエロー",
+          "colorType": "appeal",
+          "code": "18"
+        },
+        {
+          "name": "ピンクキャンディ",
+          "colorType": "appeal",
+          "code": "19"
+        },
+        {
+          "name": "ミルキーブラウン",
+          "colorType": "dark",
+          "code": "20"
+        },
+        {
+          "name": "ストロベリーシェイク",
+          "colorType": "appeal",
+          "code": "21"
+        },
+        {
+          "name": "マルチペレット",
+          "colorType": "pellet",
+          "code": "22"
+        },
+        {
+          "name": "オレンジミルク",
+          "colorType": "natural",
+          "code": "23"
+        },
+        {
+          "name": "マッチャグリーン",
+          "colorType": "appeal",
+          "code": "24"
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "ボトムノックスイマーエリア | SMITH",
+          "url": "https://www.smith.jp/product/trout/btkswimmerarea/btksarea.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-hydram",
+      "brandId": "valkein",
+      "name": "Hydram",
+      "nameJa": "ハイドラム",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow",
+        "donaldson"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow",
+        "twitch",
+        "stop-and-go"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 2090,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/hydram-f/",
+      "slug": "valkein-hydram",
+      "variations": [
+        {
+          "name": "F（4連ジョイント）",
+          "weightG": 3.7,
+          "lengthMm": 70,
+          "buoyancy": "floating",
+          "depthRange": "約0.8m（実用潜行深度）",
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 2200
+        },
+        {
+          "name": "S（4連ジョイント）",
+          "weightG": 4.0,
+          "lengthMm": 70,
+          "buoyancy": "sinking",
+          "depthRange": "約1.0m（実用潜行深度）",
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 2200,
+          "officialLink": "https://valkein.jp/products/hardbaits/hydram-s/"
+        },
+        {
+          "name": "nano F（3連ジョイント）",
+          "weightG": 2.8,
+          "lengthMm": 55,
+          "buoyancy": "floating",
+          "depthRange": "実用約0.2m／最大0.6m",
+          "hookSize": "Gyro Hook Ride #5",
+          "ringSize": "#0",
+          "priceJpy": 2090,
+          "officialLink": "https://valkein.jp/products/hardbaits/hydram-nano-f/"
+        }
+      ],
+      "colors": [
+        {
+          "name": "レッドグロークマノミ",
+          "colorType": "glow",
+          "code": "C281"
+        },
+        {
+          "name": "パイソンオリーブレッドグロー",
+          "colorType": "glow",
+          "code": "C282"
+        },
+        {
+          "name": "パイソンイエローレッドグロー",
+          "colorType": "glow",
+          "code": "C283"
+        },
+        {
+          "name": "濃いレッドグローアルビノ",
+          "colorType": "glow",
+          "code": "C284"
+        },
+        {
+          "name": "マリモスプラッシュ",
+          "colorType": "dark",
+          "code": "M248"
+        },
+        {
+          "name": "夢幻トロピカル",
+          "colorType": "appeal",
+          "code": "M249"
+        },
+        {
+          "name": "ワラシナシューティングフルチャート",
+          "colorType": "appeal",
+          "code": "M181"
+        },
+        {
+          "name": "ジャストショットフルピンク",
+          "colorType": "appeal",
+          "code": "M182"
+        },
+        {
+          "name": "合着フルピンク",
+          "colorType": "appeal",
+          "code": "C099"
+        },
+        {
+          "name": "ヴィンテージイエロー",
+          "colorType": "appeal",
+          "code": "M101"
+        },
+        {
+          "name": "合着フルオレンジ",
+          "colorType": "appeal",
+          "code": "C160"
+        },
+        {
+          "name": "ゴージャスボーングロー",
+          "colorType": "glow",
+          "code": "C161"
+        },
+        {
+          "name": "ヴァイパークロス",
+          "colorType": "other",
+          "code": "C264"
+        },
+        {
+          "name": "ライムグロークロス",
+          "colorType": "glow",
+          "code": "C265"
+        },
+        {
+          "name": "クリスタルホログラム",
+          "colorType": "metallic",
+          "code": "C260"
+        },
+        {
+          "name": "ライムレモンホログラム",
+          "colorType": "metallic",
+          "code": "C261"
+        },
+        {
+          "name": "ベリーホログラム",
+          "colorType": "metallic",
+          "code": "C262"
+        },
+        {
+          "name": "カカオホログラム",
+          "colorType": "metallic",
+          "code": "C263"
+        },
+        {
+          "name": "グローどぜう",
+          "colorType": "glow",
+          "code": "C152"
+        },
+        {
+          "name": "濃いグローアルビノ",
+          "colorType": "glow",
+          "code": "C227"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        }
+      ],
+      "tags": [
+        "大物狙い",
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "Hydram F（ハイドラム フローティング） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/hydram-f/"
+        },
+        {
+          "title": "Hydram S（ハイドラム シンキング） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/hydram-s/"
+        },
+        {
+          "title": "Hydram nano F | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/hydram-nano-f/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-chaser",
+      "brandId": "forest",
+      "name": "Chaser",
+      "nameJa": "チェイサー",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/chaser/",
+      "slug": "forest-chaser",
+      "variations": [
+        {
+          "name": "0.6g",
+          "weightG": 0.6,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "1.2g",
+          "weightG": 1.2,
+          "hookSize": "OWNER C'ultiva SBL-31 #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "満月／マットブラック",
+          "colorType": "dark",
+          "code": "3"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "4"
+        },
+        {
+          "name": "パールベージュ",
+          "colorType": "natural",
+          "code": "5"
+        },
+        {
+          "name": "ブルー",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "ライトペレット",
+          "colorType": "pellet",
+          "code": "7"
+        },
+        {
+          "name": "モスグリーン",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "オレンジウグイス／ダークブラウン",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "粒ペレットブラウン",
+          "colorType": "pellet",
+          "code": "10"
+        },
+        {
+          "name": "オレンジストライプ",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "パールブラウン",
+          "colorType": "natural",
+          "code": "12"
+        },
+        {
+          "name": "マロン",
+          "colorType": "dark",
+          "code": "13"
+        },
+        {
+          "name": "マットブラック(青ラメ)",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "グリーンGLOW／ピンクGLOW",
+          "colorType": "glow",
+          "code": "15"
+        }
+      ],
+      "tags": [
+        "スレ対策",
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "Chaser – Forest",
+          "url": "https://forestjp.com/products/area-lure/chaser/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-kuga-dimension-ss",
+      "brandId": "valkein",
+      "name": "KuGa Dimension SS",
+      "nameJa": "クーガ ディメンション SS",
+      "category": "crank",
+      "buoyancy": "slow-sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1705,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/kuga-dimension-ss/",
+      "slug": "valkein-kuga-dimension-ss",
+      "variations": [
+        {
+          "name": "SS",
+          "weightG": 2.4,
+          "lengthMm": 35,
+          "depthRange": "約0.5m（実用潜行深度・カウントダウンでさらに深く）",
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 1705
+        }
+      ],
+      "colors": [
+        {
+          "name": "マットレッドグロー",
+          "colorType": "glow",
+          "code": "M047"
+        },
+        {
+          "name": "マッチオリーブ",
+          "colorType": "dark",
+          "code": "M097"
+        },
+        {
+          "name": "マットレモネイドグロー",
+          "colorType": "glow",
+          "code": "M173"
+        },
+        {
+          "name": "スキルバイオレット",
+          "colorType": "appeal",
+          "code": "M176"
+        },
+        {
+          "name": "ホッグアルジー",
+          "colorType": "dark",
+          "code": "M177"
+        },
+        {
+          "name": "クリアヴィンテージイエローコークライン",
+          "colorType": "natural",
+          "code": "M179"
+        },
+        {
+          "name": "クリアライプアボカド",
+          "colorType": "natural",
+          "code": "M180"
+        },
+        {
+          "name": "ワラシナシューティングフルチャート",
+          "colorType": "appeal",
+          "code": "M181"
+        },
+        {
+          "name": "ジャストショットフルピンク",
+          "colorType": "appeal",
+          "code": "M182"
+        },
+        {
+          "name": "コアライムグロー",
+          "colorType": "glow",
+          "code": "C198"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "ゆず羊羹",
+          "colorType": "appeal",
+          "code": "C222"
+        },
+        {
+          "name": "極上粒あん",
+          "colorType": "dark",
+          "code": "C223"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "KuGa Dimension SS（クーガ ディメンション SS） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/kuga-dimension-ss/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-trout-zx",
+      "brandId": "nories",
+      "name": "TROUT ZX",
+      "nameJa": "トラウトZX",
+      "category": "vibration",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "lift-fall"
+      ],
+      "referencePriceJpy": 770,
+      "officialProductUrl": "https://trout.nories.com/products/trout-zx/",
+      "slug": "nories-trout-zx",
+      "variations": [
+        {
+          "name": "3.5g",
+          "weightG": 3.5,
+          "lengthMm": 30,
+          "priceJpy": 770
+        },
+        {
+          "name": "4.9g",
+          "weightG": 4.9,
+          "lengthMm": 30,
+          "priceJpy": 770
+        }
+      ],
+      "colors": [
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "017"
+        },
+        {
+          "name": "オリーブグリーン",
+          "colorType": "appeal",
+          "code": "018"
+        },
+        {
+          "name": "ブラウンクリケット",
+          "colorType": "dark",
+          "code": "019"
+        },
+        {
+          "name": "ビターチョコ",
+          "colorType": "dark",
+          "code": "020"
+        },
+        {
+          "name": "漆黒",
+          "colorType": "dark",
+          "code": "058"
+        },
+        {
+          "name": "ミルクショコラ",
+          "colorType": "natural",
+          "code": "059"
+        },
+        {
+          "name": "グリーンゴールド",
+          "colorType": "metallic",
+          "code": "060"
+        },
+        {
+          "name": "ガンメタ",
+          "colorType": "metallic",
+          "code": "061"
+        },
+        {
+          "name": "ミラーボール",
+          "colorType": "metallic",
+          "code": "062"
+        },
+        {
+          "name": "ピンクGLOW",
+          "colorType": "glow",
+          "code": "063"
+        },
+        {
+          "name": "JOKER",
+          "colorType": "appeal",
+          "code": "070"
+        }
+      ],
+      "tags": [
+        "ボトム攻略",
+        "スレ対策"
+      ],
+      "referenceSources": [
+        {
+          "title": "TROUT ZX | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/trout-zx/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-shine-ride",
+      "brandId": "valkein",
+      "name": "Shine Ride",
+      "nameJa": "シャインライド",
+      "category": "minnow",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "dart",
+        "slide"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "bottom-bump",
+        "lift-fall",
+        "twitch",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1738,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/shine-ride/",
+      "slug": "valkein-shine-ride",
+      "variations": [
+        {
+          "name": "nano",
+          "weightG": 2.8,
+          "lengthMm": 31,
+          "hookSize": "Gyro Hook Ride #7",
+          "ringSize": "#0",
+          "priceJpy": 1738,
+          "officialLink": "https://valkein.jp/products/hardbaits/shine-ride-nano/"
+        },
+        {
+          "name": "45",
+          "weightG": 3.6,
+          "lengthMm": 45,
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 1815
+        },
+        {
+          "name": "55",
+          "weightG": 4.4,
+          "lengthMm": 55,
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 1870,
+          "releaseDate": "2026-12",
+          "officialLink": "https://valkein.jp/products/hardbaits/shine-ride-55/"
+        }
+      ],
+      "colors": [
+        {
+          "name": "グラスチャート",
+          "colorType": "appeal",
+          "code": "C048"
+        },
+        {
+          "name": "マットメタルブラウン",
+          "colorType": "metallic",
+          "code": "M049"
+        },
+        {
+          "name": "グラスグローオレンジ",
+          "colorType": "glow",
+          "code": "C073"
+        },
+        {
+          "name": "マットメタルオリーブ",
+          "colorType": "metallic",
+          "code": "M078"
+        },
+        {
+          "name": "コアピンク",
+          "colorType": "appeal",
+          "code": "C081"
+        },
+        {
+          "name": "マットブラウンスプラッシュグロー",
+          "colorType": "glow",
+          "code": "M082"
+        },
+        {
+          "name": "パパラッチピンク",
+          "colorType": "appeal",
+          "code": "C113"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "秘境シュリンプ",
+          "colorType": "other",
+          "code": "C240"
+        },
+        {
+          "name": "DOKUきのこ",
+          "colorType": "other",
+          "code": "M241"
+        },
+        {
+          "name": "欲張りキリマンジェロ",
+          "colorType": "other",
+          "code": "C252"
+        },
+        {
+          "name": "マットゴーストシェル",
+          "colorType": "natural",
+          "code": "M253"
+        },
+        {
+          "name": "粒々ハロウイーン",
+          "colorType": "other",
+          "code": "M254"
+        },
+        {
+          "name": "スターゲイズ",
+          "colorType": "other",
+          "code": "C255"
+        },
+        {
+          "name": "マットメタルフレンチ",
+          "colorType": "metallic",
+          "code": "M256"
+        },
+        {
+          "name": "マットメタルドロップ",
+          "colorType": "metallic",
+          "code": "M257"
+        },
+        {
+          "name": "スルーパステル",
+          "colorType": "other",
+          "code": "M258"
+        },
+        {
+          "name": "泥粘土",
+          "colorType": "other",
+          "code": "M259"
+        }
+      ],
+      "tags": [
+        "ボトム攻略",
+        "定番"
+      ],
+      "referenceSources": [
+        {
+          "title": "Shine Ride（シャインライド） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/shine-ride/"
+        },
+        {
+          "title": "Shine Ride nano | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/shine-ride-nano/"
+        },
+        {
+          "title": "Shine Ride 55 | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/shine-ride-55/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-marshal",
+      "brandId": "forest",
+      "name": "MARSHAL",
+      "nameJa": "マーシャル",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/marshal/",
+      "slug": "forest-marshal",
+      "variations": [
+        {
+          "name": "2.3g",
+          "weightG": 2.3,
+          "hookSize": "OWNER C'ultiva SBL-31 #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "赤金(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "ゴールドシルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "シルバーピンク(青ラメ)",
+          "colorType": "metallic",
+          "code": "3"
+        },
+        {
+          "name": "ピンクラメ",
+          "colorType": "appeal",
+          "code": "4"
+        },
+        {
+          "name": "フラッシュグリーン(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "5"
+        },
+        {
+          "name": "フラッシュイエロー(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "6"
+        },
+        {
+          "name": "フラッシュブルー(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "7"
+        },
+        {
+          "name": "ライトクリーム",
+          "colorType": "natural",
+          "code": "8"
+        },
+        {
+          "name": "ベージュ",
+          "colorType": "dark",
+          "code": "9"
+        },
+        {
+          "name": "ブラウン",
+          "colorType": "dark",
+          "code": "10"
+        },
+        {
+          "name": "グレー",
+          "colorType": "dark",
+          "code": "11"
+        },
+        {
+          "name": "ライトオリーブ",
+          "colorType": "dark",
+          "code": "12"
+        },
+        {
+          "name": "センターオリーブ",
+          "colorType": "dark",
+          "code": "13"
+        },
+        {
+          "name": "オリーブ",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "オリーブ/ブラウン(青ラメ)",
+          "colorType": "dark",
+          "code": "15"
+        },
+        {
+          "name": "ブラウン/イエロー(金ラメ)",
+          "colorType": "metallic",
+          "code": "16"
+        },
+        {
+          "name": "ブラック/ホワイト(金ラメ)",
+          "colorType": "metallic",
+          "code": "17"
+        },
+        {
+          "name": "蛍光オレンジ",
+          "colorType": "appeal",
+          "code": "18"
+        },
+        {
+          "name": "金",
+          "colorType": "metallic",
+          "code": "19"
+        },
+        {
+          "name": "銀",
+          "colorType": "metallic",
+          "code": "20"
+        },
+        {
+          "name": "緑金オレンジ",
+          "colorType": "metallic",
+          "code": "21"
+        },
+        {
+          "name": "シルバーブルー",
+          "colorType": "metallic",
+          "code": "22"
+        }
+      ],
+      "tags": [
+        "初心者おすすめ"
+      ],
+      "referenceSources": [
+        {
+          "title": "MARSHAL – Forest",
+          "url": "https://forestjp.com/products/area-lure/marshal/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-haze",
+      "brandId": "valkein",
+      "name": "Haze",
+      "nameJa": "ヘイズ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "lipType": "deep",
+      "swimRange": [
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1540,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/haze/",
+      "slug": "valkein-haze",
+      "variations": [
+        {
+          "name": "F",
+          "weightG": 2.8,
+          "lengthMm": 28,
+          "depthRange": "実用約1.5m／最大約2.0m",
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#0",
+          "priceJpy": 1540
+        }
+      ],
+      "colors": [
+        {
+          "name": "コアグリーン",
+          "colorType": "appeal",
+          "code": "C045"
+        },
+        {
+          "name": "マットレッドグロー",
+          "colorType": "glow",
+          "code": "M047"
+        },
+        {
+          "name": "マッチオリーブ",
+          "colorType": "dark",
+          "code": "M097"
+        },
+        {
+          "name": "クリアアボカド",
+          "colorType": "natural",
+          "code": "M112"
+        },
+        {
+          "name": "ブラスプクリア",
+          "colorType": "natural",
+          "code": "C163"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "カーメリアンオリーブ",
+          "colorType": "dark",
+          "code": "M196"
+        },
+        {
+          "name": "カフェインフラッシュ",
+          "colorType": "appeal",
+          "code": "C197"
+        },
+        {
+          "name": "コアライムグロー",
+          "colorType": "glow",
+          "code": "C198"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "ジュエルショコラ",
+          "colorType": "dark",
+          "code": "M216"
+        },
+        {
+          "name": "極上粒あん",
+          "colorType": "dark",
+          "code": "C223"
+        },
+        {
+          "name": "おこげあずき",
+          "colorType": "dark",
+          "code": "C236"
+        },
+        {
+          "name": "灰カモフラージュ",
+          "colorType": "dark",
+          "code": "C237"
+        },
+        {
+          "name": "フライドクリキントン",
+          "colorType": "metallic",
+          "code": "C247"
+        },
+        {
+          "name": "マリモスプラッシュ",
+          "colorType": "dark",
+          "code": "M248"
+        },
+        {
+          "name": "夢幻トロピカル",
+          "colorType": "appeal",
+          "code": "M249"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "Haze（ヘイズ） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/haze/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "alfred-guillotine",
+      "brandId": "alfred",
+      "name": "Guillotine",
+      "nameJa": "ギロチン",
+      "category": "vibration",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "lift-fall",
+        "bottom-bump",
+        "steady"
+      ],
+      "releaseDate": "2022-10-31",
+      "releaseYear": 2022,
+      "officialProductUrl": "https://alfred-fishinglife.jp/guillotine-metal-vibration/",
+      "slug": "alfred-guillotine",
+      "variations": [
+        {
+          "name": "2.4g",
+          "weightG": 2.4,
+          "lengthMm": 31
+        }
+      ],
+      "colors": [
+        {
+          "name": "ギロチャン",
+          "colorType": "other",
+          "code": "G1"
+        },
+        {
+          "name": "セップク",
+          "colorType": "other",
+          "code": "G2"
+        },
+        {
+          "name": "チャッキーイエロー",
+          "colorType": "appeal",
+          "code": "G3"
+        },
+        {
+          "name": "フレディーグロー",
+          "colorType": "glow",
+          "code": "G4"
+        },
+        {
+          "name": "カラシ包丁",
+          "colorType": "dark",
+          "code": "G5"
+        },
+        {
+          "name": "苔刀",
+          "colorType": "dark",
+          "code": "G6"
+        },
+        {
+          "name": "ゴーストパール",
+          "colorType": "natural",
+          "code": "G7"
+        },
+        {
+          "name": "お化け超グロー",
+          "colorType": "glow",
+          "code": "G8"
+        },
+        {
+          "name": "地縛霊",
+          "colorType": "other",
+          "code": "G9"
+        },
+        {
+          "name": "ゾンビフラッシュ",
+          "colorType": "appeal",
+          "code": "G10"
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "Guillotine 2.4g (31mm) | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/guillotine-metal-vibration/"
+        },
+        {
+          "title": "新製品！ギロチン メタルバイブレーション！ | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/2022/10/30/girotinn/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-schwan-s",
+      "brandId": "valkein",
+      "name": "Schwan S",
+      "nameJa": "シュヴァーンシャッド",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow",
+        "yamame",
+        "iwana"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "twitch",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1540,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/schwan-s/",
+      "slug": "valkein-schwan-s",
+      "variations": [
+        {
+          "name": "F",
+          "weightG": 3.0,
+          "lengthMm": 58,
+          "depthRange": "実用約0.4m／最大約0.7m",
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 1540
+        }
+      ],
+      "colors": [
+        {
+          "name": "コアピンク",
+          "colorType": "appeal",
+          "code": "C081"
+        },
+        {
+          "name": "クリアアボカド",
+          "colorType": "natural",
+          "code": "M112"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "マットレモネイドグロー",
+          "colorType": "glow",
+          "code": "M173"
+        },
+        {
+          "name": "カフェインフラッシュ",
+          "colorType": "appeal",
+          "code": "C197"
+        },
+        {
+          "name": "コアライムグロー",
+          "colorType": "glow",
+          "code": "C198"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "海雲",
+          "colorType": "dark",
+          "code": "C221"
+        },
+        {
+          "name": "ゆず羊羹",
+          "colorType": "appeal",
+          "code": "C222"
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "Schwan S（シュヴァーンシャッド） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/schwan-s/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-marshal-tournament",
+      "brandId": "forest",
+      "name": "MARSHAL Tournament",
+      "nameJa": "マーシャル トーナメント",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/marshal-tournament/",
+      "slug": "forest-marshal-tournament",
+      "variations": [
+        {
+          "name": "type1（板厚0.6mm）",
+          "weightG": 0.9,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "type2（板厚0.8mm）",
+          "weightG": 1.2,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "type3（板厚1.0mm）",
+          "weightG": 1.5,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "赤金(赤ラメ)",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "青銀(青ラメ)",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "ピンク銀(パープルラメ)",
+          "colorType": "metallic",
+          "code": "3"
+        },
+        {
+          "name": "オレンジ/金(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "蛍光ピンク/パールホワイト(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "5"
+        },
+        {
+          "name": "蛍光イエロー/ブラック(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "6"
+        },
+        {
+          "name": "イエロー/ブラウン",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "ライトグリーン/センターオリーブ",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "サーモンピンク/ライトイエロー(赤ラメ)",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "ライトブルー/ブルー(シルバーラメ)",
+          "colorType": "metallic",
+          "code": "10"
+        },
+        {
+          "name": "ライトペレット",
+          "colorType": "pellet",
+          "code": "11"
+        },
+        {
+          "name": "ダークペレット",
+          "colorType": "pellet",
+          "code": "12"
+        },
+        {
+          "name": "モスグリーン(レッドラメ)",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "ブラック(グリーンラメ)",
+          "colorType": "appeal",
+          "code": "14"
+        },
+        {
+          "name": "ダークグリーンレッドテール",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "マロン",
+          "colorType": "dark",
+          "code": "16"
+        },
+        {
+          "name": "パールピンクテール",
+          "colorType": "natural",
+          "code": "17"
+        },
+        {
+          "name": "パールブルーテール",
+          "colorType": "natural",
+          "code": "18"
+        },
+        {
+          "name": "ピンクGLOW",
+          "colorType": "glow",
+          "code": "19"
+        },
+        {
+          "name": "グリーンGLOW",
+          "colorType": "glow",
+          "code": "20"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "MARSHAL Tournament – Forest",
+          "url": "https://forestjp.com/products/area-lure/marshal-tournament/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai-zunmu-ido",
+      "brandId": "mukai",
+      "name": "ZUNMU IDO",
+      "nameJa": "ズンムイド",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "releaseDate": "2026-12",
+      "releaseYear": 2026,
+      "officialProductUrl": "https://www.mukai-fishing.jp/archives/3011.html",
+      "slug": "mukai-zunmu-ido",
+      "variations": [
+        {
+          "name": "F",
+          "weightG": 2.5,
+          "lengthMm": 35
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "ZUNMU IDO - MUKAI FISHING",
+          "url": "https://www.mukai-fishing.jp/archives/3011.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "timon-kuroball-gamma",
+      "brandId": "timon",
+      "name": "KUROBALL γ",
+      "nameJa": "クロボールγ",
+      "category": "vibration",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "bottom",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "lift-fall"
+      ],
+      "hookType": "single",
+      "releaseDate": "2027-03",
+      "releaseYear": 2027,
+      "referencePriceJpy": 880,
+      "officialProductUrl": "https://www.jackall.co.jp/timon/products/lure/vibration/kuroball-gannma/",
+      "slug": "timon-kuroball-gamma",
+      "variations": [
+        {
+          "name": "2.0g",
+          "weightG": 2.0,
+          "lengthMm": 26,
+          "hookSize": "22CP #9",
+          "priceJpy": 880
+        },
+        {
+          "name": "2.5g",
+          "weightG": 2.5,
+          "lengthMm": 28,
+          "hookSize": "22CP #9",
+          "priceJpy": 880
+        },
+        {
+          "name": "3.0g",
+          "weightG": 3.0,
+          "lengthMm": 30,
+          "hookSize": "22CP #9",
+          "priceJpy": 880
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "タッキーブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "ショボクレレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "タッキーゴーストペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "Ueインパクトペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "カドチャグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "カドメタル",
+          "colorType": "metallic"
+        },
+        {
+          "name": "バイタルオリーブ",
+          "colorType": "dark"
+        },
+        {
+          "name": "KYアタッキングブラウン",
+          "colorType": "metallic"
+        },
+        {
+          "name": "シャインチャオリ",
+          "colorType": "natural"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "クロボールγ | Timon",
+          "url": "https://www.jackall.co.jp/timon/products/lure/vibration/kuroball-gannma/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-figure-ss",
+      "brandId": "valkein",
+      "name": "Figure SS",
+      "nameJa": "フィガー SS",
+      "category": "minnow",
+      "buoyancy": "slow-sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow",
+        "yamame",
+        "iwana"
+      ],
+      "actionType": [
+        "wobbling",
+        "dart"
+      ],
+      "lipType": "short",
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "twitch",
+        "stop-and-go"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1540,
+      "officialProductUrl": "https://valkein.jp/products/hardbaits/figure-ss/",
+      "slug": "valkein-figure-ss",
+      "variations": [
+        {
+          "name": "SS",
+          "weightG": 4.6,
+          "lengthMm": 63,
+          "depthRange": "実用0.2〜1.0m",
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 1540
+        }
+      ],
+      "colors": [
+        {
+          "name": "マットレッドグロー",
+          "colorType": "glow",
+          "code": "M047"
+        },
+        {
+          "name": "クロキンオレンジベリー",
+          "colorType": "metallic",
+          "code": "C070"
+        },
+        {
+          "name": "スタージック",
+          "colorType": "other",
+          "code": "M127"
+        },
+        {
+          "name": "ワラシナシューティングチャート",
+          "colorType": "appeal",
+          "code": "M158"
+        },
+        {
+          "name": "カニステルスラッシュ",
+          "colorType": "dark",
+          "code": "C159"
+        },
+        {
+          "name": "クリスシュガー",
+          "colorType": "other",
+          "code": "C165"
+        },
+        {
+          "name": "ジャストショットピンク",
+          "colorType": "appeal",
+          "code": "M171"
+        },
+        {
+          "name": "フライングアーミー",
+          "colorType": "dark",
+          "code": "M172"
+        },
+        {
+          "name": "レアルラッシュ",
+          "colorType": "other",
+          "code": "C174"
+        },
+        {
+          "name": "パパオレコークライン",
+          "colorType": "appeal",
+          "code": "M199"
+        },
+        {
+          "name": "海雲",
+          "colorType": "dark",
+          "code": "C221"
+        },
+        {
+          "name": "ブラックヘッド",
+          "colorType": "dark",
+          "code": "C224"
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "Figure SS（フィガー SS） | ValkeIN",
+          "url": "https://valkein.jp/products/hardbaits/figure-ss/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-mebius",
+      "brandId": "forest",
+      "name": "M\"e\"bius",
+      "nameJa": "メビウス",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "irregular"
+      ],
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "bottom-bump",
+        "lift-fall",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/mebius/",
+      "slug": "forest-mebius",
+      "variations": [
+        {
+          "name": "TYPE1 1.2g",
+          "weightG": 1.2,
+          "hookSize": "IVYLINE MantisHook #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "TYPE1 1.9g",
+          "weightG": 1.9,
+          "hookSize": "IVYLINE MantisHook #6",
+          "priceJpy": 638
+        },
+        {
+          "name": "TYPE2 1.7g",
+          "weightG": 1.7,
+          "hookSize": "IVYLINE MantisHook #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "TYPE2 2.4g",
+          "weightG": 2.4,
+          "hookSize": "IVYLINE MantisHook #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "ロイヤルオレンジピンク",
+          "colorType": "appeal",
+          "code": "1"
+        },
+        {
+          "name": "ネイティブＳＰエリアｖｅｒ",
+          "colorType": "other",
+          "code": "2"
+        },
+        {
+          "name": "マットオレンジ",
+          "colorType": "appeal",
+          "code": "3"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "4"
+        },
+        {
+          "name": "サンドブラウン",
+          "colorType": "dark",
+          "code": "5"
+        },
+        {
+          "name": "かみつけペレット",
+          "colorType": "pellet",
+          "code": "6"
+        },
+        {
+          "name": "蛍光ペレット",
+          "colorType": "pellet",
+          "code": "7"
+        },
+        {
+          "name": "蛍光オリーブ",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "蛍光ブラウン",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "ピンクＧＬＯＷ",
+          "colorType": "glow",
+          "code": "10"
+        },
+        {
+          "name": "シャイニーフラッシュ",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "シャイニースモーク",
+          "colorType": "dark",
+          "code": "12"
+        },
+        {
+          "name": "シャイニーピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "B･B",
+          "colorType": "other",
+          "code": "14"
+        },
+        {
+          "name": "ボトムインパクト",
+          "colorType": "other",
+          "code": "15"
+        }
+      ],
+      "tags": [
+        "ボトム攻略"
+      ],
+      "referenceSources": [
+        {
+          "title": "M\"e\"bius – Forest",
+          "url": "https://forestjp.com/products/area-lure/mebius/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai-upward-zanmu-28",
+      "brandId": "mukai",
+      "name": "UpWard ZANMU 28mm",
+      "nameJa": "アップワードザンム 28mm",
+      "category": "crank",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "releaseDate": "2026-03",
+      "releaseYear": 2026,
+      "referencePriceJpy": 1650,
+      "officialProductUrl": "https://www.mukai-fishing.jp/archives/2825.html",
+      "slug": "mukai-upward-zanmu-28",
+      "variations": [
+        {
+          "name": "28S",
+          "weightG": 2.8,
+          "lengthMm": 28,
+          "priceJpy": 1650
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "UpWardZANMU 28mm - MUKAI FISHING",
+          "url": "https://www.mukai-fishing.jp/archives/2825.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lucky-craft-bevy-vib-50sp",
+      "brandId": "lucky-craft",
+      "name": "Bevy Vib 50SP",
+      "nameJa": "ベビーバイブ 50SP",
+      "category": "vibration",
+      "buoyancy": "suspending",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "vibration"
+      ],
+      "lipType": "lipless",
+      "swimRange": [
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "officialProductUrl": "https://www.luckycraft.co.jp/product/area/bevyvib.html",
+      "slug": "lucky-craft-bevy-vib-50sp",
+      "variations": [
+        {
+          "name": "50SP",
+          "weightG": 4.3,
+          "lengthMm": 50,
+          "depthRange": "約1.5m"
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "ゴマシャーベットⅡ",
+          "colorType": "dark"
+        },
+        {
+          "name": "ウッドランドペレットオールスターズ",
+          "colorType": "pellet"
+        },
+        {
+          "name": "ブレシャ・ネオ",
+          "colorType": "other"
+        },
+        {
+          "name": "カフェオーレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "カニムラ",
+          "colorType": "dark"
+        },
+        {
+          "name": "煎茶",
+          "colorType": "dark"
+        },
+        {
+          "name": "リコピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "サクラミソ",
+          "colorType": "appeal"
+        },
+        {
+          "name": "カニオレフリー",
+          "colorType": "dark"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "ベビーバイブ 50SP | LUCKY CRAFT",
+          "url": "https://www.luckycraft.co.jp/product/area/bevyvib.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-pelican-minnow",
+      "brandId": "nories",
+      "name": "PELICAN MINNOW 50F",
+      "nameJa": "ペリカンミノー 50F",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "lipType": "long",
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "stop-and-go"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1430,
+      "officialProductUrl": "https://trout.nories.com/products/pelican-minnow/",
+      "slug": "nories-pelican-minnow",
+      "variations": [
+        {
+          "name": "50F",
+          "weightG": 1.5,
+          "lengthMm": 50,
+          "depthRange": "0.5〜1.0m",
+          "hookSize": "リア #8（テールワンフック）",
+          "priceJpy": 1430
+        }
+      ],
+      "colors": [
+        {
+          "name": "ジンクリア",
+          "colorType": "natural",
+          "code": "109"
+        },
+        {
+          "name": "セミホロシルバーKT",
+          "colorType": "metallic",
+          "code": "425H"
+        },
+        {
+          "name": "セミホログリーンシルバーLKT",
+          "colorType": "metallic",
+          "code": "426H"
+        },
+        {
+          "name": "クリアシルバーLKT",
+          "colorType": "metallic",
+          "code": "427"
+        },
+        {
+          "name": "ターコイズグリーンLKT",
+          "colorType": "appeal",
+          "code": "428"
+        },
+        {
+          "name": "セミホロクリアイエローLKT",
+          "colorType": "metallic",
+          "code": "429H"
+        },
+        {
+          "name": "セミホロDXブラウンLKT",
+          "colorType": "metallic",
+          "code": "430H"
+        },
+        {
+          "name": "クリアブラウンKT",
+          "colorType": "natural",
+          "code": "431"
+        },
+        {
+          "name": "セミホロクリア",
+          "colorType": "metallic",
+          "code": "435H"
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "PELICAN MINNOW | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/pelican-minnow/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-fix-impact",
+      "brandId": "forest",
+      "name": "FIX Impact",
+      "nameJa": "フィックス インパクト",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "rolling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/fix-impact/",
+      "slug": "forest-fix-impact",
+      "variations": [
+        {
+          "name": "2g",
+          "weightG": 2.0,
+          "hookSize": "VANFOOK SP-20K #6（順次SP21F #7へ変更）",
+          "priceJpy": 638
+        },
+        {
+          "name": "2.5g",
+          "weightG": 2.5,
+          "hookSize": "VANFOOK SP-31K #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "マッディオレ金",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "シルバーホワイト",
+          "colorType": "metallic",
+          "code": "3"
+        },
+        {
+          "name": "シャイニー青銀",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "カウンターホワイトⅡ",
+          "colorType": "natural",
+          "code": "5"
+        },
+        {
+          "name": "スモークゴールド",
+          "colorType": "metallic",
+          "code": "6"
+        },
+        {
+          "name": "シャイニーシルバー",
+          "colorType": "metallic",
+          "code": "7"
+        },
+        {
+          "name": "イーストグリーン",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "クイーンレッド",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "10"
+        },
+        {
+          "name": "セカンドイエローⅡ",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "チョコパイ",
+          "colorType": "dark",
+          "code": "12"
+        },
+        {
+          "name": "オレンジウグイス",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "カラスミ",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "オレンジストライプ",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "マットブラック(青ラメ)",
+          "colorType": "dark",
+          "code": "16"
+        },
+        {
+          "name": "ピンクグローⅡ",
+          "colorType": "glow",
+          "code": "17"
+        },
+        {
+          "name": "グリーングロー",
+          "colorType": "glow",
+          "code": "18"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "FIX Impact – Forest",
+          "url": "https://forestjp.com/products/area-lure/fix-impact/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai-quick-25sr",
+      "brandId": "mukai",
+      "name": "Quick 25SR",
+      "nameJa": "クイック 25SR",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wiggle"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "releaseYear": 2024,
+      "referencePriceJpy": 1540,
+      "officialProductUrl": "https://www.mukai-fishing.jp/archives/2731.html",
+      "slug": "mukai-quick-25sr",
+      "variations": [
+        {
+          "name": "25SR（HFWG / F）",
+          "weightG": 1.4,
+          "lengthMm": 25,
+          "priceJpy": 1540
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "ハイピッチマイクロクランク Quick25SR - MUKAI FISHING",
+          "url": "https://www.mukai-fishing.jp/archives/2731.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-presso-double-clutch",
+      "brandId": "daiwa",
+      "name": "PRESSO DOUBLE CLUTCH tuned by HMKL",
+      "nameJa": "プレッソ ダブルクラッチ tuned by HMKL",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "twitch"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1595,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/tem1r2s",
+      "slug": "daiwa-presso-double-clutch",
+      "variations": [
+        {
+          "name": "45F1",
+          "weightG": 1.6,
+          "lengthMm": 45,
+          "buoyancy": "floating",
+          "hookSize": "プレッソシングルフックSS ショートマルチ #10",
+          "priceJpy": 1595,
+          "officialLink": "https://www.daiwa.com/jp/product/v2p2hkc"
+        },
+        {
+          "name": "45S",
+          "weightG": 2.1,
+          "lengthMm": 45,
+          "buoyancy": "slow-sinking",
+          "hookSize": "サクサス加工ショートマルチ #10",
+          "priceJpy": 1595,
+          "officialLink": "https://www.daiwa.com/jp/product/wp91bik"
+        },
+        {
+          "name": "48F",
+          "weightG": 2.5,
+          "lengthMm": 48,
+          "buoyancy": "floating",
+          "hookSize": "プレッソショートマルチSS #8",
+          "priceJpy": 1650,
+          "officialLink": "https://www.daiwa.com/jp/product/2a2z2da"
+        },
+        {
+          "name": "60F1",
+          "weightG": 2.9,
+          "lengthMm": 60,
+          "buoyancy": "floating",
+          "hookSize": "ベリー プレッソマルチプラッギングSS #8 / リア プレッソショートマルチSS #8",
+          "priceJpy": 1760
+        },
+        {
+          "name": "60SHF",
+          "weightG": 2.8,
+          "lengthMm": 60,
+          "buoyancy": "floating",
+          "hookSize": "フロント プレッソマルチプラッギングSS #8 / リア プレッソショートマルチSS #8",
+          "priceJpy": 1760,
+          "officialLink": "https://www.daiwa.com/jp/product/eqm75ws"
+        },
+        {
+          "name": "60SS",
+          "weightG": 3.8,
+          "lengthMm": 60,
+          "buoyancy": "sinking",
+          "hookSize": "ヴァンフック PL-51BL #6",
+          "priceJpy": 1815,
+          "officialLink": "https://www.daiwa.com/jp/product/m4bx7oh"
+        },
+        {
+          "name": "75SS",
+          "weightG": 5.1,
+          "lengthMm": 75,
+          "buoyancy": "sinking",
+          "hookSize": "ヴァンフック PL-51BL #4",
+          "priceJpy": 1925,
+          "officialLink": "https://www.daiwa.com/jp/product/pik1mfy"
+        }
+      ],
+      "colors": [
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "オールブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "ブラウンパールスプラッシュ",
+          "colorType": "natural"
+        },
+        {
+          "name": "ウラツブペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "MSブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "ホログラムワカサギ5",
+          "colorType": "metallic"
+        },
+        {
+          "name": "トッピングフードレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "ウッチーシークレット",
+          "colorType": "other"
+        },
+        {
+          "name": "マットグローサーモン",
+          "colorType": "glow"
+        },
+        {
+          "name": "ミドリムシ",
+          "colorType": "dark"
+        },
+        {
+          "name": "オニヨメRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "ヤマメ",
+          "colorType": "natural"
+        },
+        {
+          "name": "ピンクヤマメチャートベリー",
+          "colorType": "natural"
+        },
+        {
+          "name": "カゲホウシ",
+          "colorType": "other"
+        },
+        {
+          "name": "ヤドクブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "クリアアデル",
+          "colorType": "natural"
+        },
+        {
+          "name": "トッピングフードベリー",
+          "colorType": "dark"
+        },
+        {
+          "name": "ブルーハイドサクサス",
+          "colorType": "appeal"
+        },
+        {
+          "name": "ゴールドハイドサクサス",
+          "colorType": "metallic"
+        },
+        {
+          "name": "ブルパUVブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "ブルパUVオリ茶",
+          "colorType": "dark"
+        },
+        {
+          "name": "デリシャスペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "オレッドRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "トッピングフードRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "オニヨメレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "ウェーブブルー",
+          "colorType": "appeal"
+        },
+        {
+          "name": "ウェーブピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "ウェーブグリーン",
+          "colorType": "appeal"
+        },
+        {
+          "name": "ウェーブブラック",
+          "colorType": "dark"
+        },
+        {
+          "name": "グリグロレッド",
+          "colorType": "glow"
+        },
+        {
+          "name": "グリグロブルー",
+          "colorType": "glow"
+        },
+        {
+          "name": "グリグロオレンジ",
+          "colorType": "glow"
+        },
+        {
+          "name": "グリグロホワイト",
+          "colorType": "glow"
+        },
+        {
+          "name": "グロスベイトレッド",
+          "colorType": "glow"
+        },
+        {
+          "name": "グロスベイトパープル",
+          "colorType": "glow"
+        },
+        {
+          "name": "グロスベイトマスタード",
+          "colorType": "glow"
+        },
+        {
+          "name": "グロスベイトホワイト",
+          "colorType": "glow"
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "プレッソ ダブルクラッチ 60F1 tuned by HMKL | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/tem1r2s"
+        },
+        {
+          "title": "プレッソ ダブルクラッチ 45F1 tuned by HMKL | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/v2p2hkc"
+        },
+        {
+          "title": "プレッソ ダブルクラッチ 60SS tuned by HMKL | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/m4bx7oh"
+        },
+        {
+          "title": "プレッソ ダブルクラッチ 75SS tuned by HMKL | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/pik1mfy"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-fix-match",
+      "brandId": "forest",
+      "name": "FIX Match",
+      "nameJa": "フィックス マッチ",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "rolling"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/fix-match/",
+      "slug": "forest-fix-match",
+      "variations": [
+        {
+          "name": "0.7g",
+          "weightG": 0.7,
+          "hookSize": "VANFOOK SP-21zero #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "1.3g",
+          "weightG": 1.3,
+          "hookSize": "VANFOOK SP-31K #8",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバーホワイト",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "スモークゴールド",
+          "colorType": "metallic",
+          "code": "3"
+        },
+        {
+          "name": "シャイニーシルバー",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "クイーンレッド",
+          "colorType": "appeal",
+          "code": "5"
+        },
+        {
+          "name": "ナイトメアブルー",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "ジャックグリーン",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "ライトピンク",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "セカンドイエロー",
+          "colorType": "appeal",
+          "code": "10"
+        },
+        {
+          "name": "グラスオリーブ",
+          "colorType": "dark",
+          "code": "11"
+        },
+        {
+          "name": "オレンジウグイス",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "サンドブラウン",
+          "colorType": "dark",
+          "code": "13"
+        },
+        {
+          "name": "オレンジストライプ",
+          "colorType": "appeal",
+          "code": "14"
+        },
+        {
+          "name": "ブラウンショット",
+          "colorType": "dark",
+          "code": "15"
+        },
+        {
+          "name": "オリーブショット",
+          "colorType": "dark",
+          "code": "16"
+        },
+        {
+          "name": "マットブラック(青ラメ)",
+          "colorType": "dark",
+          "code": "17"
+        },
+        {
+          "name": "グリーングロー",
+          "colorType": "glow",
+          "code": "18"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "FIX Match – Forest",
+          "url": "https://forestjp.com/products/area-lure/fix-match/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-crankin-pupa",
+      "brandId": "nories",
+      "name": "CRANKIN' PUPA",
+      "nameJa": "クランキンピューパ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wiggle"
+      ],
+      "lipType": "deep",
+      "swimRange": [
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1430,
+      "officialProductUrl": "https://trout.nories.com/products/crankin-pupa/",
+      "slug": "nories-crankin-pupa",
+      "variations": [
+        {
+          "name": "F（サイレント）",
+          "weightG": 2.6,
+          "lengthMm": 34,
+          "depthRange": "約1.8m（3lb）",
+          "priceJpy": 1430
+        }
+      ],
+      "colors": [
+        {
+          "name": "SRゴールドラッシュ",
+          "colorType": "metallic",
+          "code": "2SR"
+        },
+        {
+          "name": "リザーバーハート",
+          "colorType": "other",
+          "code": "9"
+        },
+        {
+          "name": "ソフトシェル",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "九官鳥",
+          "colorType": "dark",
+          "code": "44M"
+        },
+        {
+          "name": "プレッシャーインパクト",
+          "colorType": "other",
+          "code": "45M"
+        },
+        {
+          "name": "ノーシルエット",
+          "colorType": "other",
+          "code": "76"
+        },
+        {
+          "name": "ビターチョコ",
+          "colorType": "dark",
+          "code": "85M"
+        },
+        {
+          "name": "ブラウンクリケット",
+          "colorType": "dark",
+          "code": "86M"
+        },
+        {
+          "name": "オアシスミント",
+          "colorType": "appeal",
+          "code": "87M"
+        },
+        {
+          "name": "オリーブホタル",
+          "colorType": "dark",
+          "code": "88M"
+        },
+        {
+          "name": "サイドリアクションウグイス",
+          "colorType": "dark",
+          "code": "89MSR"
+        },
+        {
+          "name": "サイドリアクション勝利ブラウン",
+          "colorType": "dark",
+          "code": "90MSR"
+        },
+        {
+          "name": "サイドリアクションプロブルー",
+          "colorType": "appeal",
+          "code": "91SR"
+        },
+        {
+          "name": "サイドリアクションイクラ",
+          "colorType": "appeal",
+          "code": "92SR"
+        },
+        {
+          "name": "SRモグラブラウン",
+          "colorType": "dark",
+          "code": "102MSR"
+        },
+        {
+          "name": "SRマットプロブルー",
+          "colorType": "appeal",
+          "code": "103MSR"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "CRANKIN' PUPA | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/crankin-pupa/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-dr-minnow-joint-presso-tune",
+      "brandId": "daiwa",
+      "name": "Dr.MINNOW JOINT 5F PRESSO TUNE",
+      "nameJa": "ドクターミノー ジョイント 5F プレッソチューン",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 990,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/oon6tnr",
+      "slug": "daiwa-dr-minnow-joint-presso-tune",
+      "variations": [
+        {
+          "name": "5F",
+          "weightG": 2.3,
+          "lengthMm": 50,
+          "hookSize": "サクサス加工ショートマルチ #8",
+          "priceJpy": 990
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリア",
+          "colorType": "natural"
+        },
+        {
+          "name": "クリアピンク",
+          "colorType": "natural"
+        },
+        {
+          "name": "カフェオレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "レッドグローペレット",
+          "colorType": "glow"
+        },
+        {
+          "name": "ピーチプラム",
+          "colorType": "appeal"
+        },
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "トッピングフードRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "胡麻塩グロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "リアクションワカサギ",
+          "colorType": "natural"
+        },
+        {
+          "name": "クリアビタミン",
+          "colorType": "natural"
+        },
+        {
+          "name": "チョコチップモカ",
+          "colorType": "dark"
+        }
+      ],
+      "tags": [
+        "シングルフック標準",
+        "コスパ優秀"
+      ],
+      "referenceSources": [
+        {
+          "title": "ドクターミノー ジョイント 5F プレッソチューン | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/oon6tnr"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-factor",
+      "brandId": "forest",
+      "name": "Factor",
+      "nameJa": "ファクター",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 638,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/factor/",
+      "slug": "forest-factor",
+      "variations": [
+        {
+          "name": "0.9g",
+          "weightG": 0.9,
+          "hookSize": "VANFOOK SP-31F #8",
+          "priceJpy": 638
+        },
+        {
+          "name": "1.2g",
+          "weightG": 1.2,
+          "hookSize": "VANFOOK SP-31F #7",
+          "priceJpy": 638
+        },
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "hookSize": "VANFOOK SP-31B #6",
+          "priceJpy": 638
+        }
+      ],
+      "colors": [
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "カウンターホワイト",
+          "colorType": "natural",
+          "code": "2"
+        },
+        {
+          "name": "イーストグリーン",
+          "colorType": "appeal",
+          "code": "3"
+        },
+        {
+          "name": "シルバーホワイト",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "ナイトメアブルー",
+          "colorType": "appeal",
+          "code": "5"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "蛍光イエロー",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "セカンドイエロー",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "ライトピンク",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "チョコパイ",
+          "colorType": "dark",
+          "code": "10"
+        },
+        {
+          "name": "ストライクブルー",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "グラスオリーブ",
+          "colorType": "dark",
+          "code": "12"
+        },
+        {
+          "name": "オレンジウグイス",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "マロン",
+          "colorType": "dark",
+          "code": "14"
+        },
+        {
+          "name": "かみつけペレット",
+          "colorType": "pellet",
+          "code": "15"
+        },
+        {
+          "name": "オレンジストライプ",
+          "colorType": "appeal",
+          "code": "16"
+        },
+        {
+          "name": "マットブラック(青ラメ)",
+          "colorType": "dark",
+          "code": "17"
+        },
+        {
+          "name": "グリーンＧＬＯＷ",
+          "colorType": "glow",
+          "code": "18"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "Factor – Forest",
+          "url": "https://forestjp.com/products/area-lure/factor/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-rush-bell",
+      "brandId": "nories",
+      "name": "RUSH BELL",
+      "nameJa": "ラッシュベル",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "weightSystem": "tungsten-fixed",
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1430,
+      "officialProductUrl": "https://trout.nories.com/products/rush-bell/",
+      "slug": "nories-rush-bell",
+      "variations": [
+        {
+          "name": "33",
+          "weightG": 1.9,
+          "lengthMm": 33,
+          "depthRange": "約0.5m（2lb）",
+          "hookSize": "フロント VANFOOK CK-33W #8 / リア SP-21 #8",
+          "priceJpy": 1430
+        },
+        {
+          "name": "33MR",
+          "weightG": 2.0,
+          "lengthMm": 33,
+          "depthRange": "約0.8m（2lb）",
+          "hookSize": "フロント VANFOOK CK-33W #8 / リア SP-21 #8",
+          "priceJpy": 1430
+        },
+        {
+          "name": "40",
+          "weightG": 3.1,
+          "lengthMm": 40,
+          "depthRange": "約0.5m（2lb）",
+          "hookSize": "フロント VANFOOK CK-33W #6 / リア SP-21 #7",
+          "priceJpy": 1430
+        }
+      ],
+      "colors": [
+        {
+          "name": "ジンクリア",
+          "colorType": "natural",
+          "code": "109"
+        },
+        {
+          "name": "クリアピンク",
+          "colorType": "natural",
+          "code": "270"
+        },
+        {
+          "name": "ハツカネズミ",
+          "colorType": "dark",
+          "code": "294M"
+        },
+        {
+          "name": "モーニングドーン",
+          "colorType": "other",
+          "code": "321"
+        },
+        {
+          "name": "ブラウンゴースト",
+          "colorType": "natural",
+          "code": "341M"
+        },
+        {
+          "name": "サンドペーパー",
+          "colorType": "dark",
+          "code": "342M"
+        },
+        {
+          "name": "たこ焼き",
+          "colorType": "dark",
+          "code": "343M"
+        },
+        {
+          "name": "焼き芋",
+          "colorType": "dark",
+          "code": "344M"
+        },
+        {
+          "name": "ゴマフアザラシ",
+          "colorType": "dark",
+          "code": "345"
+        },
+        {
+          "name": "リフレクト抜け殻",
+          "colorType": "dark",
+          "code": "346M"
+        },
+        {
+          "name": "苔玉",
+          "colorType": "dark",
+          "code": "347M"
+        },
+        {
+          "name": "ハングリーン",
+          "colorType": "appeal",
+          "code": "348"
+        },
+        {
+          "name": "豆柴",
+          "colorType": "dark",
+          "code": "349M"
+        },
+        {
+          "name": "ナチプロ",
+          "colorType": "natural",
+          "code": "357M"
+        },
+        {
+          "name": "ミックスサラダ",
+          "colorType": "other",
+          "code": "359M"
+        },
+        {
+          "name": "リフレクトクロカワ",
+          "colorType": "dark",
+          "code": "360M"
+        },
+        {
+          "name": "Fs.オレンジ",
+          "colorType": "appeal",
+          "code": "369M"
+        },
+        {
+          "name": "ミドリムシ",
+          "colorType": "dark",
+          "code": "370M"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "RUSH BELL | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/rush-bell/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-presso-step-dart",
+      "brandId": "daiwa",
+      "name": "PRESSO STEP DART",
+      "nameJa": "プレッソ ステップダート",
+      "category": "minnow",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "dart"
+      ],
+      "swimRange": [
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "twitch"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1210,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/pmzghcu",
+      "slug": "daiwa-presso-step-dart",
+      "variations": [
+        {
+          "name": "40S",
+          "weightG": 3.2,
+          "lengthMm": 40,
+          "hookSize": "ヴァンフック CK33W #8",
+          "ringSize": "フロント シングル#0 / リア ダブル#0",
+          "priceJpy": 1210
+        }
+      ],
+      "colors": [
+        {
+          "name": "グリーングローペレット",
+          "colorType": "glow"
+        },
+        {
+          "name": "オリーブグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "ミックスペレット",
+          "colorType": "pellet"
+        },
+        {
+          "name": "リアクションゴールド",
+          "colorType": "metallic"
+        },
+        {
+          "name": "クリア",
+          "colorType": "natural"
+        },
+        {
+          "name": "ドピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "トッピングフードRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "桜ミストレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "胡麻塩レッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "スプラッシュオリーブパール",
+          "colorType": "natural"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "プレッソ ステップダート | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/pmzghcu"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "forest-closer",
+      "brandId": "forest",
+      "name": "CLOSER",
+      "nameJa": "クローザー",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "lift-fall"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 605,
+      "officialProductUrl": "https://forestjp.com/products/area-lure/closer/",
+      "slug": "forest-closer",
+      "variations": [
+        {
+          "name": "0.8g",
+          "weightG": 0.8,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 605
+        },
+        {
+          "name": "1.1g",
+          "weightG": 1.1,
+          "hookSize": "OWNER C'ultiva SBL-35 #8",
+          "priceJpy": 605
+        }
+      ],
+      "colors": [
+        {
+          "name": "赤金",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "青銀",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "ピンク銀",
+          "colorType": "metallic",
+          "code": "3"
+        },
+        {
+          "name": "オレ金",
+          "colorType": "metallic",
+          "code": "4"
+        },
+        {
+          "name": "蛍光イエロー",
+          "colorType": "appeal",
+          "code": "5"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "6"
+        },
+        {
+          "name": "イエロー／ブラック(ラメ)",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "ピンク／ホワイト(ラメ)",
+          "colorType": "natural",
+          "code": "8"
+        },
+        {
+          "name": "ブルー／パープル(ラメ)",
+          "colorType": "appeal",
+          "code": "9"
+        },
+        {
+          "name": "ダークペレット",
+          "colorType": "pellet",
+          "code": "10"
+        },
+        {
+          "name": "メタルグリーンホワイト",
+          "colorType": "metallic",
+          "code": "11"
+        },
+        {
+          "name": "サイドマロン",
+          "colorType": "dark",
+          "code": "12"
+        },
+        {
+          "name": "オレンジウグイス／ダークブラウン",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "ダークオリーブオレンジテール",
+          "colorType": "appeal",
+          "code": "14"
+        },
+        {
+          "name": "ダークグリーンレッドテール",
+          "colorType": "appeal",
+          "code": "15"
+        },
+        {
+          "name": "パールベージュ",
+          "colorType": "natural",
+          "code": "16"
+        },
+        {
+          "name": "パールピンク",
+          "colorType": "natural",
+          "code": "17"
+        },
+        {
+          "name": "パールホワイト",
+          "colorType": "natural",
+          "code": "18"
+        },
+        {
+          "name": "マットブラック",
+          "colorType": "dark",
+          "code": "19"
+        },
+        {
+          "name": "グリーンGLOW／ピンクGLOW",
+          "colorType": "glow",
+          "code": "20"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "CLOSER – Forest",
+          "url": "https://forestjp.com/products/area-lure/closer/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "alfred-croto-mini-dr",
+      "brandId": "alfred",
+      "name": "CROTO MINI DR",
+      "nameJa": "クロト ミニ DR",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "stop-and-go"
+      ],
+      "hookType": "single",
+      "officialProductUrl": "https://alfred-fishinglife.jp/catalog/croto-mini-dr-f/",
+      "slug": "alfred-croto-mini-dr",
+      "variations": [
+        {
+          "name": "MINI DR F",
+          "weightG": 1.4,
+          "lengthMm": 25,
+          "buoyancy": "floating",
+          "hookSize": "VANFOOK BC-33F #10"
+        },
+        {
+          "name": "MINI DR SS",
+          "weightG": 1.5,
+          "lengthMm": 25,
+          "buoyancy": "slow-sinking",
+          "hookSize": "VANFOOK BC-33F #10",
+          "officialLink": "https://alfred-fishinglife.jp/catalog/croto-mini-dr-ss/"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応",
+        "スレ対策"
+      ],
+      "referenceSources": [
+        {
+          "title": "CROTO MINI DR F 1.4g (25mm) | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/catalog/croto-mini-dr-f/"
+        },
+        {
+          "title": "CROTO MINI DR SS 1.5g (25mm) | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/catalog/croto-mini-dr-ss/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lucky-craft-bfreeze-48lb-fj",
+      "brandId": "lucky-craft",
+      "name": "B'FREEZE 48LB FJ",
+      "nameJa": "ビーフリーズ 48LB FJ",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "dart"
+      ],
+      "swimRange": [
+        "surface",
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "twitch",
+        "stop-and-go"
+      ],
+      "officialProductUrl": "https://www.luckycraft.co.jp/product/area/bfreeze48.html",
+      "slug": "lucky-craft-bfreeze-48lb-fj",
+      "variations": [
+        {
+          "name": "48LB FJ",
+          "weightG": 2.0,
+          "lengthMm": 48,
+          "depthRange": "約0.3m"
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "ゴマシャーベットII",
+          "colorType": "dark"
+        },
+        {
+          "name": "ウッドランドペレットオールスターズ",
+          "colorType": "pellet"
+        },
+        {
+          "name": "ブレシャ・ネオ",
+          "colorType": "other"
+        },
+        {
+          "name": "アマビエ",
+          "colorType": "other"
+        },
+        {
+          "name": "カフェオーレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "カニムラ",
+          "colorType": "dark"
+        },
+        {
+          "name": "煎茶",
+          "colorType": "dark"
+        },
+        {
+          "name": "リコピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "サクラミソ",
+          "colorType": "appeal"
+        },
+        {
+          "name": "カニオレフリー",
+          "colorType": "dark"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "B'FREEZE 48LB FJ | LUCKY CRAFT",
+          "url": "https://www.luckycraft.co.jp/product/area/bfreeze48.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-hi-burst",
+      "brandId": "valkein",
+      "name": "HI BURST",
+      "nameJa": "ハイバースト",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll",
+        "slide"
+      ],
+      "swimRange": [
+        "surface",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/hi-burst/",
+      "slug": "valkein-hi-burst",
+      "variations": [
+        {
+          "name": "0.4g",
+          "weightG": 0.4,
+          "lengthMm": 22,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "0.5g",
+          "weightG": 0.5,
+          "lengthMm": 22,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "0.8g",
+          "weightG": 0.8,
+          "lengthMm": 22,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.0g",
+          "weightG": 1.0,
+          "lengthMm": 24,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.3g",
+          "weightG": 1.3,
+          "lengthMm": 24,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.4g",
+          "weightG": 1.4,
+          "lengthMm": 24,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.6g",
+          "weightG": 1.6,
+          "lengthMm": 26,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "lengthMm": 26.5,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.0g",
+          "weightG": 2.0,
+          "lengthMm": 30,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#000",
+          "priceJpy": 605,
+          "releaseDate": "2026-09"
+        },
+        {
+          "name": "2.4g",
+          "weightG": 2.4,
+          "lengthMm": 30,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "3.6g",
+          "weightG": 3.6,
+          "lengthMm": 35.5,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 605
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴールド",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "ブラック",
+          "colorType": "dark",
+          "code": "3"
+        },
+        {
+          "name": "ホワイト",
+          "colorType": "natural",
+          "code": "4"
+        },
+        {
+          "name": "ベージュ",
+          "colorType": "dark",
+          "code": "5"
+        },
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "オレンジ",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "ブラウン",
+          "colorType": "dark",
+          "code": "9"
+        },
+        {
+          "name": "オリーブ",
+          "colorType": "dark",
+          "code": "10"
+        },
+        {
+          "name": "エメラルドグリーン",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "チャート",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "シルバー/ピンク",
+          "colorType": "metallic",
+          "code": "14"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "オリーブラメ",
+          "colorType": "dark",
+          "code": "16"
+        },
+        {
+          "name": "ブラックラメ",
+          "colorType": "dark",
+          "code": "17"
+        },
+        {
+          "name": "イエロー/ゴールド",
+          "colorType": "metallic",
+          "code": "18"
+        },
+        {
+          "name": "レッド/ゴールド",
+          "colorType": "metallic",
+          "code": "19"
+        },
+        {
+          "name": "イエローオレンジ/ブラック",
+          "colorType": "appeal",
+          "code": "20"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "Rオレンジゴールド",
+          "colorType": "metallic",
+          "code": "28"
+        },
+        {
+          "name": "チャートゴールド",
+          "colorType": "metallic",
+          "code": "29"
+        },
+        {
+          "name": "ARブルー",
+          "colorType": "appeal",
+          "code": "47"
+        },
+        {
+          "name": "ピーチウッド",
+          "colorType": "appeal",
+          "code": "48"
+        },
+        {
+          "name": "ターニンググリーン",
+          "colorType": "appeal",
+          "code": "49"
+        },
+        {
+          "name": "ブラックインセクター",
+          "colorType": "dark",
+          "code": "50"
+        },
+        {
+          "name": "ネイティブオリーブ",
+          "colorType": "dark",
+          "code": "51"
+        },
+        {
+          "name": "サイトブルー",
+          "colorType": "appeal",
+          "code": "52"
+        },
+        {
+          "name": "ピュアピンク",
+          "colorType": "appeal",
+          "code": "53"
+        },
+        {
+          "name": "アイスイエロー",
+          "colorType": "appeal",
+          "code": "54"
+        },
+        {
+          "name": "蛍光オレンジ",
+          "colorType": "appeal",
+          "code": "55"
+        },
+        {
+          "name": "ネクストグリーン",
+          "colorType": "appeal",
+          "code": "56"
+        },
+        {
+          "name": "カーニバルグローゴールド",
+          "colorType": "glow",
+          "code": "63"
+        },
+        {
+          "name": "キャンディーゴールド",
+          "colorType": "metallic",
+          "code": "64"
+        },
+        {
+          "name": "ボタニカルゴールド",
+          "colorType": "metallic",
+          "code": "65"
+        },
+        {
+          "name": "ストロボシークレット",
+          "colorType": "appeal",
+          "code": "66"
+        },
+        {
+          "name": "リアクションピエロ",
+          "colorType": "appeal",
+          "code": "67"
+        },
+        {
+          "name": "ゲレンデシークレット",
+          "colorType": "other",
+          "code": "68"
+        },
+        {
+          "name": "ポーカーオリーブ",
+          "colorType": "dark",
+          "code": "71"
+        },
+        {
+          "name": "ゴールデンブラウン",
+          "colorType": "dark",
+          "code": "74"
+        },
+        {
+          "name": "ポーカーブラウン",
+          "colorType": "dark",
+          "code": "75"
+        },
+        {
+          "name": "おいしい桃",
+          "colorType": "appeal",
+          "code": "80"
+        },
+        {
+          "name": "おいしいキウイ",
+          "colorType": "appeal",
+          "code": "82"
+        }
+      ],
+      "tags": [
+        "定番",
+        "放流狙い"
+      ],
+      "referenceSources": [
+        {
+          "title": "HI BURST（ハイバースト） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/hi-burst/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-presso-wabcra",
+      "brandId": "daiwa",
+      "name": "PRESSO WABCRA",
+      "nameJa": "プレッソ ワブクラ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1210,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/ekakev3",
+      "slug": "daiwa-presso-wabcra",
+      "variations": [
+        {
+          "name": "MR",
+          "weightG": 2.6,
+          "lengthMm": 30,
+          "depthRange": "最大約0.7m",
+          "hookSize": "プレッソシングルフックSS ショートマルチ #10",
+          "priceJpy": 1210
+        },
+        {
+          "name": "DR",
+          "weightG": 2.9,
+          "lengthMm": 30,
+          "depthRange": "最大約1.2m",
+          "hookSize": "プレッソシングルフックSS ショートマルチ #10",
+          "priceJpy": 1210
+        }
+      ],
+      "colors": [
+        {
+          "name": "胡麻塩グロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "オリーブグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "レッドグローペレット",
+          "colorType": "glow"
+        },
+        {
+          "name": "ホットチャート",
+          "colorType": "appeal"
+        },
+        {
+          "name": "クリアピンク",
+          "colorType": "natural"
+        },
+        {
+          "name": "カフェオレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "クリア",
+          "colorType": "natural"
+        },
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "トッピングフードRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "桜ミストレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "胡麻塩レッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "スプラッシュオリーブパール",
+          "colorType": "natural"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "プレッソ ワブクラ | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/ekakev3"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lucky-craft-wander-45am",
+      "brandId": "lucky-craft",
+      "name": "Wander 45AM",
+      "nameJa": "ワンダー 45AM",
+      "category": "minnow",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "irregular"
+      ],
+      "swimRange": [
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady",
+        "stop-and-go"
+      ],
+      "officialProductUrl": "https://www.luckycraft.co.jp/product/area/Wander.html",
+      "slug": "lucky-craft-wander-45am",
+      "variations": [
+        {
+          "name": "45AM",
+          "weightG": 2.6,
+          "lengthMm": 45,
+          "depthRange": "約0.3m"
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "ゴマシャーベットII",
+          "colorType": "dark"
+        },
+        {
+          "name": "ウッドランドペレットオールスターズ",
+          "colorType": "pellet"
+        },
+        {
+          "name": "ブレシャ・ネオ",
+          "colorType": "other"
+        },
+        {
+          "name": "アマビエ",
+          "colorType": "other"
+        },
+        {
+          "name": "カフェオーレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "カニムラ",
+          "colorType": "dark"
+        },
+        {
+          "name": "煎茶",
+          "colorType": "dark"
+        },
+        {
+          "name": "リコピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "サクラミソ",
+          "colorType": "appeal"
+        },
+        {
+          "name": "カニオレフリー",
+          "colorType": "dark"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "Wander 45AM | LUCKY CRAFT",
+          "url": "https://www.luckycraft.co.jp/product/area/Wander.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-black-blast",
+      "brandId": "valkein",
+      "name": "Black Blast",
+      "nameJa": "ブラックブラスト",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 605,
+      "officialProductUrl": "https://valkein.jp/products/spoons/black-blast/",
+      "slug": "valkein-black-blast",
+      "variations": [
+        {
+          "name": "1.3g",
+          "weightG": 1.3,
+          "lengthMm": 21,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#0",
+          "priceJpy": 605
+        },
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "lengthMm": 25,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 605
+        },
+        {
+          "name": "2.2g",
+          "weightG": 2.2,
+          "lengthMm": 28,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 605
+        }
+      ],
+      "colors": [
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "ブラウン",
+          "colorType": "dark",
+          "code": "9"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "イエローオレンジ/ブラック",
+          "colorType": "appeal",
+          "code": "20"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "ピーチウッド",
+          "colorType": "appeal",
+          "code": "48"
+        },
+        {
+          "name": "ターニンググリーン",
+          "colorType": "appeal",
+          "code": "49"
+        },
+        {
+          "name": "カーニバルグローゴールド",
+          "colorType": "glow",
+          "code": "63"
+        },
+        {
+          "name": "ボタニカルゴールド",
+          "colorType": "metallic",
+          "code": "65"
+        },
+        {
+          "name": "ポーカーオリーブ",
+          "colorType": "dark",
+          "code": "71"
+        },
+        {
+          "name": "ゴールデンブラウン",
+          "colorType": "dark",
+          "code": "74"
+        },
+        {
+          "name": "アイスブルー",
+          "colorType": "appeal",
+          "code": "77"
+        },
+        {
+          "name": "おいしい桃",
+          "colorType": "appeal",
+          "code": "80"
+        },
+        {
+          "name": "おいしい梨",
+          "colorType": "appeal",
+          "code": "81"
+        },
+        {
+          "name": "ゴールデンオレンジ",
+          "colorType": "appeal",
+          "code": "83"
+        },
+        {
+          "name": "シューティングスター",
+          "colorType": "other",
+          "code": "84"
+        },
+        {
+          "name": "AJM1",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM2",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM3",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM4",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM6",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM7",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM8",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM9",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM10",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM11",
+          "colorType": "other"
+        },
+        {
+          "name": "AJM12",
+          "colorType": "other"
+        },
+        {
+          "name": "レッドフィニッシュ",
+          "colorType": "appeal",
+          "code": "LT3"
+        },
+        {
+          "name": "グリーンフィニッシュ",
+          "colorType": "appeal",
+          "code": "LT4"
+        },
+        {
+          "name": "ブルーフィニッシュ",
+          "colorType": "appeal",
+          "code": "LT5"
+        },
+        {
+          "name": "イエロー/艶消しブラック",
+          "colorType": "appeal",
+          "code": "LT7"
+        },
+        {
+          "name": "GLT1",
+          "colorType": "other"
+        },
+        {
+          "name": "GLT2",
+          "colorType": "other"
+        },
+        {
+          "name": "GLT3",
+          "colorType": "other"
+        },
+        {
+          "name": "GLT4",
+          "colorType": "other"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "Black Blast（ブラックブラスト） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/black-blast/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "daiwa-presso-rivecra",
+      "brandId": "daiwa",
+      "name": "PRESSO RIVECRA 30S",
+      "nameJa": "プレッソ リバクラ 30S",
+      "category": "crank",
+      "buoyancy": "sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1210,
+      "officialProductUrl": "https://www.daiwa.com/jp/product/hfkkbn3",
+      "slug": "daiwa-presso-rivecra",
+      "variations": [
+        {
+          "name": "30S",
+          "weightG": 2.5,
+          "lengthMm": 30,
+          "hookSize": "プレッソシングルフックSS ショートマルチ #10",
+          "priceJpy": 1210
+        }
+      ],
+      "colors": [
+        {
+          "name": "胡麻塩グロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "オリーブグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "レッドグローペレット",
+          "colorType": "glow"
+        },
+        {
+          "name": "ホットチャート",
+          "colorType": "appeal"
+        },
+        {
+          "name": "クリアピンク",
+          "colorType": "natural"
+        },
+        {
+          "name": "カフェオレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "クリア",
+          "colorType": "natural"
+        },
+        {
+          "name": "トッピングフード",
+          "colorType": "dark"
+        },
+        {
+          "name": "トッピングフードRG",
+          "colorType": "glow"
+        },
+        {
+          "name": "レッドシード",
+          "colorType": "appeal"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "プレッソ リバクラ 30S | DAIWA",
+          "url": "https://www.daiwa.com/jp/product/hfkkbn3"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "smith-dd-panish-area-r",
+      "brandId": "smith",
+      "name": "DD PANISH AREA R",
+      "nameJa": "DDパニッシュエリアR",
+      "category": "minnow",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow",
+        "iwana",
+        "yamame",
+        "brown"
+      ],
+      "actionType": [
+        "wobble-roll",
+        "dart"
+      ],
+      "weightSystem": "fixed",
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "twitch"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1760,
+      "officialProductUrl": "https://www.smith.jp/product/trout/ddpanisharear/ddpanisharear.html",
+      "slug": "smith-dd-panish-area-r",
+      "variations": [
+        {
+          "name": "55R",
+          "weightG": 2.5,
+          "lengthMm": 55,
+          "hookSize": "ヴァンフック BC-33F #8",
+          "ringSize": "ライン #2 / フロント #1 / リア #1×2",
+          "priceJpy": 1760
+        },
+        {
+          "name": "65R",
+          "weightG": 3.4,
+          "lengthMm": 65,
+          "hookSize": "ヴァンフック BC-33F #8",
+          "ringSize": "ライン #1 / フロント #1 / リア #1×2",
+          "priceJpy": 1760
+        }
+      ],
+      "colors": [
+        {
+          "name": "クロキン",
+          "colorType": "metallic",
+          "code": "01"
+        },
+        {
+          "name": "HVワカサギ",
+          "colorType": "natural",
+          "code": "02"
+        },
+        {
+          "name": "ピンクシルバー",
+          "colorType": "metallic",
+          "code": "03"
+        },
+        {
+          "name": "アオギン",
+          "colorType": "metallic",
+          "code": "04"
+        },
+        {
+          "name": "TSスモーク",
+          "colorType": "dark",
+          "code": "05"
+        },
+        {
+          "name": "フレッシュグリーン",
+          "colorType": "appeal",
+          "code": "06"
+        },
+        {
+          "name": "アロワナ",
+          "colorType": "natural",
+          "code": "07"
+        },
+        {
+          "name": "ブラックアロワナ",
+          "colorType": "natural",
+          "code": "08"
+        },
+        {
+          "name": "シロヘビ",
+          "colorType": "natural",
+          "code": "09"
+        },
+        {
+          "name": "コントラスト",
+          "colorType": "other",
+          "code": "10"
+        }
+      ],
+      "tags": [
+        "シングルフック標準"
+      ],
+      "referenceSources": [
+        {
+          "title": "DDパニッシュエリアR | SMITH",
+          "url": "https://www.smith.jp/product/trout/ddpanisharear/ddpanisharear.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-ice-fake",
+      "brandId": "valkein",
+      "name": "Ice Fake",
+      "nameJa": "アイスフェイク",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "rolling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/ice-fake/",
+      "slug": "valkein-ice-fake",
+      "variations": [
+        {
+          "name": "1.6g",
+          "weightG": 1.6,
+          "lengthMm": 27,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.6g",
+          "weightG": 2.6,
+          "lengthMm": 31,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 550
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴールド",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "ブラック",
+          "colorType": "dark",
+          "code": "3"
+        },
+        {
+          "name": "ホワイト",
+          "colorType": "natural",
+          "code": "4"
+        },
+        {
+          "name": "ベージュ",
+          "colorType": "dark",
+          "code": "5"
+        },
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "オレンジ",
+          "colorType": "appeal",
+          "code": "7"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "ブラウン",
+          "colorType": "dark",
+          "code": "9"
+        },
+        {
+          "name": "オリーブ",
+          "colorType": "dark",
+          "code": "10"
+        },
+        {
+          "name": "エメラルドグリーン",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "チャート",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "シルバー/ピンク",
+          "colorType": "metallic",
+          "code": "14"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "オリーブラメ",
+          "colorType": "dark",
+          "code": "16"
+        },
+        {
+          "name": "ブラックラメ",
+          "colorType": "dark",
+          "code": "17"
+        },
+        {
+          "name": "イエロー/ゴールド",
+          "colorType": "metallic",
+          "code": "18"
+        },
+        {
+          "name": "レッド/ゴールド",
+          "colorType": "metallic",
+          "code": "19"
+        },
+        {
+          "name": "イエローオレンジ/ブラック",
+          "colorType": "appeal",
+          "code": "20"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "Rオレンジゴールド",
+          "colorType": "metallic",
+          "code": "28"
+        },
+        {
+          "name": "チャートゴールド",
+          "colorType": "metallic",
+          "code": "29"
+        },
+        {
+          "name": "ARブルー",
+          "colorType": "appeal",
+          "code": "47"
+        },
+        {
+          "name": "ピーチウッド",
+          "colorType": "appeal",
+          "code": "48"
+        },
+        {
+          "name": "ターニンググリーン",
+          "colorType": "appeal",
+          "code": "49"
+        },
+        {
+          "name": "ブラックインセクター",
+          "colorType": "dark",
+          "code": "50"
+        }
+      ],
+      "tags": [
+        "スレ対策"
+      ],
+      "referenceSources": [
+        {
+          "title": "Ice Fake（アイスフェイク） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/ice-fake/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "timon-chibi-panicra",
+      "brandId": "timon",
+      "name": "Chibi PaniCra",
+      "nameJa": "ちびパニクラ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "shallow"
+      ],
+      "retrieveStyle": [
+        "dead-slow",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1573,
+      "officialProductUrl": "https://www.jackall.co.jp/timon/products/lure/crank/chibi_panicra/",
+      "slug": "timon-chibi-panicra",
+      "variations": [
+        {
+          "name": "SR",
+          "weightG": 1.4,
+          "lengthMm": 25,
+          "buoyancy": "floating",
+          "depthRange": "約0.4m",
+          "hookSize": "22CP #9",
+          "ringSize": "#0",
+          "priceJpy": 1573
+        },
+        {
+          "name": "SR-SS",
+          "weightG": 1.5,
+          "lengthMm": 25,
+          "buoyancy": "slow-sinking",
+          "depthRange": "約0.4m",
+          "hookSize": "16CP #8",
+          "ringSize": "#0",
+          "priceJpy": 1573
+        },
+        {
+          "name": "DR",
+          "weightG": 1.4,
+          "lengthMm": 25,
+          "buoyancy": "floating",
+          "depthRange": "約0.5m",
+          "hookSize": "22CP #9",
+          "ringSize": "#0",
+          "priceJpy": 1573
+        },
+        {
+          "name": "DR-SS",
+          "weightG": 1.6,
+          "lengthMm": 25,
+          "buoyancy": "slow-sinking",
+          "depthRange": "約0.5m",
+          "hookSize": "22CP #9",
+          "ringSize": "#0",
+          "priceJpy": 1573
+        }
+      ],
+      "colors": [
+        {
+          "name": "VIBESオリーブ",
+          "colorType": "dark"
+        },
+        {
+          "name": "霞オリーブ",
+          "colorType": "dark"
+        },
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "タッキーグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "ショボクレグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "タッキーブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "ショボクレレッドグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "エンドパンプキン",
+          "colorType": "metallic"
+        },
+        {
+          "name": "ダイゴマジョグロー",
+          "colorType": "glow"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "ちびパニクラ | Timon",
+          "url": "https://www.jackall.co.jp/timon/products/lure/crank/chibi_panicra/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-scheila",
+      "brandId": "valkein",
+      "name": "Scheila",
+      "nameJa": "シャイラ",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll",
+        "slide"
+      ],
+      "swimRange": [
+        "surface",
+        "mid",
+        "deep"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/scheila/",
+      "slug": "valkein-scheila",
+      "variations": [
+        {
+          "name": "1.2g",
+          "weightG": 1.2,
+          "lengthMm": 21.5,
+          "hookSize": "Gyro Hook #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.5g",
+          "weightG": 1.5,
+          "lengthMm": 25,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "lengthMm": 25,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴールド",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "Rオレンジゴールド",
+          "colorType": "metallic",
+          "code": "28"
+        },
+        {
+          "name": "チャートゴールド",
+          "colorType": "metallic",
+          "code": "29"
+        },
+        {
+          "name": "ピーチウッド",
+          "colorType": "appeal",
+          "code": "48"
+        },
+        {
+          "name": "ターニンググリーン",
+          "colorType": "appeal",
+          "code": "49"
+        },
+        {
+          "name": "ブラックインセクター",
+          "colorType": "dark",
+          "code": "50"
+        },
+        {
+          "name": "カーニバルグローゴールド",
+          "colorType": "glow",
+          "code": "63"
+        },
+        {
+          "name": "ポーカーオリーブ",
+          "colorType": "dark",
+          "code": "71"
+        },
+        {
+          "name": "ゴールデンブラウン",
+          "colorType": "dark",
+          "code": "74"
+        },
+        {
+          "name": "ポーカーブラウン",
+          "colorType": "dark",
+          "code": "75"
+        },
+        {
+          "name": "おいしい桃",
+          "colorType": "appeal",
+          "code": "80"
+        },
+        {
+          "name": "おいしい梨",
+          "colorType": "appeal",
+          "code": "81"
+        },
+        {
+          "name": "おいしいキウイ",
+          "colorType": "appeal",
+          "code": "82"
+        },
+        {
+          "name": "TT1",
+          "colorType": "other",
+          "code": "85"
+        },
+        {
+          "name": "TT2",
+          "colorType": "other",
+          "code": "86"
+        },
+        {
+          "name": "TT3",
+          "colorType": "other",
+          "code": "87"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "Scheila（シャイラ） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/scheila/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "timon-kibipani-mr",
+      "brandId": "timon",
+      "name": "KIBIpani MR",
+      "nameJa": "キビパニ MR",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1573,
+      "officialProductUrl": "https://www.jackall.co.jp/timon/products/lure/crank/kibipani/",
+      "slug": "timon-kibipani-mr",
+      "variations": [
+        {
+          "name": "MR",
+          "weightG": 2.1,
+          "lengthMm": 28,
+          "buoyancy": "floating",
+          "depthRange": "約1.5m",
+          "hookSize": "22CP #8",
+          "priceJpy": 1573
+        },
+        {
+          "name": "MR-SS",
+          "weightG": 2.3,
+          "lengthMm": 28,
+          "buoyancy": "slow-sinking",
+          "depthRange": "約1.5m",
+          "hookSize": "22CP #8",
+          "priceJpy": 1573
+        }
+      ],
+      "colors": [
+        {
+          "name": "ダイゴリミテッドブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "タッキーBPゴーストブラウン",
+          "colorType": "natural"
+        },
+        {
+          "name": "KYオレシャグロー",
+          "colorType": "glow"
+        },
+        {
+          "name": "シャインBBG",
+          "colorType": "natural"
+        },
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "タッキーブラウン",
+          "colorType": "dark"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "エンドパンプキン",
+          "colorType": "metallic"
+        },
+        {
+          "name": "チェリーボンボン",
+          "colorType": "appeal"
+        },
+        {
+          "name": "エンドグローペレブラウン",
+          "colorType": "glow"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "キビパニMR | Timon",
+          "url": "https://www.jackall.co.jp/timon/products/lure/crank/kibipani/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-astrar",
+      "brandId": "valkein",
+      "name": "ASTRAR",
+      "nameJa": "アストラル",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/astrar/",
+      "slug": "valkein-astrar",
+      "variations": [
+        {
+          "name": "1.6g",
+          "weightG": 1.6,
+          "lengthMm": 27,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.4g",
+          "weightG": 2.4,
+          "lengthMm": 30,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "3.2g",
+          "weightG": 3.2,
+          "lengthMm": 34.5,
+          "hookSize": "Gyro Hook #3",
+          "ringSize": "#0",
+          "priceJpy": 550
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴールド",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "ピンク",
+          "colorType": "appeal",
+          "code": "8"
+        },
+        {
+          "name": "チャート",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "13"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "レッド/ゴールド",
+          "colorType": "metallic",
+          "code": "19"
+        },
+        {
+          "name": "イエローオレンジ/ブラック",
+          "colorType": "appeal",
+          "code": "20"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "Rオレンジゴールド",
+          "colorType": "metallic",
+          "code": "28"
+        },
+        {
+          "name": "チャートゴールド",
+          "colorType": "metallic",
+          "code": "29"
+        },
+        {
+          "name": "メタリックグリーン",
+          "colorType": "appeal",
+          "code": "69"
+        },
+        {
+          "name": "ラッシュチャート",
+          "colorType": "appeal",
+          "code": "70"
+        },
+        {
+          "name": "ポーカーオリーブ",
+          "colorType": "dark",
+          "code": "71"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "ASTRAR（アストラル） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/astrar/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "lucky-craft-deep-crapea-max",
+      "brandId": "lucky-craft",
+      "name": "Deep Cra-Pea MAX",
+      "nameJa": "ディープクラ・ピー MAX",
+      "category": "crank",
+      "buoyancy": "slow-sinking",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "deep",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "officialProductUrl": "https://www.luckycraft.co.jp/product/area/crapeamax.html",
+      "slug": "lucky-craft-deep-crapea-max",
+      "variations": [
+        {
+          "name": "LC MAX SS",
+          "weightG": 5.0,
+          "lengthMm": 37.5,
+          "depthRange": "約2m",
+          "hookSize": "#5 / #5"
+        },
+        {
+          "name": "Mini MAX SS",
+          "weightG": 3.4,
+          "lengthMm": 34
+        },
+        {
+          "name": "Micro MAX SS",
+          "weightG": 2.5,
+          "lengthMm": 30
+        },
+        {
+          "name": "Bottom MAX SS",
+          "weightG": 4.4,
+          "lengthMm": 34
+        }
+      ],
+      "colors": [
+        {
+          "name": "クリアー",
+          "colorType": "natural"
+        },
+        {
+          "name": "ゴマシャーベットII",
+          "colorType": "dark"
+        },
+        {
+          "name": "河童",
+          "colorType": "dark"
+        },
+        {
+          "name": "赤鬼",
+          "colorType": "appeal"
+        },
+        {
+          "name": "豊年亀",
+          "colorType": "dark"
+        },
+        {
+          "name": "麒麟",
+          "colorType": "other"
+        },
+        {
+          "name": "天鳥",
+          "colorType": "other"
+        },
+        {
+          "name": "アマビエ",
+          "colorType": "other"
+        },
+        {
+          "name": "ヤマメオレンジゴールド",
+          "colorType": "metallic"
+        },
+        {
+          "name": "カフェオーレシャーベット",
+          "colorType": "dark"
+        },
+        {
+          "name": "煎茶",
+          "colorType": "dark"
+        },
+        {
+          "name": "リコピンク",
+          "colorType": "appeal"
+        },
+        {
+          "name": "サクラミソ",
+          "colorType": "appeal"
+        },
+        {
+          "name": "レーザーレインボートラウト",
+          "colorType": "other"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "ディープクラ・ピー MAX | LUCKY CRAFT",
+          "url": "https://www.luckycraft.co.jp/product/area/crapeamax.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-giga-burst",
+      "brandId": "valkein",
+      "name": "GIGA BURST",
+      "nameJa": "ギガバースト",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/giga-burst/",
+      "slug": "valkein-giga-burst",
+      "variations": [
+        {
+          "name": "2.0g",
+          "weightG": 2.0,
+          "lengthMm": 26,
+          "hookSize": "Gyro Hook #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.8g",
+          "weightG": 2.8,
+          "lengthMm": 28.5,
+          "hookSize": "Gyro Hook #4",
+          "ringSize": "#0",
+          "priceJpy": 550
+        }
+      ],
+      "colors": [
+        {
+          "name": "ゴールド",
+          "colorType": "metallic",
+          "code": "1"
+        },
+        {
+          "name": "シルバー",
+          "colorType": "metallic",
+          "code": "2"
+        },
+        {
+          "name": "カラシ",
+          "colorType": "dark",
+          "code": "6"
+        },
+        {
+          "name": "ブラウン",
+          "colorType": "dark",
+          "code": "9"
+        },
+        {
+          "name": "エメラルドグリーン",
+          "colorType": "appeal",
+          "code": "11"
+        },
+        {
+          "name": "チャート",
+          "colorType": "appeal",
+          "code": "12"
+        },
+        {
+          "name": "シルバー/ブルー",
+          "colorType": "metallic",
+          "code": "15"
+        },
+        {
+          "name": "レッド/ゴールド",
+          "colorType": "metallic",
+          "code": "19"
+        },
+        {
+          "name": "イエローオレンジ/ブラック",
+          "colorType": "appeal",
+          "code": "20"
+        },
+        {
+          "name": "ファイナルレッドゴールド",
+          "colorType": "metallic",
+          "code": "26"
+        },
+        {
+          "name": "シャインライムゴールド",
+          "colorType": "metallic",
+          "code": "27"
+        },
+        {
+          "name": "Rオレンジゴールド",
+          "colorType": "metallic",
+          "code": "28"
+        },
+        {
+          "name": "チャートゴールド",
+          "colorType": "metallic",
+          "code": "29"
+        },
+        {
+          "name": "ターニンググリーン",
+          "colorType": "appeal",
+          "code": "49"
+        },
+        {
+          "name": "ブラックインセクター",
+          "colorType": "dark",
+          "code": "50"
+        }
+      ],
+      "tags": [
+        "放流狙い"
+      ],
+      "referenceSources": [
+        {
+          "title": "GIGA BURST（ギガバースト） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/giga-burst/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "ivyline-miwacra",
+      "brandId": "ivyline",
+      "name": "MiWACra",
+      "nameJa": "ミワクラ",
+      "category": "crank",
+      "buoyancy": "floating",
+      "bodyMaterial": "plastic",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 1485,
+      "officialProductUrl": "https://www.ivyline.jp/products/miwacra/",
+      "slug": "ivyline-miwacra",
+      "variations": [
+        {
+          "name": "F",
+          "weightG": 3.3,
+          "lengthMm": 36,
+          "hookSize": "Mantis NANO #8",
+          "priceJpy": 1485
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "MiWACra | IVYLINE",
+          "url": "https://www.ivyline.jp/products/miwacra/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "valkein-circle",
+      "brandId": "valkein",
+      "name": "Circle",
+      "nameJa": "サークル",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "bottom-bump",
+        "lift-fall",
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 550,
+      "officialProductUrl": "https://valkein.jp/products/spoons/circle/",
+      "slug": "valkein-circle",
+      "variations": [
+        {
+          "name": "1.5g",
+          "weightG": 1.5,
+          "lengthMm": 20.5,
+          "hookSize": "Gyro Hook Ride #6",
+          "ringSize": "#00",
+          "priceJpy": 550
+        },
+        {
+          "name": "1.7g",
+          "weightG": 1.7,
+          "lengthMm": 22.5,
+          "hookSize": "Gyro Hook Ride #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.2g",
+          "weightG": 2.2,
+          "lengthMm": 22.5,
+          "hookSize": "Gyro Hook Ride #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        },
+        {
+          "name": "2.8g",
+          "weightG": 2.8,
+          "lengthMm": 24.5,
+          "hookSize": "Gyro Hook Ride #5",
+          "ringSize": "#0",
+          "priceJpy": 550
+        }
+      ],
+      "colors": [
+        {
+          "name": "ソリッドメタルブラウン",
+          "colorType": "metallic",
+          "code": "88"
+        },
+        {
+          "name": "ソリッドメタルオリーブ",
+          "colorType": "metallic",
+          "code": "89"
+        },
+        {
+          "name": "もののけブラウン",
+          "colorType": "dark",
+          "code": "90"
+        },
+        {
+          "name": "AJMax5",
+          "colorType": "other",
+          "code": "91"
+        },
+        {
+          "name": "N-R-G",
+          "colorType": "other",
+          "code": "92"
+        }
+      ],
+      "tags": [
+        "ボトム攻略",
+        "トーナメント実績"
+      ],
+      "referenceSources": [
+        {
+          "title": "Circle（サークル） | ValkeIN",
+          "url": "https://valkein.jp/products/spoons/circle/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "mukai-looper",
+      "brandId": "mukai",
+      "name": "LOOPER",
+      "nameJa": "ルーパー",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "referencePriceJpy": 495,
+      "officialProductUrl": "https://www.mukai-fishing.jp/archives/1962.html",
+      "slug": "mukai-looper",
+      "variations": [
+        {
+          "name": "1.7g",
+          "weightG": 1.7,
+          "priceJpy": 495
+        },
+        {
+          "name": "2.1g",
+          "weightG": 2.1,
+          "priceJpy": 495
+        },
+        {
+          "name": "2.4g",
+          "weightG": 2.4,
+          "priceJpy": 495
+        }
+      ],
+      "tags": [
+        "コスパ優秀"
+      ],
+      "referenceSources": [
+        {
+          "title": "LOOPER 1.7g/2.1g/2.4g - MUKAI FISHING",
+          "url": "https://www.mukai-fishing.jp/archives/1962.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-masukurouto",
+      "brandId": "nories",
+      "name": "MASUKUROUTO",
+      "nameJa": "鱒玄人（マスクロウト）",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling",
+        "irregular"
+      ],
+      "swimRange": [
+        "surface",
+        "mid",
+        "bottom"
+      ],
+      "retrieveStyle": [
+        "steady",
+        "dead-slow"
+      ],
+      "referencePriceJpy": 495,
+      "officialProductUrl": "https://trout.nories.com/products/masukurouto/",
+      "slug": "nories-masukurouto",
+      "variations": [
+        {
+          "name": "2.0g",
+          "weightG": 2.0,
+          "priceJpy": 495
+        },
+        {
+          "name": "2.9g",
+          "weightG": 2.9,
+          "priceJpy": 495
+        },
+        {
+          "name": "3.7g LD",
+          "weightG": 3.7,
+          "priceJpy": 517
+        }
+      ],
+      "colors": [
+        {
+          "name": "放流赤金",
+          "colorType": "metallic",
+          "code": "001"
+        },
+        {
+          "name": "プレッシャーインパクト",
+          "colorType": "other",
+          "code": "002"
+        },
+        {
+          "name": "クリーミーピンク",
+          "colorType": "appeal",
+          "code": "003"
+        },
+        {
+          "name": "モグラブラウン",
+          "colorType": "dark",
+          "code": "004"
+        },
+        {
+          "name": "コンクリートオアシス",
+          "colorType": "other",
+          "code": "005"
+        },
+        {
+          "name": "バッタコンポジット",
+          "colorType": "dark",
+          "code": "006"
+        },
+        {
+          "name": "黒ゴキライズ",
+          "colorType": "dark",
+          "code": "009"
+        },
+        {
+          "name": "茶ゴキ激タフ",
+          "colorType": "dark",
+          "code": "010"
+        },
+        {
+          "name": "アイスシルバー",
+          "colorType": "metallic",
+          "code": "011"
+        },
+        {
+          "name": "プレシャスゴールド",
+          "colorType": "metallic",
+          "code": "012"
+        },
+        {
+          "name": "九官鳥",
+          "colorType": "dark",
+          "code": "013"
+        },
+        {
+          "name": "ブラウンペレット",
+          "colorType": "pellet",
+          "code": "014"
+        },
+        {
+          "name": "マッド＆スノー",
+          "colorType": "dark",
+          "code": "015"
+        },
+        {
+          "name": "ブラウンクリケット",
+          "colorType": "dark",
+          "code": "019"
+        },
+        {
+          "name": "ビターチョコ",
+          "colorType": "dark",
+          "code": "020"
+        },
+        {
+          "name": "半月",
+          "colorType": "other",
+          "code": "022"
+        },
+        {
+          "name": "オリーブホタル",
+          "colorType": "dark",
+          "code": "023"
+        },
+        {
+          "name": "勝利ブラウン",
+          "colorType": "dark",
+          "code": "027"
+        },
+        {
+          "name": "ラッシュ赤金",
+          "colorType": "metallic",
+          "code": "035"
+        },
+        {
+          "name": "ウグイスII",
+          "colorType": "dark",
+          "code": "038"
+        },
+        {
+          "name": "夜桜GLOW",
+          "colorType": "glow",
+          "code": "039"
+        }
+      ],
+      "tags": [
+        "デッドスロー対応"
+      ],
+      "referenceSources": [
+        {
+          "title": "鱒玄人 | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/masukurouto/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "nories-masukurouto-loki",
+      "brandId": "nories",
+      "name": "MASUKUROUTO LOKI",
+      "nameJa": "鱒玄人 ロキ",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "releaseDate": "2026-01",
+      "releaseYear": 2026,
+      "referencePriceJpy": 605,
+      "officialProductUrl": "https://trout.nories.com/products/masukurouto-loki/",
+      "slug": "nories-masukurouto-loki",
+      "variations": [
+        {
+          "name": "1.2g",
+          "weightG": 1.2,
+          "lengthMm": 23,
+          "hookSize": "#9",
+          "ringSize": "#00",
+          "priceJpy": 605,
+          "releaseDate": "2026-02"
+        },
+        {
+          "name": "1.7g",
+          "weightG": 1.7,
+          "lengthMm": 27,
+          "hookSize": "#7",
+          "ringSize": "#0",
+          "priceJpy": 605,
+          "releaseDate": "2026-01"
+        }
+      ],
+      "colors": [
+        {
+          "name": "HOT GOLD",
+          "colorType": "metallic",
+          "code": "MK01"
+        },
+        {
+          "name": "チャートライダー",
+          "colorType": "appeal",
+          "code": "MK02"
+        },
+        {
+          "name": "クリームゴールド",
+          "colorType": "metallic",
+          "code": "MK03"
+        },
+        {
+          "name": "ライムソーダ",
+          "colorType": "appeal",
+          "code": "MK04"
+        },
+        {
+          "name": "キラービー",
+          "colorType": "other",
+          "code": "MK05"
+        },
+        {
+          "name": "蛍光ピンク",
+          "colorType": "appeal",
+          "code": "MK06"
+        },
+        {
+          "name": "ナイトシルバー",
+          "colorType": "metallic",
+          "code": "MK07"
+        },
+        {
+          "name": "スチームブルー",
+          "colorType": "appeal",
+          "code": "MK08"
+        },
+        {
+          "name": "フルハウス",
+          "colorType": "other",
+          "code": "MK09"
+        },
+        {
+          "name": "マリブコーク",
+          "colorType": "appeal",
+          "code": "MK10"
+        },
+        {
+          "name": "台湾バナナ",
+          "colorType": "appeal",
+          "code": "MK11"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "鱒玄人 LOKI | PRODUCTS | trout nories",
+          "url": "https://trout.nories.com/products/masukurouto-loki/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "alfred-alf-spoon",
+      "brandId": "alfred",
+      "name": "ALF SPOON",
+      "nameJa": "アルフスプーン",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobble-roll"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "officialProductUrl": "https://alfred-fishinglife.jp/catalog/1-5g-series/",
+      "slug": "alfred-alf-spoon",
+      "variations": [
+        {
+          "name": "0.55g",
+          "weightG": 0.55,
+          "lengthMm": 20,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/0-55g-series/"
+        },
+        {
+          "name": "0.7g",
+          "weightG": 0.7,
+          "lengthMm": 20,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/0-7g-series/"
+        },
+        {
+          "name": "1.0g",
+          "weightG": 1.0,
+          "lengthMm": 22,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/1-0g-series/"
+        },
+        {
+          "name": "1.5g",
+          "weightG": 1.5,
+          "lengthMm": 24
+        },
+        {
+          "name": "1.7g",
+          "weightG": 1.7,
+          "lengthMm": 29,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/1-7g-series-2/"
+        },
+        {
+          "name": "2.5g",
+          "weightG": 2.5,
+          "lengthMm": 29,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/2-5g-series/"
+        },
+        {
+          "name": "3.5g",
+          "weightG": 3.5,
+          "lengthMm": 35,
+          "officialLink": "https://alfred-fishinglife.jp/catalog/3-5g-series/"
+        }
+      ],
+      "colors": [
+        {
+          "name": "放流スペシャル",
+          "colorType": "metallic",
+          "code": "01"
+        },
+        {
+          "name": "セカンドスペシャル",
+          "colorType": "other",
+          "code": "02"
+        },
+        {
+          "name": "グリメタチャート",
+          "colorType": "appeal",
+          "code": "03"
+        },
+        {
+          "name": "メタル蛍光スプラッシュ",
+          "colorType": "metallic",
+          "code": "04"
+        },
+        {
+          "name": "ペレ金",
+          "colorType": "pellet",
+          "code": "05"
+        },
+        {
+          "name": "リフレクトオリーブ",
+          "colorType": "dark",
+          "code": "06"
+        },
+        {
+          "name": "ホロピンスプラッシュ",
+          "colorType": "metallic",
+          "code": "07"
+        },
+        {
+          "name": "チタン焼",
+          "colorType": "metallic",
+          "code": "08"
+        },
+        {
+          "name": "メタリックペレット",
+          "colorType": "pellet",
+          "code": "09"
+        },
+        {
+          "name": "抹茶ガラシ",
+          "colorType": "dark",
+          "code": "10"
+        },
+        {
+          "name": "小豆クリーム",
+          "colorType": "natural",
+          "code": "11"
+        },
+        {
+          "name": "グラデーショングロー",
+          "colorType": "glow",
+          "code": "12"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "1.5g SERIES | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/catalog/1-5g-series/"
+        },
+        {
+          "title": "2.5g SERIES | アルフレッド/ALFRED",
+          "url": "https://alfred-fishinglife.jp/catalog/2-5g-series/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "smith-drop-dia-area",
+      "brandId": "smith",
+      "name": "DROP DIA 1.8g（Area）",
+      "nameJa": "ドロップダイヤ 1.8g（エリア仕様）",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "actionType": [
+        "wobbling"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "barbless": true,
+      "referencePriceJpy": 616,
+      "officialProductUrl": "https://www.smith.jp/product/trout/dropdia/dropdia.html",
+      "slug": "smith-drop-dia-area",
+      "variations": [
+        {
+          "name": "1.8g",
+          "weightG": 1.8,
+          "lengthMm": 25,
+          "hookSize": "シングルバーブレスフック仕様",
+          "priceJpy": 616
+        }
+      ],
+      "colors": [
+        {
+          "name": "シルバー/S",
+          "colorType": "metallic",
+          "code": "01"
+        },
+        {
+          "name": "ゴールド/G",
+          "colorType": "metallic",
+          "code": "02"
+        },
+        {
+          "name": "アカキン/G",
+          "colorType": "metallic",
+          "code": "03"
+        },
+        {
+          "name": "ヤマメ/S",
+          "colorType": "natural",
+          "code": "04"
+        },
+        {
+          "name": "キンヤマメ/G",
+          "colorType": "metallic",
+          "code": "05"
+        },
+        {
+          "name": "TS/S",
+          "colorType": "other",
+          "code": "06"
+        },
+        {
+          "name": "グリーンシルバー/S",
+          "colorType": "metallic",
+          "code": "07"
+        },
+        {
+          "name": "ガンメタ/ガンメタ",
+          "colorType": "metallic",
+          "code": "08"
+        },
+        {
+          "name": "グリキン/G",
+          "colorType": "metallic",
+          "code": "09"
+        },
+        {
+          "name": "クロギン/S",
+          "colorType": "metallic",
+          "code": "10"
+        },
+        {
+          "name": "ピンクシルバー/S",
+          "colorType": "metallic",
+          "code": "11"
+        },
+        {
+          "name": "ゴールドS/S",
+          "colorType": "metallic",
+          "code": "12"
+        },
+        {
+          "name": "シルバーBK/BK",
+          "colorType": "metallic",
+          "code": "13"
+        },
+        {
+          "name": "ゴールドOR/OR",
+          "colorType": "metallic",
+          "code": "14"
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "ドロップダイヤ | SMITH",
+          "url": "https://www.smith.jp/product/trout/dropdia/dropdia.html"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    },
+    {
+      "id": "ivyline-penta",
+      "brandId": "ivyline",
+      "name": "Penta",
+      "nameJa": "ペンタ",
+      "category": "spoon",
+      "buoyancy": "sinking",
+      "bodyMaterial": "metal",
+      "targetFish": [
+        "rainbow"
+      ],
+      "swimRange": [
+        "shallow",
+        "mid"
+      ],
+      "retrieveStyle": [
+        "steady"
+      ],
+      "hookType": "single",
+      "referencePriceJpy": 660,
+      "officialProductUrl": "https://www.ivyline.jp/products/penta/",
+      "slug": "ivyline-penta",
+      "variations": [
+        {
+          "name": "ペンタ 1.0g",
+          "weightG": 1.0,
+          "lengthMm": 19,
+          "hookSize": "Mantis NANO #8",
+          "priceJpy": 660
+        },
+        {
+          "name": "ペンタ 1.3g",
+          "weightG": 1.3,
+          "lengthMm": 19,
+          "hookSize": "Mantis NANO #8",
+          "priceJpy": 660
+        },
+        {
+          "name": "ペンタ2 1.7g",
+          "weightG": 1.7,
+          "lengthMm": 22,
+          "hookSize": "Mantis NANO #6",
+          "priceJpy": 660
+        },
+        {
+          "name": "ペンタ2 2.5g",
+          "weightG": 2.5,
+          "lengthMm": 22,
+          "hookSize": "Mantis NANO #6",
+          "priceJpy": 660
+        }
+      ],
+      "referenceSources": [
+        {
+          "title": "Penta | IVYLINE",
+          "url": "https://www.ivyline.jp/products/penta/"
+        }
+      ],
+      "lastUpdatedAt": "2026-12-23T00:00:00.000Z"
+    }
+  ]
+}

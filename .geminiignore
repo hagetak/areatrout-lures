@@ -1,0 +1,21 @@
+# Gemini CLI が読まない（検索・read_file の対象にしない）ファイル。書き方は .gitignore と同じ。
+# .gitignore に書いたもの（node_modules、out、.next など）は、ここに書かなくても読まない。
+# 目的: 大きいファイルや中身の重複したファイルを読んで、トークンを無駄に使わないようにする。
+
+# JSON から自動生成される一覧（中身は data/*.json と同じ。ルアーは `pnpm run catalog` で引く）
+doc/lures.md
+doc/brands.md
+
+# 音声・動画・フォント（AI が中身を見ても役に立たない）。
+# 画像（png・jpg・webp など）は外さない。サイトの画像を見て直す・確かめる作業があるため。
+# 画像は AI が自分で開いたときだけ読み込まれ、1 枚あたりの量も JSON の丸読みよりずっと小さい
+*.mp4
+*.mp3
+*.wav
+*.woff
+*.woff2
+*.ttf
+*.otf
+
+# 依存のロックファイル（巨大で、AI は変更しない）
+pnpm-lock.yaml

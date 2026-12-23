@@ -1,0 +1,75 @@
+{
+  "$comment": "ショート動画（scripts/short-video/）の補助ビジュアル素材メタ情報。優先度は page / card より低く、トンマナが揃う場面だけ控えめに使う（最大1〜2ビート目安。veo 動画とは原則混在させない）。path は public/ からのサイト内パス（/art/...）。renderMode: fullbleed=縦9:16全面表示（暗めトーン調整＋微パン・overlayImage 可）, float=ぼかし背景＋中央上段に角丸浮かせ表示",
+  "assets": [
+    {
+      "path": "/art/common/area-vertical-9x16.webp",
+      "title": "ポンドの波紋とスプーン（縦9:16）",
+      "category": "texture-bg",
+      "aspect": "9:16",
+      "renderMode": "fullbleed",
+      "supportsOverlay": true,
+      "aiGenerated": false,
+      "description": "濃紺〜ブルーのグラデーションに水面の波紋と、オレンジ系スプーンのイラストを配した縦長背景。エリア（管理釣り場）のポンドをイメージ。",
+      "tags": [
+        "エリア",
+        "ポンド",
+        "スプーン",
+        "背景"
+      ],
+      "bestFor": [
+        "オープニング",
+        "スプーン紹介",
+        "まとめ"
+      ],
+      "avoidFor": [
+        "実釣シーンの説明"
+      ]
+    },
+    {
+      "path": "/art/common/underwater-texture.webp",
+      "title": "水中光と底石（暗めクール背景）",
+      "category": "underwater-bg",
+      "aspect": "16:9",
+      "renderMode": "fullbleed",
+      "supportsOverlay": true,
+      "aiGenerated": true,
+      "description": "深いエメラルドの水中と穏やかな水面光・川底の暗い石だけを写したミニマルな水中写真。背景の主張が控えめで、テロップや上に重ねるルアー画像が最もくっきり際立つ",
+      "tags": [
+        "水中",
+        "レンジ",
+        "潜行",
+        "川底",
+        "ボトム",
+        "シンプル背景",
+        "overlay最適"
+      ],
+      "bestFor": [
+        "overlayImage に /images/lures/... を重ねてルアー単体を水中に浮かせたいビート",
+        "潜行レンジ・泳層・ボトム攻略・沈下速度など水中イメージを語る場面",
+        "情報量の多いテロップをすっきり読ませたいときの落ち着いた背景"
+      ],
+      "avoidFor": [
+        "具体的な魚種や河川の景色そのものを見せたい場面"
+      ]
+    },
+    {
+      "path": "/art/site/hero-area.webp",
+      "title": "ポンドの波紋とスプーン（横16:9）",
+      "category": "texture-bg",
+      "aspect": "16:9",
+      "renderMode": "float",
+      "supportsOverlay": false,
+      "aiGenerated": false,
+      "description": "サイトのヒーロー背景。濃紺〜ブルーの水面に波紋とスプーンのイラスト。",
+      "tags": [
+        "エリア",
+        "ポンド",
+        "スプーン"
+      ],
+      "bestFor": [
+        "サイト紹介"
+      ],
+      "avoidFor": []
+    }
+  ]
+}

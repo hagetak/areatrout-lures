@@ -1,0 +1,93 @@
+name: "Content: Discover Lures"
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_items:
+        description: '新規に発見・生成するエリアトラウトルアーの最大件数'
+        required: false
+        default: '5'
+      model:
+        description: '使用する Gemini モデル（品質・発掘力重視は gemini-3.8-flash、最安重視は gemini-3.5-flash-lite）'
+        type: choice
+        required: false
+        default: 'gemini-3.8-flash'
+        options:
+          - gemini-3.8-flash
+          - gemini-3.5-flash-lite
+      dry_run:
+        description: 'true の場合は未登録候補のリストアップのみ実行（PR作成なし）'
+        type: boolean
+        required: false
+        default: false
+  # 定期自動発掘を有効化したい場合はコメントアウトを解除
+  # schedule:
+  #   - cron: '0 20 * * 2' # 毎週水曜 05:00 JST
+
+jobs:
+  discover-lures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write # GCP（Vertex AI）への Workload Identity 連携（鍵ファイルを使わない）
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+        with:
+          next-cache: 'true'
+
+      # Gemini は AI Studio の API キーではなく Vertex AI（GCP 後払い）で呼ぶ（AI Studio は毎分のトークン上限で 429 になりやすい）。
+      # サービスアカウントは動画・ai-ask と同じもの（GCP_VIDEO_SERVICE_ACCOUNT）。Variable GCP_AGENT_SERVICE_ACCOUNT があればそちらを優先
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_AGENT_SERVICE_ACCOUNT || vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      - name: Discover & Enrich Unregistered Keiryu Minnows (Vertex AI)
+        env:
+          USE_VERTEXAI: 'true'
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          BATCH_MODE: 'discover'
+          MAX_ITEMS: ${{ inputs.max_items || '5' }}
+          GEMINI_MODEL: ${{ inputs.model || 'gemini-3.8-flash' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          AMAZON_ASSOCIATE_TAG: ${{ vars.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG }}
+          RAKUTEN_AFFILIATE_ID: ${{ vars.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID }}
+        run: pnpm exec tsx scripts/batch_enrich_lures.ts
+
+      - name: Verify Tests & Build
+        if: ${{ !inputs.dry_run }}
+        run: pnpm test && pnpm run build
+
+      - name: Create Pull Request
+        if: ${{ !inputs.dry_run }}
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          add-paths: |
+            data/brands.json
+            data/lures.json
+            doc/brands.md
+            doc/lures.md
+            data/content/
+            public/images/brands/
+            public/images/lures/
+            scripts/.enrichment-meta.json
+          commit-message: "feat(data): discover and add new area trout lures"
+          branch: "discover-lures/${{ github.run_id }}"
+          delete-branch: true
+          title: "🔎 未登録のエリアトラウトルアー自動発掘・追加 (${{ github.run_id }})"
+          body: |
+            Gemini API (`${{ inputs.model || 'gemini-3.8-flash' }}`) により未登録のエリアトラウトルアー・メーカーを自動発掘し（メーカー通常ラインナップ品のみ）、スペック調査・詳細ページ本文（data/content）生成および `pnpm run build` の通過を確認しました。
+
+            - **max_items:** `${{ inputs.max_items || '5' }}`
+            - **model:** `${{ inputs.model || 'gemini-3.8-flash' }}`

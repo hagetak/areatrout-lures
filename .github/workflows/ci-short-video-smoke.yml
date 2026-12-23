@@ -1,0 +1,93 @@
+name: "CI: Short Video Smoke"
+
+# 動画生成の部品（ページ撮影・テロップ・ffmpeg 合成）が動くかを、GCP を使わずに確かめる。
+# AI と音声合成の代わりに、固定の台本と無音を使う（VIDEO_FIXTURE=true）。
+on:
+  pull_request:
+    paths:
+      - 'scripts/short-video/**'
+      - 'assets/bgm/**'
+      - 'assets/se/**'
+      - 'data/video-glossary.json'
+      - 'data/video-assets.json'
+      - 'public/art/**'
+      - 'lib/shortVideo.ts'
+      - 'lib/retry.ts'
+      - '.github/workflows/video-generate.yml'
+      - '.github/workflows/ci-short-video-smoke.yml'
+      - '.github/actions/setup/**'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+        with:
+          install: 'false'
+          next-cache: 'true'
+
+      - name: Install dependencies (project, FFmpeg, Japanese fonts)
+        # ミラーの不調で止まったら打ち切る（普段は 30 秒ほど）
+        timeout-minutes: 5
+        run: |
+          # apt のミラーが止まっていても長く待たない（20 秒で打ち切り、3 回まで再試行）。推奨パッケージは入れない。
+          # apt と pnpm install は互いに依存しないので、apt を裏で動かして同時に進める
+          APT_OPTS="-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20"
+          APT_LOG="$RUNNER_TEMP/apt-install.log"
+          (
+            sudo apt-get update -q $APT_OPTS &&
+            sudo apt-get install -y -q --no-install-recommends $APT_OPTS ffmpeg fonts-noto-cjk
+          ) > "$APT_LOG" 2>&1 &
+          APT_PID=$!
+          pnpm install --frozen-lockfile
+          if ! wait "$APT_PID"; then
+            cat "$APT_LOG"
+            echo "::error::FFmpeg / 日本語フォントのインストールに失敗しました"
+            exit 1
+          fi
+          tail -n 5 "$APT_LOG"
+
+      - name: Build site and serve it locally
+        run: |
+          pnpm run build
+          (cd out && python3 -m http.server 3000 >/dev/null 2>&1 &)
+          sleep 2
+
+      - name: Render with fixture script
+        env:
+          VIDEO_FIXTURE: 'true'
+          ISSUE_TITLE: 動作確認
+          ISSUE_BODY: 動作確認
+        run: pnpm exec tsx scripts/short-video/generate.ts
+
+      - name: Check output and extract frames
+        run: |
+          f=$(ls .tmp-video/*.mp4)
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=nw=1 "$f" | tee .tmp-video/probe.txt
+          grep -q '^width=1080$' .tmp-video/probe.txt
+          grep -q '^height=1920$' .tmp-video/probe.txt
+          for t in 1 4 7 10 13 16; do ffmpeg -v error -y -ss "$t" -i "$f" -frames:v 1 ".tmp-video/frame-${t}s.png"; done
+          # 動作確認のナレーションは無音なので、音が出ていれば BGM がミックスされている
+          ffmpeg -v info -i "$f" -af volumedetect -f null - 2>&1 | grep -E 'mean_volume|max_volume' | tee .tmp-video/volume.txt
+          mean=$(sed -n 's/.*mean_volume: \(-\?[0-9.]*\) dB.*/\1/p' .tmp-video/volume.txt)
+          awk -v m="$mean" 'BEGIN { exit !(m > -60) }' || { echo "BGM が聞こえない（mean_volume=$mean dB）"; exit 1; }
+          cat .tmp-video/comment.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: short-video-smoke
+          path: |
+            .tmp-video/*.mp4
+            .tmp-video/frame-*.png
+          retention-days: 7
+          # .tmp-video は「.」で始まるため、明示しないとアップロード対象から外れる
+          include-hidden-files: true
