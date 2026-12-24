@@ -64,6 +64,12 @@ export default function PrivacyPolicyPage() {
             <Typography sx={{ lineHeight: 1.85, mb: 2 }}>
               当サイトでは、サイトの利用状況の把握や品質改善のためにアクセス解析ツールを利用する場合があります。データは匿名で収集されており、個人を特定するものではありません。
             </Typography>
+            <Typography sx={{ lineHeight: 1.85, mb: 2 }}>
+              アクセス解析には Cloudflare 社の Cloudflare Web Analytics を利用する場合があります。このツールは Cookie を使わず、閲覧したページや参照元などを匿名で集計します。詳しくは Cloudflare 社のプライバシーポリシーをご確認ください。
+            </Typography>
+            <Typography sx={{ lineHeight: 1.85, mb: 2 }}>
+              また、Amazon・楽天・メーカー公式サイトへのリンクがクリックされた回数を、どのページのどのルアーのリンクかとあわせて匿名で集計する場合があります。氏名やメールアドレスなど、個人を特定する情報は送りません。
+            </Typography>
           </Box>
 
           <Box component="section" sx={{ mb: 4 }}>
