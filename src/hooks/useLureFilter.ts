@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback, useDeferredValue } from 'react';
 import {
   BodyMaterial,
   BuoyancyType,
+  FieldType,
   HookType,
   LURE_TAGS,
   LureColorType,
@@ -20,15 +21,18 @@ import {
   ALL_BUOYANCIES,
   ALL_CATEGORIES,
   ALL_COLOR_TYPES,
+  ALL_FIELD_TYPES,
   ALL_HOOK_TYPES,
   ALL_PRICE_RANGES,
   ALL_RETRIEVE_STYLES,
   ALL_SWIM_RANGES,
   ALL_TARGET_FISH,
+  FIELD_TYPE_THRESHOLD,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
   NON_RAINBOW_FISH_THRESHOLD,
   isDetailedTargetFishAvailable,
+  isFieldTypeAvailable,
   filterAndSortLures,
   type FilteredLure,
   type LureSortOption,
@@ -40,13 +44,17 @@ export {
   ALL_BODY_MATERIALS,
   ALL_BUOYANCIES,
   ALL_CATEGORIES,
+  ALL_FIELD_TYPES,
   ALL_HOOK_TYPES,
   ALL_PRICE_RANGES,
   ALL_SWIM_RANGES,
   ALL_TARGET_FISH,
+  FIELD_TYPE_THRESHOLD,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
   NON_RAINBOW_FISH_THRESHOLD,
+  isDetailedTargetFishAvailable,
+  isFieldTypeAvailable,
   type FilteredLure,
   type LureSortOption,
 };
@@ -61,6 +69,10 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     () => isDetailedTargetFishAvailable(allLures),
     [allLures]
   );
+  const isFieldType = useMemo(
+    () => isFieldTypeAvailable(allLures),
+    [allLures]
+  );
 
   const [selectedBrands, setSelectedBrands] = useState<string[]>(() =>
     ALL_BRANDS_DATA.map((b) => b.id)
@@ -70,6 +82,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const [selectedCategories, setSelectedCategories] = useState<LureCategory[]>(ALL_CATEGORIES);
   const [selectedTargetFish, setSelectedTargetFish] = useState<TargetFish[]>([]);
   const [nonRainbowOnly, setNonRainbowOnly] = useState<boolean>(false);
+  const [selectedFieldTypes, setSelectedFieldTypes] = useState<FieldType[]>([]);
   const [selectedSwimRanges, setSelectedSwimRanges] = useState<SwimRange[]>([]);
   const [selectedHookTypes, setSelectedHookTypes] = useState<HookType[]>([]);
   const [singleHookOnly, setSingleHookOnly] = useState<boolean>(false);
@@ -106,6 +119,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
         selectedCategories,
         selectedTargetFish,
         nonRainbowOnly,
+        selectedFieldTypes,
         selectedSwimRanges,
         selectedHookTypes,
         singleHookOnly,
@@ -132,6 +146,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedCategories,
       selectedTargetFish,
       nonRainbowOnly,
+      selectedFieldTypes,
       selectedSwimRanges,
       selectedHookTypes,
       singleHookOnly,
@@ -209,6 +224,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     setSelectedCategories(ALL_CATEGORIES);
     setSelectedTargetFish([]);
     setNonRainbowOnly(false);
+    setSelectedFieldTypes([]);
     setSelectedSwimRanges([]);
     setSelectedHookTypes([]);
     setSingleHookOnly(false);
@@ -248,6 +264,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       ALL_BODY_MATERIALS,
       ALL_CATEGORIES,
       ALL_TARGET_FISH,
+      ALL_FIELD_TYPES,
       ALL_SWIM_RANGES,
       ALL_HOOK_TYPES,
       ALL_COLOR_TYPES,
@@ -261,8 +278,11 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       WEIGHT_MAX: WEIGHT_DEFAULT.end,
       NON_RAINBOW_FISH_THRESHOLD,
       isDetailedTargetFish,
+      FIELD_TYPE_THRESHOLD,
+      isFieldTypeAvailable: isFieldType,
+      isFieldType,
     }),
-    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish]
+    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish, isFieldType]
   );
 
   return {
@@ -274,6 +294,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedCategories,
       selectedTargetFish,
       nonRainbowOnly,
+      selectedFieldTypes,
       selectedSwimRanges,
       selectedHookTypes,
       singleHookOnly,
@@ -298,6 +319,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       setSelectedCategories,
       setSelectedTargetFish,
       setNonRainbowOnly,
+      setSelectedFieldTypes,
       setSelectedSwimRanges,
       setSelectedHookTypes,
       setSingleHookOnly,

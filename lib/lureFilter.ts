@@ -1,6 +1,7 @@
 import {
   BodyMaterial,
   BuoyancyType,
+  FieldType,
   HookType,
   LureCategory,
   LureColorType,
@@ -57,6 +58,29 @@ export const ALL_TARGET_FISH: TargetFish[] = [
   'tiger',
 ];
 
+/** 釣り場タイプ（ポンド/ストリーム）の選択肢 */
+export const ALL_FIELD_TYPES: FieldType[] = ['pond', 'stream'];
+
+/** 釣り場タイプ（ポンド/ストリーム）の選択肢を表示するしきい値 */
+export const FIELD_TYPE_THRESHOLD = 10;
+
+/**
+ * fieldType が設定されているルアーの件数をカウントする
+ */
+export function countFieldTypeLures(lures: readonly LureListItem[]): number {
+  return lures.filter((l) => l.fieldType && l.fieldType.length > 0).length;
+}
+
+/**
+ * fieldType の絞り込み選択肢を表示すべきか（しきい値以上存在するか）を判定する
+ */
+export function isFieldTypeAvailable(
+  lures: readonly LureListItem[],
+  threshold: number = FIELD_TYPE_THRESHOLD
+): boolean {
+  return countFieldTypeLures(lures) >= threshold;
+}
+
 /** ニジマス以外の魚種（イロモノ）のルアーがこの件数以上になれば個別魚種選択肢に戻すしきい値 */
 export const NON_RAINBOW_FISH_THRESHOLD = 10;
 
@@ -110,6 +134,8 @@ export interface LureFilterCriteria {
   selectedTargetFish: readonly TargetFish[];
   /** イロモノ対応（ニジマス以外を明記）のルアーに絞り込む */
   nonRainbowOnly?: boolean;
+  /** 釣り場タイプ（空 = すべて。選んだ釣り場タイプのいずれかに対応するルアー） */
+  selectedFieldTypes?: readonly FieldType[];
   selectedSwimRanges: readonly SwimRange[];
   /** 標準フック仕様（空 = すべて） */
   selectedHookTypes?: readonly HookType[];
@@ -148,6 +174,7 @@ export function filterAndSortLures(
     selectedCategories,
     selectedTargetFish,
     nonRainbowOnly = false,
+    selectedFieldTypes = [],
     selectedSwimRanges,
     selectedHookTypes = [],
     singleHookOnly = false,
@@ -208,6 +235,13 @@ export function filterAndSortLures(
     } else if (selectedTargetFish.length > 0) {
       const hasTarget = selectedTargetFish.some((fish) => lure.targetFish.includes(fish));
       if (!hasTarget) continue;
+    }
+
+    // Field type filter (OR match when selected)
+    if (selectedFieldTypes.length > 0) {
+      if (!lure.fieldType || lure.fieldType.length === 0) continue;
+      const hasFieldType = selectedFieldTypes.some((f) => lure.fieldType!.includes(f));
+      if (!hasFieldType) continue;
     }
 
     // Stream scale filter (OR match when selected)

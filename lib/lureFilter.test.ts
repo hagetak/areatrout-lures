@@ -4,12 +4,16 @@ import {
   ALL_BODY_MATERIALS,
   ALL_BUOYANCIES,
   ALL_CATEGORIES,
+  ALL_FIELD_TYPES,
   ALL_PRICE_RANGES,
+  FIELD_TYPE_THRESHOLD,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
   NON_RAINBOW_FISH_THRESHOLD,
+  countFieldTypeLures,
   countNonRainbowLures,
   isDetailedTargetFishAvailable,
+  isFieldTypeAvailable,
   filterAndSortLures,
   type LureFilterCriteria,
 } from './lureFilter';
@@ -93,6 +97,7 @@ function createCriteria(overrides: Partial<LureFilterCriteria> = {}): LureFilter
     selectedMaterials: ALL_BODY_MATERIALS,
     selectedCategories: ALL_CATEGORIES,
     selectedTargetFish: [],
+    selectedFieldTypes: [],
     selectedSwimRanges: [],
     selectedPriceRanges: ALL_PRICE_RANGES,
     selectedReleaseYears: [],
@@ -488,4 +493,130 @@ describe('フック仕様バッジ（シングルバーブレス標準・標準�
     assert.ok(!item.tags?.includes('標準フック不明'));
   });
 });
+
+describe('釣り場タイプ（ポンド/ストリーム）の絞り込みとしきい値判定', () => {
+  test('ALL_FIELD_TYPES は pond と stream を含む', () => {
+    assert.deepEqual(ALL_FIELD_TYPES, ['pond', 'stream']);
+  });
+
+  const POND_LURE: LureListItem = {
+    id: 'pond-crank',
+    brandId: 'smith',
+    name: 'Pond Crank',
+    slug: 'pond-crank',
+    category: 'crank',
+    buoyancy: 'floating',
+    bodyMaterial: 'plastic',
+    targetFish: ['rainbow'],
+    fieldType: ['pond'],
+    variations: [{ name: 'F', lengthMm: 30, weightG: 2.0 }],
+  };
+
+  const STREAM_LURE: LureListItem = {
+    id: 'stream-minnow',
+    brandId: 'smith',
+    name: 'Stream Minnow',
+    slug: 'stream-minnow',
+    category: 'minnow',
+    buoyancy: 'sinking',
+    bodyMaterial: 'plastic',
+    targetFish: ['yamame', 'iwana'],
+    fieldType: ['stream'],
+    variations: [{ name: '50S', lengthMm: 50, weightG: 4.5 }],
+  };
+
+  const BOTH_FIELD_LURE: LureListItem = {
+    id: 'versatile-spoon',
+    brandId: 'smith',
+    name: 'Versatile Spoon',
+    slug: 'versatile-spoon',
+    category: 'spoon',
+    buoyancy: 'sinking',
+    bodyMaterial: 'metal',
+    targetFish: ['rainbow'],
+    fieldType: ['pond', 'stream'],
+    variations: [{ name: '2.5g', weightG: 2.5 }],
+  };
+
+  const NO_FIELD_LURE: LureListItem = {
+    id: 'no-field-lure',
+    brandId: 'smith',
+    name: 'No Field Lure',
+    slug: 'no-field-lure',
+    category: 'spoon',
+    buoyancy: 'sinking',
+    bodyMaterial: 'metal',
+    targetFish: ['rainbow'],
+    variations: [{ name: '1.5g', weightG: 1.5 }],
+  };
+
+  test('countFieldTypeLures は fieldType が設定されているルアーの件数を正しく数える', () => {
+    assert.equal(countFieldTypeLures([NO_FIELD_LURE]), 0);
+    assert.equal(countFieldTypeLures([POND_LURE, STREAM_LURE, BOTH_FIELD_LURE, NO_FIELD_LURE]), 3);
+  });
+
+  test('isFieldTypeAvailable は fieldType を持つルアーが9件なら出ない（false）、10件なら出る（true）', () => {
+    assert.equal(FIELD_TYPE_THRESHOLD, 10);
+
+    const nineLures: LureListItem[] = Array.from({ length: 9 }, (_, i) => ({
+      ...STREAM_LURE,
+      id: `stream-${i}`,
+    }));
+    assert.equal(isFieldTypeAvailable(nineLures), false);
+
+    const tenLures: LureListItem[] = Array.from({ length: 10 }, (_, i) => ({
+      ...STREAM_LURE,
+      id: `stream-${i}`,
+    }));
+    assert.equal(isFieldTypeAvailable(tenLures), true);
+  });
+
+  test('selectedFieldTypes で選んだタイプに合致するルアーのみに絞り込める（OR一致）', () => {
+    const list = [POND_LURE, STREAM_LURE, BOTH_FIELD_LURE, NO_FIELD_LURE];
+
+    // ストリーム向きで絞り込み
+    const streamOnly = filterAndSortLures(
+      list,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedFieldTypes: ['stream'] })
+    );
+    assert.deepEqual(
+      streamOnly.map((l) => l.id),
+      ['stream-minnow', 'versatile-spoon']
+    );
+
+    // ポンド向きで絞り込み
+    const pondOnly = filterAndSortLures(
+      list,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedFieldTypes: ['pond'] })
+    );
+    assert.deepEqual(
+      pondOnly.map((l) => l.id),
+      ['pond-crank', 'versatile-spoon']
+    );
+
+    // 複数選択（ポンドまたはストリーム）: fieldType を持つルアーがすべて合致
+    const bothSelected = filterAndSortLures(
+      list,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedFieldTypes: ['pond', 'stream'] })
+    );
+    assert.deepEqual(
+      bothSelected.map((l) => l.id),
+      ['pond-crank', 'stream-minnow', 'versatile-spoon']
+    );
+  });
+
+  test('selectedFieldTypes が空配列の場合は fieldType 未設定のルアーも含め全件が対象になる', () => {
+    const list = [POND_LURE, STREAM_LURE, BOTH_FIELD_LURE, NO_FIELD_LURE];
+    const res = filterAndSortLures(
+      list,
+      BRAND_PRICE_MAP,
+      createCriteria({ selectedFieldTypes: [] })
+    );
+    assert.equal(res.length, 4);
+  });
+});
+
 

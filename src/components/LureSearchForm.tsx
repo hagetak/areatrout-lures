@@ -26,6 +26,7 @@ import { RangeSlider } from './RangeSlider';
 import {
   BodyMaterial,
   BuoyancyType,
+  FieldType,
   LureCategory,
   LureColorType,
   RetrieveStyle,
@@ -34,6 +35,7 @@ import {
   TargetFish,
 } from '../../lib/types';
 import type { BrandListItem } from '../../lib/listData';
+import { mapFieldTypeToJapanese } from '../../lib/labels';
 import {
   mapBodyMaterialToJapanese,
   mapBuoyancyToJapanese,
@@ -169,6 +171,13 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
           filters.constants.ALL_TARGET_FISH.map((f) => [f, mapTargetFishToJapanese(f)])
         ),
       [filters.constants.ALL_TARGET_FISH]
+    );
+    const fieldTypeMap = useMemo(
+      () =>
+        new Map(
+          filters.constants.ALL_FIELD_TYPES.map((f) => [f, mapFieldTypeToJapanese(f)])
+        ),
+      [filters.constants.ALL_FIELD_TYPES]
     );
     const scaleMap = useMemo(
       () =>
@@ -510,6 +519,55 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
         </Accordion>
 
         <Divider />
+
+        {/* 釣り場タイプ（オプトイン、10件以上ある場合のみ表示） */}
+        {filters.constants.isFieldTypeAvailable && (
+          <>
+            <Accordion defaultExpanded={false} sx={accordionStyle}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    pr: 1,
+                    gap: 1,
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    釣り場タイプ（ポンド／ストリーム）
+                  </Typography>
+                  {filters.selectedFieldTypes.length > 0 && (
+                    <Typography
+                      variant="caption"
+                      color="primary.main"
+                      sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+                    >
+                      {filters.selectedFieldTypes
+                        .map((f) => fieldTypeMap.get(f) || f)
+                        .join('・')}
+                    </Typography>
+                  )}
+                </Box>
+              </AccordionSummary>
+              <AccordionDetails sx={accordionDetailsStyle}>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                  メーカーが明記している釣り場タイプ（止水ポンド／流水ストリーム）で絞り込めます。
+                </Typography>
+                <MultiSelectFilter
+                  items={filters.constants.ALL_FIELD_TYPES}
+                  selectedItems={filters.selectedFieldTypes}
+                  onSelectionChange={(sel) => handlers.setSelectedFieldTypes(sel as FieldType[])}
+                  itemMap={fieldTypeMap}
+                  hideBulkButtons
+                />
+              </AccordionDetails>
+            </Accordion>
+
+            <Divider />
+          </>
+        )}
 
         {/* 泳層（オプトイン） */}
         <Accordion defaultExpanded={false} sx={accordionStyle}>
