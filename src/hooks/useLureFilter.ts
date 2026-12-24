@@ -33,6 +33,7 @@ import {
   NON_RAINBOW_FISH_THRESHOLD,
   isDetailedTargetFishAvailable,
   isFieldTypeAvailable,
+  isOwnedFilterAvailable,
   filterAndSortLures,
   type FilteredLure,
   type LureSortOption,
@@ -73,6 +74,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     () => isFieldTypeAvailable(allLures),
     [allLures]
   );
+  const isOwnedFilter = useMemo(() => isOwnedFilterAvailable(allLures), [allLures]);
 
   const [selectedBrands, setSelectedBrands] = useState<string[]>(() =>
     ALL_BRANDS_DATA.map((b) => b.id)
@@ -87,6 +89,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const [selectedHookTypes, setSelectedHookTypes] = useState<HookType[]>([]);
   const [singleHookOnly, setSingleHookOnly] = useState<boolean>(false);
   const [barblessOnly, setBarblessOnly] = useState<boolean>(false);
+  const [ownedOnly, setOwnedOnly] = useState<boolean>(false);
   const [selectedColorTypes, setSelectedColorTypes] = useState<LureColorType[]>([]);
   const [selectedRetrieveStyles, setSelectedRetrieveStyles] = useState<RetrieveStyle[]>([]);
   // 適用中のシチュエーションプリセット（表示用。条件を手で変えても残るが、リセットで消える）
@@ -124,6 +127,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
         selectedHookTypes,
         singleHookOnly,
         barblessOnly,
+        ownedOnly,
         selectedColorTypes,
         selectedRetrieveStyles,
         selectedPriceRanges,
@@ -151,6 +155,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedHookTypes,
       singleHookOnly,
       barblessOnly,
+      ownedOnly,
       selectedColorTypes,
       selectedRetrieveStyles,
       selectedPriceRanges,
@@ -229,6 +234,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     setSelectedHookTypes([]);
     setSingleHookOnly(false);
     setBarblessOnly(false);
+    setOwnedOnly(false);
     setSelectedColorTypes([]);
     setSelectedRetrieveStyles([]);
     setActiveScenario(null);
@@ -281,8 +287,9 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       FIELD_TYPE_THRESHOLD,
       isFieldTypeAvailable: isFieldType,
       isFieldType,
+      isOwnedFilterAvailable: isOwnedFilter,
     }),
-    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish, isFieldType]
+    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish, isFieldType, isOwnedFilter]
   );
 
   return {
@@ -299,6 +306,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedHookTypes,
       singleHookOnly,
       barblessOnly,
+      ownedOnly,
       selectedColorTypes,
       selectedRetrieveStyles,
       activeScenario,
@@ -324,6 +332,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       setSelectedHookTypes,
       setSingleHookOnly,
       setBarblessOnly,
+      setOwnedOnly,
       setSelectedColorTypes,
       setSelectedRetrieveStyles,
       applyScenario,

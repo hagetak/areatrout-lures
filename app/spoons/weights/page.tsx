@@ -29,10 +29,10 @@ import { SITE_NAME, SITE_URL } from '@/lib/utils';
 export const dynamic = 'force-static';
 
 export async function generateMetadata(): Promise<Metadata> {
+  const chartData = buildSpoonWeightChartData(getAllLures(), getAllBrands());
   return buildPageMetadata({
     title: `スプーンの重さ早見表（メーカー横断ウエイト一覧） | ${SITE_NAME}`,
-    description:
-      'エリアトラウト（管理釣り場）用スプーン全23シリーズ・75サイズを0.1g刻みでメーカー横断比較。1.6g前後など探したいウエイト展開や、重さ帯別（マイクロスプーン〜ヘビー）のラインナップから最適なスプーンを見つけられます。',
+    description: `エリアトラウト（管理釣り場）用スプーン全${chartData.totalSpoons}シリーズ・${chartData.totalVariations}サイズを0.1g刻みでメーカー横断比較。1.6g前後など探したいウエイト展開や、重さ帯別（マイクロスプーン〜ヘビー）のラインナップから最適なスプーンを見つけられます。`,
     path: '/spoons/weights/',
   });
 }

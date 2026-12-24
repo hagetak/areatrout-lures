@@ -14,32 +14,44 @@ describe('lib/spoonWeights.ts', () => {
   const allLures = getAllLures();
   const allBrands = getAllBrands();
 
-  test('getAllSpoons: 全スプーン（23件）のみを抽出し、他カテゴリは含まない', () => {
+  test('getAllSpoons: 全スプーンのみを抽出し、他カテゴリは含まない', () => {
+    const expectedSpoons = allLures.filter((l) => l.category === 'spoon');
     const spoons = getAllSpoons(allLures);
-    assert.equal(spoons.length, 23, 'スプーンは23件であること');
+    assert.ok(spoons.length > 0, 'スプーンが1件以上存在すること');
+    assert.equal(spoons.length, expectedSpoons.length, '全スプーンが漏れなく抽出されること');
     for (const spoon of spoons) {
       assert.equal(spoon.category, 'spoon', `${spoon.slug} は spoon カテゴリであること`);
     }
   });
 
-  test('buildSpoonWeightChartData: 全スプーン（23件）・全サイズ（75サイズ）が漏れなく載る（完了条件）', () => {
+  test('buildSpoonWeightChartData: 全スプーン・全サイズが漏れなく載る', () => {
+    const expectedSpoons = allLures.filter((l) => l.category === 'spoon');
+    const expectedWeights = expectedSpoons.flatMap((s) =>
+      (s.variations || [])
+        .map((v) => v.weightG)
+        .filter((w): w is number => typeof w === 'number' && !Number.isNaN(w))
+    );
+    const expectedBrandCount = new Set(expectedSpoons.map((s) => s.brandId)).size;
+
     const chartData = buildSpoonWeightChartData(allLures, allBrands);
-    assert.equal(chartData.totalSpoons, 23, 'チャート対象スプーンは23件');
-    assert.equal(chartData.totalVariations, 75, 'チャート対象サイズは全75サイズ');
+    assert.equal(chartData.totalSpoons, expectedSpoons.length, 'チャート対象スプーン数が全スプーン数と一致すること');
+    assert.equal(chartData.totalVariations, expectedWeights.length, 'チャート対象サイズ数が全サイズ数と一致すること');
 
     // プロットポイントの合計が全サイズと一致すること
     const allPlotPoints = chartData.brands.flatMap((b) => b.points);
-    assert.equal(allPlotPoints.length, 75, 'プロットポイントの総数が75件であること');
+    assert.equal(allPlotPoints.length, expectedWeights.length, 'プロットポイントの総数が全サイズ数と一致すること');
 
-    // 0.4g 〜 3.8g の範囲に収まり、最小・最大が存在すること
+    // 最小・最大ウエイトが実データと一致し、チャート軸の範囲内に収まること
     const weights = allPlotPoints.map((p) => p.weightG);
     const minWeight = Math.min(...weights);
     const maxWeight = Math.max(...weights);
-    assert.equal(minWeight, 0.4, '最小ウエイトは0.4g');
-    assert.equal(maxWeight, 3.8, '最大ウエイトは3.8g');
+    assert.equal(minWeight, Math.min(...expectedWeights), '最小ウエイトが実データと一致すること');
+    assert.equal(maxWeight, Math.max(...expectedWeights), '最大ウエイトが実データと一致すること');
+    assert.ok(minWeight >= chartData.minWeight, '最小ウエイトがチャート下限以上であること');
+    assert.ok(maxWeight <= chartData.maxWeight, '最大ウエイトがチャート上限以下であること');
 
-    // メーカーごとに1行（7メーカー）であること
-    assert.equal(chartData.brands.length, 7, 'スプーン展開メーカーは7社');
+    // メーカーごとに1行であること
+    assert.equal(chartData.brands.length, expectedBrandCount, 'スプーン展開メーカー数と行数が一致すること');
 
     // 各点にslug・名称・重さ・オフセットが存在すること
     for (const pt of allPlotPoints) {
@@ -48,6 +60,17 @@ describe('lib/spoonWeights.ts', () => {
       assert.ok(typeof pt.weightG === 'number' && pt.weightG > 0, '正のweightGが存在すること');
       assert.ok(typeof pt.offsetY === 'number', 'offsetYが数値であること');
     }
+  });
+
+  test('buildSpoonWeightChartData: 4.0gを超えるスプーンがある場合は軸の上限が自動拡張される', () => {
+    const heavySpoon = {
+      ...allLures.find((l) => l.category === 'spoon')!,
+      id: 'heavy-test-spoon',
+      slug: 'heavy-test-spoon',
+      variations: [{ name: '5.2g', weightG: 5.2 }],
+    };
+    const chartData = buildSpoonWeightChartData([heavySpoon], allBrands);
+    assert.equal(chartData.maxWeight, 5.5, '5.2gのスプーンに対して上限が5.5gに拡張されること');
   });
 
   test('isVariationInWeightRange: 境界値を含め正しく判定される', () => {

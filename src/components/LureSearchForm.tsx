@@ -704,6 +704,30 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
 
         <Divider />
 
+        {/* 管理人所持（data/owner.json に1件以上あるときだけ出す） */}
+        {filters.constants.isOwnedFilterAvailable && (
+          <>
+            <Box sx={{ px: 2, py: 1.5 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={filters.ownedOnly}
+                    onChange={(e) => handlers.setOwnedOnly(e.target.checked)}
+                    size="small"
+                    color="primary"
+                  />
+                }
+                label={
+                  <Typography variant="body2" sx={{ fontWeight: filters.ownedOnly ? 700 : 400 }}>
+                    管理人所持のルアーだけ
+                  </Typography>
+                }
+              />
+            </Box>
+            <Divider />
+          </>
+        )}
+
         {/* 価格帯フィルター */}
         <Accordion defaultExpanded={false} sx={accordionStyle}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
