@@ -1,4 +1,4 @@
-# Cloudflare Pages 移行・運用ガイド（`keiryu-lure-db` / `tohtok` 共通）
+# Cloudflare Pages 移行・運用ガイド（`areatrout-lures` / `tohtok` 共通）
 
 Firebase Hosting（Spark 無料枠: 10 GB/月・日次 360 MB 超過で配信停止）から、静的転送量・リクエスト無制限の **Cloudflare Pages** へ無停止で移行する手順です。
 
@@ -31,25 +31,25 @@ Firebase Hosting（Spark 無料枠: 10 GB/月・日次 360 MB 超過で配信停
 ### Step 1: Cloudflare Pages プロジェクトを作成（CLI 推奨）
 ローカルで `wrangler` がログイン済みなら、管理画面を開かずに 1 コマンドで作成できます（Wrangler 4.x で Workers への委譲を避けるため、作成時のみ `--force` を付けます）：
 ```bash
-npx --yes wrangler pages project create keiryu-lure-db --production-branch=main --force
+npx --yes wrangler pages project create areatrout-lures --production-branch=main --force
 ```
-（初回デプロイ確認もそのまま CLI で可能：`npx --yes wrangler pages deploy out --project-name=keiryu-lure-db --branch=main --commit-dirty=true`）
+（初回デプロイ確認もそのまま CLI で可能：`npx --yes wrangler pages deploy out --project-name=areatrout-lures --branch=main --commit-dirty=true`）
 
-管理画面から作る場合は **Workers & Pages → Create → Pages → Upload assets（Direct Upload）** で `keiryu-lure-db`（Production branch: `main`）を作成します。
+管理画面から作る場合は **Workers & Pages → Create → Pages → Upload assets（Direct Upload）** で `areatrout-lures`（Production branch: `main`）を作成します。
 
 ### Step 2: API トークンを発行
 1. Cloudflare 右上アイコン → **My Profile** → **API Tokens** → **Create Token**（`https://dash.cloudflare.com/profile/api-tokens`）
 2. **Create Custom Token** で最小権限を設定：
    - **Account** → **Cloudflare Pages** → **Edit**
-   - （複数サイト共通のトークン 1 つで `keiryu-lure-db` と `tohtok` の両方に使えます）
+   - （複数サイト共通のトークン 1 つで `areatrout-lures` と `tohtok` の両方に使えます）
 3. Account ID は `npx --yes wrangler whoami` で確認できます
 
 ### Step 3: GitHub Secrets（＋必要なら Variables）を登録（CLI 推奨）
 ```bash
-gh secret set CLOUDFLARE_ACCOUNT_ID --repo hagetak/keiryu-lure-db --body <ACCOUNT_ID>
-gh secret set CLOUDFLARE_API_TOKEN --repo hagetak/keiryu-lure-db
+gh secret set CLOUDFLARE_ACCOUNT_ID --repo hagetak/areatrout-lures --body <ACCOUNT_ID>
+gh secret set CLOUDFLARE_API_TOKEN --repo hagetak/areatrout-lures
 ```
-プロジェクト名を既定値 `keiryu-lure-db` から変える場合（または `tohtok` へ移植する場合）は Variable も設定：
+プロジェクト名を既定値 `areatrout-lures` から変える場合（または `tohtok` へ移植する場合）は Variable も設定：
 ```bash
 gh variable set CLOUDFLARE_PAGES_PROJECT --repo hagetak/<repo> --body <project-name>
 ```
@@ -66,22 +66,22 @@ gh variable set CLOUDFLARE_PAGES_PROJECT --repo hagetak/<repo> --body <project-n
    - `curl -I https://<project>.pages.dev/images/lures/...` の `cache-control` が `public, max-age=86400` のみ（`max-age=0` と重複していないこと）
 
 ### Step 5: カスタムドメイン切替（無停止）
-1. Cloudflare Pages プロジェクト → **Custom domains** → **Set up a custom domain** → `keiryu-lure.com` を追加
+1. Cloudflare Pages プロジェクト → **Custom domains** → **Set up a custom domain** → `areatrout.jp` を追加
 2. 画面の案内に従い、DNS を切替：
    - **おすすめ**: ドメインのネームサーバーを Cloudflare DNS（無料）へ移管し、Apex ドメインの CNAME Flattening を自動適用
    - 外部 DNS のまま使う場合は、案内された CNAME / TXT レコードを設定
-3. SSL 証明書が **Active** になり、`https://keiryu-lure.com/` のレスポンスヘッダーに `server: cloudflare` が返ることを確認
+3. SSL 証明書が **Active** になり、`https://areatrout.jp/` のレスポンスヘッダーに `server: cloudflare` が返ることを確認
    - ※ **Bot Fight Mode** などの強いチャレンジ設定は **OFF（デフォルトのまま）** にしてください（Googlebot / AdSense クローラ遮断防止）
-4. `curl -I https://keiryu-lure.com/` で **`x-robots-tag: noindex` が付いていないこと** を確認（カスタムドメインには付かない設計）
+4. `curl -I https://areatrout.jp/` で **`x-robots-tag: noindex` が付いていないこと** を確認（カスタムドメインには付かない設計）
 
 ### Step 6: Firebase Hosting の後片付け（切替完了後）
 切替後 1〜2 日問題なければ以下をクリーンアップ：
-1. Firebase Console → Hosting → カスタムドメイン `keiryu-lure.com` の接続を解除
+1. Firebase Console → Hosting → カスタムドメイン `areatrout.jp` の接続を解除
 2. リポジトリから以下を削除：
    - `.github/workflows/firebase-hosting-merge.yml`
    - `.github/workflows/firebase-hosting-pull-request.yml`
    - `firebase.json`
-3. GitHub Secrets から `FIREBASE_SERVICE_ACCOUNT_KEIRYU_LURE_DB` を削除（2026-12-22 削除済み）
+3. GitHub Secrets から `FIREBASE_SERVICE_ACCOUNT_AREATROUT_LURES` を削除（2026-12-22 削除済み）
 
 ---
 
