@@ -80,6 +80,10 @@ jobs:
       - name: Run Keiryu Lure Enrichment Batch (Vertex AI)
         env:
           USE_VERTEXAI: 'true'
+          # 書き手のペルソナ・文体ガイド（公開リポジトリなのでファイルに置かない。doc/article-automation.md）
+          WRITING_PERSONA: ${{ secrets.WRITING_PERSONA }}
+          WRITING_STYLE: ${{ secrets.WRITING_STYLE }}
+          ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GCP_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
           BATCH_MODE: ${{ inputs.mode }}

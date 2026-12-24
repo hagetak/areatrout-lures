@@ -6,6 +6,8 @@ import { LureArticle, References } from '@/src/components/PageArticle';
 import { JsonLd } from '@/src/components/JsonLd';
 import { getAllBrands, getAllLures, getBrandBySlug, getLureBySlug } from '@/lib/data';
 import { getLurePageContent, hasLurePageContent } from '@/lib/content';
+import { getArticlesForLure } from '@/lib/articles';
+import { ArticleLinks } from '@/src/components/ArticleLinks';
 import { getRelatedLures } from '@/lib/related';
 import { buildFaqJsonLd, generateRelatedLuresItemListJsonLd } from '@/lib/jsonld';
 import { buildPageMetadata } from '@/lib/seo';
@@ -81,6 +83,7 @@ export default async function LurePage({ params }: { params: Promise<{ slug: str
       {faqJsonLd && <JsonLd data={faqJsonLd} />}
       <LurePageLayout lure={lure} brand={brand} relatedLures={relatedLures} sameBrandLures={sameBrandLures}>
         {content && <LureArticle content={content} />}
+        <ArticleLinks articles={getArticlesForLure(lure.slug)} />
         <References sources={lure.referenceSources} />
       </LurePageLayout>
     </Box>
