@@ -11,6 +11,18 @@ export const RAKUTEN_AFFILIATE_ID =
   '';
 
 /**
+ * 一般の外部リンク（target="_blank"）で使う rel 属性。
+ * リバースタブナビング（window.opener 経由の書き換え）とリファラーの漏れを防ぐ。
+ */
+export const EXTERNAL_LINK_REL = 'noopener noreferrer';
+
+/**
+ * アフィリエイトリンク（Amazon・楽天市場）で使う rel 属性。
+ * EXTERNAL_LINK_REL に加え、検索エンジンの商用リンクの指定に合わせて sponsored を付ける。
+ */
+export const AFFILIATE_LINK_REL = 'noopener noreferrer sponsored';
+
+/**
  * メーカー名とルアー名の重複を避けて検索クエリを組み立てる
  * 例: ("SMITH", "D-Contact", "50S") -> "SMITH D-Contact 50S"
  */

@@ -5,6 +5,8 @@ import {
   resolveAmazonUrl,
   resolveRakutenUrl,
   withAmazonTag,
+  EXTERNAL_LINK_REL,
+  AFFILIATE_LINK_REL,
 } from './affiliate';
 import type { LureVariation } from './types';
 
@@ -140,5 +142,18 @@ describe('resolveRakutenUrl', () => {
       resolveRakutenUrl(undefined, 'DUO', 'リュウキ'),
       `https://search.rakuten.co.jp/search/mall/${encodeURIComponent('DUO リュウキ')}/`
     );
+  });
+});
+
+describe('EXTERNAL_LINK_REL & AFFILIATE_LINK_REL', () => {
+  test('EXTERNAL_LINK_REL は noopener と noreferrer を含む', () => {
+    assert.equal(EXTERNAL_LINK_REL, 'noopener noreferrer');
+  });
+
+  test('AFFILIATE_LINK_REL は noopener, noreferrer, sponsored をすべて含む', () => {
+    assert.equal(AFFILIATE_LINK_REL, 'noopener noreferrer sponsored');
+    for (const token of ['noopener', 'noreferrer', 'sponsored']) {
+      assert.ok(AFFILIATE_LINK_REL.split(' ').includes(token), token);
+    }
   });
 });
