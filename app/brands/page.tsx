@@ -5,8 +5,10 @@ import { getListedBrands } from '@/lib/data';
 import { BrandCard } from '@/src/components/BrandCard';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
 import { PageBanner } from '@/src/components/PageBanner';
+import { JsonLd } from '@/src/components/JsonLd';
 import { SITE_NAME } from '@/lib/utils';
 import { buildPageMetadata } from '@/lib/seo';
+import { generateBrandListJsonLd } from '@/lib/jsonld';
 
 export function generateMetadata(): Metadata {
   const count = getListedBrands().length;
@@ -22,6 +24,7 @@ export default function BrandsIndexPage() {
 
   return (
     <Container maxWidth="lg">
+      <JsonLd data={generateBrandListJsonLd(brands)} />
       <Breadcrumbs items={[{ label: 'メーカー一覧', href: '/brands/' }]} />
       <Box sx={{ my: 4 }}>
         <PageBanner

@@ -7,7 +7,7 @@ import { JsonLd } from '@/src/components/JsonLd';
 import { getAllBrands, getAllLures, getBrandBySlug, getLureBySlug } from '@/lib/data';
 import { getLurePageContent } from '@/lib/content';
 import { getRelatedLures } from '@/lib/related';
-import { buildFaqJsonLd } from '@/lib/jsonld';
+import { buildFaqJsonLd, generateRelatedLuresItemListJsonLd } from '@/lib/jsonld';
 import { buildPageMetadata } from '@/lib/seo';
 import { SITE_NAME, generateLureJsonLd } from '@/lib/utils';
 
@@ -46,8 +46,6 @@ export default async function LurePage({ params }: { params: Promise<{ slug: str
   if (!data) notFound();
   const { lure, brand } = data;
   const content = getLurePageContent(lure.slug);
-  const lureJsonLd = generateLureJsonLd(lure, brand);
-  const faqJsonLd = content ? buildFaqJsonLd(content.faqs) : null;
 
   const allLures = getAllLures();
   const allBrands = getAllBrands();
@@ -59,11 +57,22 @@ export default async function LurePage({ params }: { params: Promise<{ slug: str
     brandName: brandMap.get(rel.brandId) || rel.brandId,
   }));
 
+  // 同じメーカーの他ルアー（関連ルアーに出たものは除く）への内部リンク
+  const relatedSlugs = new Set(related.map((r) => r.slug));
+  const sameBrandLures = allLures
+    .filter((l) => l.brandId === brand.id && l.slug !== lure.slug && !relatedSlugs.has(l.slug))
+    .map((l) => ({ lure: l, brandName: brand.name }));
+
+  const lureJsonLd = generateLureJsonLd(lure, brand, related);
+  const relatedJsonLd = generateRelatedLuresItemListJsonLd(lure, related);
+  const faqJsonLd = content ? buildFaqJsonLd(content.faqs) : null;
+
   return (
     <Box>
       {lureJsonLd && <JsonLd data={lureJsonLd} />}
+      {relatedJsonLd && <JsonLd data={relatedJsonLd} />}
       {faqJsonLd && <JsonLd data={faqJsonLd} />}
-      <LurePageLayout lure={lure} brand={brand} relatedLures={relatedLures}>
+      <LurePageLayout lure={lure} brand={brand} relatedLures={relatedLures} sameBrandLures={sameBrandLures}>
         {content && <LureArticle content={content} />}
         <References sources={lure.referenceSources} />
       </LurePageLayout>

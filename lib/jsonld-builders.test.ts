@@ -60,6 +60,26 @@ test('generateLureJsonLd: バリエーション価格から AggregateOffer を�
   assert.equal(jsonLd['@context'], 'https://schema.org');
   assert.equal(jsonLd['@type'], 'Product');
   assert.equal(jsonLd.name, 'テストミノー50');
+  assert.equal(jsonLd.url, `${SITE_URL}/lures/test-lure/`);
+  assert.equal(jsonLd.sku, 'test-lure');
+  assert.equal(jsonLd.category, 'エリアトラウト用ミノー');
+  assert.equal(jsonLd.material, 'インジェクション (ABS)');
+  assert.deepEqual(jsonLd.weight, {
+    '@type': 'QuantitativeValue',
+    minValue: 4.5,
+    maxValue: 6,
+    unitCode: 'GRM',
+    unitText: 'g',
+  });
+  assert.deepEqual(jsonLd.additionalProperty, [
+    { '@type': 'PropertyValue', name: '全長', value: 50, unitCode: 'MMT', unitText: 'mm' },
+  ]);
+  assert.deepEqual(jsonLd.brand, {
+    '@type': 'Brand',
+    name: 'テストブランド',
+    url: `${SITE_URL}/brands/test-brand/`,
+  });
+  assert.equal('isRelatedTo' in jsonLd, false);
   assert.deepEqual(jsonLd.offers, {
     '@type': 'AggregateOffer',
     lowPrice: 1760,
@@ -68,6 +88,51 @@ test('generateLureJsonLd: バリエーション価格から AggregateOffer を�
     offerCount: 2,
     url: `${SITE_URL}/lures/test-lure/`,
   });
+});
+
+test('generateLureJsonLd: 全長が公表されていないスプーンは自重だけを出し、全長の項目を出さない', () => {
+  const spoon: Lure = {
+    ...sampleLure,
+    category: 'spoon',
+    bodyMaterial: 'metal',
+    variations: [
+      { name: '1.6g', weightG: 1.6, priceJpy: 660 },
+      { name: '2.2g', weightG: 2.2, priceJpy: 660 },
+    ],
+  };
+  const jsonLd = generateLureJsonLd(spoon, sampleBrand);
+  assert.ok(jsonLd !== null);
+  assert.equal(jsonLd.category, 'エリアトラウト用スプーン');
+  assert.deepEqual(jsonLd.weight, {
+    '@type': 'QuantitativeValue',
+    minValue: 1.6,
+    maxValue: 2.2,
+    unitCode: 'GRM',
+    unitText: 'g',
+  });
+  assert.equal('additionalProperty' in jsonLd, false);
+
+  const single = generateLureJsonLd({ ...spoon, variations: [spoon.variations[0]] }, sampleBrand);
+  assert.deepEqual(single?.weight, { '@type': 'QuantitativeValue', value: 1.6, unitCode: 'GRM', unitText: 'g' });
+});
+
+test('generateLureJsonLd: relatedLures が渡された場合は isRelatedTo を付与する', () => {
+  const relatedLure: Lure = {
+    ...sampleLure,
+    id: 'related-1',
+    slug: 'related-1',
+    name: 'Related Minnow',
+    nameJa: '関連ミノー',
+  };
+  const jsonLd = generateLureJsonLd(sampleLure, sampleBrand, [relatedLure]);
+  assert.ok(jsonLd !== null);
+  assert.deepEqual(jsonLd.isRelatedTo, [
+    {
+      '@type': 'Product',
+      name: '関連ミノー',
+      url: `${SITE_URL}/lures/related-1/`,
+    },
+  ]);
 });
 
 test('generateLureJsonLd: バリエーション価格が無ければ referencePriceJpy にフォールバックする', () => {
@@ -137,6 +202,12 @@ test('generateLureJsonLd: 実データで Product を出力する場合は必ず
     if (ld === null) continue;
     emitted++;
     assert.equal(ld['@type'], 'Product');
+    assert.equal(ld.url, `${SITE_URL}/lures/${lure.slug}/`);
+    assert.equal(ld.sku, lure.slug);
+    // エリア版はどのルアーも自重を持つので、Product には必ず weight が付く
+    const weight = ld.weight as Record<string, unknown>;
+    assert.equal(weight?.['@type'], 'QuantitativeValue', `weight が無い: ${lure.slug}`);
+    assert.equal(weight.unitCode, 'GRM');
     const offer = ld.offers as Record<string, unknown>;
     assert.ok(offer && typeof offer === 'object');
     assert.equal(offer['@type'], 'AggregateOffer');

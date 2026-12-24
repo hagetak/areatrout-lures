@@ -51,6 +51,7 @@ interface LurePageLayoutProps {
   lure: Lure;
   brand: Brand;
   relatedLures?: RelatedLureItem[];
+  sameBrandLures?: RelatedLureItem[];
   children: React.ReactNode;
 }
 
@@ -58,6 +59,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
   lure,
   brand,
   relatedLures,
+  sameBrandLures,
   children,
 }) => {
   const firstVariation = lure.variations[0];
@@ -369,6 +371,36 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
               {relatedLures.map(({ lure: relLure, brandName: relBrandName }) => (
                 <Grid key={relLure.id} size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex' }}>
                   <LureCard lure={toLureListItem(relLure, relBrandName)} brandName={relBrandName} layout="stacked" />
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+        )}
+
+        {/* Same Brand Lures Section */}
+        {sameBrandLures && sameBrandLures.length > 0 && (
+          <Box component="section" sx={{ my: 4 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                flexWrap: 'wrap',
+                mb: 2,
+                gap: 1,
+              }}
+            >
+              <Typography variant="h4" component="h2">
+                {brand.nameJa || brand.name}の他のエリアルアー
+              </Typography>
+              <AppLink href={`/brands/${brand.slug}/`} sx={{ fontWeight: 600, fontSize: '0.95rem' }}>
+                「{brand.nameJa || brand.name}」の全モデルを見る →
+              </AppLink>
+            </Box>
+            <Grid container spacing={3}>
+              {sameBrandLures.slice(0, 3).map(({ lure: sameLure, brandName: sameBrandName }) => (
+                <Grid key={sameLure.id} size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex' }}>
+                  <LureCard lure={toLureListItem(sameLure, sameBrandName)} brandName={sameBrandName} layout="stacked" />
                 </Grid>
               ))}
             </Grid>

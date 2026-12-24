@@ -4,6 +4,7 @@ import robots from './robots';
 import sitemap from './sitemap';
 import { GET as getSearchIndex } from './search-index.json/route';
 import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
+import { toValidDate } from '@/lib/sitemap';
 import { SITE_URL } from '@/lib/utils';
 
 describe('app/robots.ts', () => {
@@ -22,11 +23,30 @@ describe('app/sitemap.ts', () => {
     // 重複 URL がないこと
     assert.equal(new Set(urls).size, urls.length, 'sitemap に重複 URL がある');
 
-    // 全 URL が末尾スラッシュ付きで SITE_URL 始まり、lastModified が有効な Date
+    // 全 URL が末尾スラッシュ付きで SITE_URL 始まり、lastModified が有効な Date、priority と changeFrequency が適正
+    const validFrequencies = new Set(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']);
     for (const entry of entries) {
       assert.ok(entry.url.startsWith(`${SITE_URL}/`), `不正な URL: ${entry.url}`);
       assert.ok(entry.url.endsWith('/'), `末尾スラッシュがない URL: ${entry.url}`);
       assert.ok(entry.lastModified instanceof Date && !Number.isNaN(entry.lastModified.getTime()));
+      assert.ok(
+        typeof entry.priority === 'number' && entry.priority >= 0.1 && entry.priority <= 1.0,
+        `不正な priority: ${entry.priority} (${entry.url})`
+      );
+      if (entry.changeFrequency) {
+        assert.ok(validFrequencies.has(entry.changeFrequency), `不正な changeFrequency: ${entry.changeFrequency}`);
+      }
+    }
+
+    // 一覧ページの lastModified は配下のルアー・メーカーの最新更新日時（あれば）にそろう
+    const lastModOf = (path: string) =>
+      (entries.find((e) => e.url === `${SITE_URL}${path}`)?.lastModified as Date).getTime();
+    const lureTimes = getAllLures()
+      .map((l) => toValidDate(l.lastUpdatedAt)?.getTime())
+      .filter((t): t is number => typeof t === 'number');
+    if (lureTimes.length > 0) {
+      assert.equal(lastModOf('/lures/'), Math.max(...lureTimes));
+      assert.ok(lastModOf('/') >= Math.max(...lureTimes));
     }
 
     // 固定ページが含まれる

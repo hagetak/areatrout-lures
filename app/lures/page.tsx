@@ -7,8 +7,10 @@ import { toBrandListItem, toLureListItems } from '@/lib/listData';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
 import { AppLink } from '@/src/components/AppLink';
 import { PageBanner } from '@/src/components/PageBanner';
+import { JsonLd } from '@/src/components/JsonLd';
 import { SITE_NAME } from '@/lib/utils';
 import { buildPageMetadata } from '@/lib/seo';
+import { generateLureListJsonLd } from '@/lib/jsonld';
 
 export function generateMetadata(): Metadata {
   const count = getAllLures().length;
@@ -32,6 +34,7 @@ export default function LuresIndexPage() {
 
   return (
     <Container maxWidth="lg">
+      <JsonLd data={generateLureListJsonLd(lures)} />
       <Breadcrumbs items={[{ label: 'ルアー一覧', href: '/lures/' }]} />
       <Box sx={{ my: 4 }}>
         <PageBanner
