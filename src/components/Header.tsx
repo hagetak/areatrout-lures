@@ -142,6 +142,12 @@ export const Header: React.FC = () => {
               <Button component={Link} href="/lures/" color="inherit" sx={{ fontWeight: 600 }}>
                 ルアー一覧
               </Button>
+              <Button component={Link} href="/box/" color="inherit" sx={{ fontWeight: 600 }}>
+                ルアーボックス
+              </Button>
+              <Button component={Link} href="/diagnosis/" color="inherit" sx={{ fontWeight: 600 }}>
+                釣行診断
+              </Button>
             </Box>
 
             {/* Mobile Actions */}
@@ -196,6 +202,12 @@ export const Header: React.FC = () => {
                 </MenuItem>
                 <MenuItem onClick={handleCloseNavMenu} component={Link} href="/lures/">
                   <Typography sx={{ textAlign: 'center' }}>ルアー一覧</Typography>
+                </MenuItem>
+                <MenuItem onClick={handleCloseNavMenu} component={Link} href="/box/">
+                  <Typography sx={{ textAlign: 'center' }}>ルアーボックス</Typography>
+                </MenuItem>
+                <MenuItem onClick={handleCloseNavMenu} component={Link} href="/diagnosis/">
+                  <Typography sx={{ textAlign: 'center' }}>釣行診断</Typography>
                 </MenuItem>
               </Menu>
             </Box>

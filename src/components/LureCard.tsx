@@ -31,6 +31,7 @@ import {
 } from '../../lib/utils';
 import { resolveAmazonUrl, resolveRakutenUrl } from '../../lib/affiliate';
 import { useTodayDate } from '../hooks/useTodayDate';
+import { AddToBoxButton } from './AddToBoxButton';
 
 interface ExpandMoreProps {
   expand: boolean;
@@ -141,19 +142,22 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
             >
               {brandName}
             </Typography>
-            {effectiveTags.length > 0 && (
-              <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                {effectiveTags.map((tag) => (
-                  <TagBadge
-                    key={tag}
-                    tag={tag}
-                    size="compact"
-                    active={Boolean(selectedTags?.includes(tag as LureTag))}
-                    onClick={onTagClick ? () => onTagClick(tag as LureTag) : undefined}
-                  />
-                ))}
-              </Box>
-            )}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+              {effectiveTags.length > 0 && (
+                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                  {effectiveTags.map((tag) => (
+                    <TagBadge
+                      key={tag}
+                      tag={tag}
+                      size="compact"
+                      active={Boolean(selectedTags?.includes(tag as LureTag))}
+                      onClick={onTagClick ? () => onTagClick(tag as LureTag) : undefined}
+                    />
+                  ))}
+                </Box>
+              )}
+              <AddToBoxButton slug={lure.slug} lureName={lure.nameJa || lure.name} variant="icon" size="small" />
+            </Box>
           </Box>
 
           <Typography component="h2" variant="h6" sx={{ mb: 0.5, fontWeight: 700, overflowWrap: 'anywhere' }}>

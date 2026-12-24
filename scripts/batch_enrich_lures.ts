@@ -39,14 +39,12 @@ import {
   resolveReferenceSourcesList,
 } from './resolve_grounding_urls';
 
-// GitHub Actions では Vertex AI（GCP、Workload Identity 連携）で呼ぶ（USE_VERTEXAI=true と GCP_PROJECT_ID を指定）。
-// AI Studio の Tier 1 は入力トークンが 1 分 200 万までで、まとめて処理すると 429 で止まりやすいため。
-// 手元で動かすときは、指定が無ければ Google AI Studio 直の API キー（GEMINI_API_KEY）を使う。
-const USE_VERTEXAI =
-  process.env.USE_VERTEXAI === 'true' || process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true';
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+// GitHub Actions では Vertex AI（GCP、Workload Identity 連携）で呼ぶ（GCP_PROJECT_ID を指定）。
+// AI Studio の Tier 1 は入力トークンが 1 分 200 万までで、まとめて処理すると 429 で止まりやすいため、
+// Vertex AI を利用してクォータ制限を緩和している。
 const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || '';
 const GCP_LOCATION = process.env.GCP_LOCATION || process.env.GOOGLE_CLOUD_LOCATION || 'global';
+const USE_VERTEXAI = Boolean(GCP_PROJECT_ID);
 // 既定は文章品質・発掘力のバランスが良い gemini-3.8-flash（最安重視なら GEMINI_MODEL=gemini-3.5-flash-lite）
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const ALLOW_MODEL_DOWNGRADE = process.env.ALLOW_MODEL_DOWNGRADE === 'true';
@@ -205,7 +203,7 @@ function logUsageSummary(): void {
 
   const backendLabel = USE_VERTEXAI
     ? `Vertex AI (project=${GCP_PROJECT_ID}, location=${GCP_LOCATION})`
-    : 'Google AI Studio (GEMINI_API_KEY)';
+    : 'Google AI Studio (Default Auth)';
   console.log('\n--- Gemini API 利用サマリー ---');
   console.log(`Backend: ${backendLabel} / Model: ${GEMINI_MODEL}`);
   console.log(`API呼び出し回数: ${usageStats.apiCalls}`);
@@ -1556,23 +1554,14 @@ async function main() {
 
   let ai: GoogleGenAI;
   if (USE_VERTEXAI) {
-    if (!GCP_PROJECT_ID) {
-      throw new Error(
-        'USE_VERTEXAI=true が指定されていますが、環境変数 GCP_PROJECT_ID が設定されていません。'
-      );
-    }
     ai = new GoogleGenAI({
       vertexai: true,
       project: GCP_PROJECT_ID,
       location: GCP_LOCATION,
     });
   } else {
-    if (!GEMINI_API_KEY) {
-      throw new Error(
-        '環境変数 GEMINI_API_KEY（Google AI Studio API キー）が設定されていません。'
-      );
-    }
-    ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+    // APIキー指定なしで初期化（環境変数等による暗黙の認証を期待）
+    ai = new GoogleGenAI();
   }
 
   if (mode === 'discover') {

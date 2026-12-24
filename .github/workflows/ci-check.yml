@@ -76,8 +76,10 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           target=""
-          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
-            echo "Cloudflare Secrets 未設定のため、デプロイをスキップします。"
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN が未設定です。デプロイをスキップします。"
+          elif [ -z "$CF_ACCOUNT" ]; then
+            echo "::warning::CLOUDFLARE_ACCOUNT_ID が未設定です。デプロイをスキップします。"
           elif [ "$EVENT" = "pull_request" ]; then
             if [ "$HEAD_REPO" = "$REPO" ] && [ "$ACTOR" != "dependabot[bot]" ]; then
               target="preview"
@@ -87,7 +89,7 @@ jobs:
           elif [ "$REF" = "refs/heads/main" ]; then
             target="production"
           else
-            echo "main 以外のブランチのため、本番デプロイをスキップします。"
+            echo "main 以外のブランチのため、本番デプロイをスキップします (REF: $REF)。"
           fi
           echo "env=$target" >> "$GITHUB_OUTPUT"
 
@@ -120,7 +122,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: ${{ env.WRANGLER_VERSION }}
-          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'areatrout-lures' }} --branch=${{ github.head_ref }} --commit-dirty=true
+          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || github.event.repository.name }} --branch=${{ github.head_ref }} --commit-dirty=true
 
       - if: steps.target.outputs.env == 'preview' && steps.deploy.outputs.deployment-url != ''
         name: Comment preview URL on PR
@@ -158,4 +160,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: ${{ env.WRANGLER_VERSION }}
-          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'areatrout-lures' }} --branch=main --commit-dirty=true
+          command: pages deploy out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || github.event.repository.name }} --branch=main --commit-dirty=true
