@@ -25,6 +25,7 @@ import { LureCard } from './LureCard';
 import { LureVisual } from './LureVisual';
 import { LureTagList } from './LureTagList';
 import { ShareButtons } from './ShareButtons';
+import { ColorRotation } from './ColorRotation';
 import { OwnerBadges, OwnerComment } from './OwnerBadges';
 import { getOwnerEntry, toOwnerBadges } from '../../lib/owner';
 import {
@@ -38,14 +39,12 @@ import {
   mapBuoyancyToJapanese,
   mapBuoyancyToShortCode,
   mapCategoryToJapanese,
-  mapColorTypeToJapanese,
   mapLipTypeToJapanese,
   mapRetrieveStyleToJapanese,
   mapSwimRangeToJapanese,
   mapTargetFishToJapanese,
   mapWeightSystemToJapanese,
 } from '../../lib/utils';
-import { getColorDotHex } from '../../lib/labels';
 import { resolveAmazonUrl, resolveRakutenUrl, AFFILIATE_LINK_REL, EXTERNAL_LINK_REL } from '../../lib/affiliate';
 
 export interface RelatedLureItem {
@@ -361,31 +360,9 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
         {lure.colors && lure.colors.length > 0 && (
           <Box component="section" sx={{ my: 4 }}>
             <Typography variant="h4" component="h2" gutterBottom>
-              カラーラインナップ（メーカー標準色）
+              カラーラインナップと使い分けの目安（メーカー標準色）
             </Typography>
-            <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2 }}>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {lure.colors.map((c) => (
-                  <Chip
-                    key={`${c.code || ''}-${c.name}`}
-                    label={`${c.code ? `[${c.code}] ` : ''}${c.name}（${mapColorTypeToJapanese(c.colorType)}）`}
-                    avatar={
-                      <Box
-                        sx={{
-                          width: 12,
-                          height: 12,
-                          borderRadius: '50%',
-                          bgcolor: getColorDotHex(c.colorType),
-                          ml: 1,
-                        }}
-                      />
-                    }
-                    variant="outlined"
-                    sx={{ bgcolor: 'background.paper', fontWeight: 500 }}
-                  />
-                ))}
-              </Box>
-            </Paper>
+            <ColorRotation colors={lure.colors} />
           </Box>
         )}
 
