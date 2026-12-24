@@ -16,7 +16,9 @@ import {
   Chip,
 } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import { Brand, Lure } from '../../lib/types';
+import { Brand, Lure, LureVariation } from '../../lib/types';
+import { getAllBrands, getAllLures } from '../../lib/data';
+import { getSimilarWeightSpoons } from '../../lib/spoonWeights';
 import { AppLink } from './AppLink';
 import { Breadcrumbs } from './Breadcrumbs';
 import { LureCard } from './LureCard';
@@ -54,6 +56,11 @@ interface LurePageLayoutProps {
   brand: Brand;
   relatedLures?: RelatedLureItem[];
   sameBrandLures?: RelatedLureItem[];
+  similarWeightSpoons?: {
+    lure: Lure;
+    brandName: string;
+    matchedVariations?: LureVariation[];
+  }[];
   children: React.ReactNode;
 }
 
@@ -62,8 +69,13 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
   brand,
   relatedLures,
   sameBrandLures,
+  similarWeightSpoons,
   children,
 }) => {
+  const similarSpoons =
+    similarWeightSpoons ??
+    (lure.category === 'spoon' ? getSimilarWeightSpoons(lure, getAllLures(), getAllBrands(), 6) : []);
+
   const firstVariation = lure.variations[0];
   const officialUrl = lure.officialProductUrl || firstVariation?.officialLink || brand.website;
   const searchName = lure.nameJa || lure.name;
@@ -365,6 +377,34 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                 ))}
               </Box>
             </Paper>
+          </Box>
+        )}
+
+        {/* Similar Weight Spoons Section (for spoons only) */}
+        {similarSpoons && similarSpoons.length > 0 && (
+          <Box component="section" sx={{ my: 4 }}>
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="h4" component="h2" gutterBottom>
+                同じくらいの重さ（±0.2g）の他社スプーン
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {lure.nameJa || lure.name}（
+                {lure.variations.map((v) => `${v.weightG}g`).join('・')}
+                ）と近いウエイト展開を持つ、他メーカーのスプーンです。ウエイトローテーションや泳ぎ・シルエットの使い分けの比較にどうぞ。
+              </Typography>
+            </Box>
+            <Grid container spacing={3}>
+              {similarSpoons.map(({ lure: simLure, brandName: simBrandName, matchedVariations }) => (
+                <Grid key={simLure.id} size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex' }}>
+                  <LureCard
+                    lure={toLureListItem(simLure, simBrandName)}
+                    brandName={simBrandName}
+                    matchedVariations={matchedVariations}
+                    layout="stacked"
+                  />
+                </Grid>
+              ))}
+            </Grid>
           </Box>
         )}
 

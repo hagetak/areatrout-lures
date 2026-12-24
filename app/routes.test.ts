@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import robots from './robots';
 import sitemap from './sitemap';
+import { generateMetadata as generateSpoonWeightsMetadata } from './spoons/weights/page';
 import { generateStaticParams as generateScenarioStaticParams } from './scenarios/[id]/page';
 import { GET as getSearchIndex } from './search-index.json/route';
 import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
@@ -59,7 +60,7 @@ describe('app/sitemap.ts', () => {
     }
 
     // 固定ページが含まれる
-    for (const staticPath of ['/', '/brands/', '/lures/', '/about/', '/privacy/', '/contact/']) {
+    for (const staticPath of ['/', '/brands/', '/lures/', '/spoons/weights/', '/about/', '/privacy/', '/contact/']) {
       assert.ok(urls.includes(`${SITE_URL}${staticPath}`), `固定ページが不足: ${staticPath}`);
     }
 
@@ -133,3 +134,12 @@ describe('app/search-index.json/route.ts', () => {
     assert.deepEqual(body, JSON.parse(JSON.stringify(getSearchItems())));
   });
 });
+
+describe('app/spoons/weights/page.tsx', () => {
+  test('generateMetadata() が正しくタイトルと canonical URL を返す', async () => {
+    const meta = await generateSpoonWeightsMetadata();
+    assert.ok(typeof meta.title === 'string' && meta.title.includes('スプーンの重さ早見表'));
+    assert.equal(meta.alternates?.canonical, '/spoons/weights/');
+  });
+});
+
