@@ -2,9 +2,17 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import robots from './robots';
 import sitemap from './sitemap';
+import { generateStaticParams as generateScenarioStaticParams } from './scenarios/[id]/page';
 import { GET as getSearchIndex } from './search-index.json/route';
 import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
+import { toLureListItems } from '@/lib/listData';
 import { hasLurePageContent } from '@/lib/content';
+import {
+  MIN_SCENARIO_LURES,
+  SCENARIOS,
+  getLuresForScenario,
+  getScenariosWithMinLures,
+} from '@/lib/scenarios';
 import { toValidDate } from '@/lib/sitemap';
 import { SITE_URL } from '@/lib/utils';
 
@@ -17,7 +25,7 @@ describe('app/robots.ts', () => {
 });
 
 describe('app/sitemap.ts', () => {
-  test('固定ページ・本文ありルアー・掲載対象メーカーのみを重複なく末尾スラッシュ付きで出力する', () => {
+  test('固定ページ・本文ありルアー・掲載対象メーカー・5件以上のシナリオのみを重複なく末尾スラッシュ付きで出力する', () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
 
@@ -55,6 +63,19 @@ describe('app/sitemap.ts', () => {
       assert.ok(urls.includes(`${SITE_URL}${staticPath}`), `固定ページが不足: ${staticPath}`);
     }
 
+    // 5件以上のシナリオページが含まれ、5件未満のシナリオ（もしあれば）は除外される
+    const allBrands = getAllBrands();
+    const allLures = toLureListItems(getAllLures(), allBrands);
+    const availableScenarioIds = new Set(getScenariosWithMinLures(allLures, allBrands).map((s) => s.id));
+    for (const scenario of SCENARIOS) {
+      const scenarioUrl = `${SITE_URL}/scenarios/${scenario.id}/`;
+      if (availableScenarioIds.has(scenario.id)) {
+        assert.ok(urls.includes(scenarioUrl), `5件以上のシナリオが sitemap に不足: ${scenario.id}`);
+      } else {
+        assert.ok(!urls.includes(scenarioUrl), `5件未満のシナリオが sitemap に含まれている: ${scenario.id}`);
+      }
+    }
+
     // 本文のあるルアーのみ含まれ、本文のないルアーは除外される
     const lures = getAllLures();
     for (const l of lures) {
@@ -76,6 +97,30 @@ describe('app/sitemap.ts', () => {
         assert.ok(!urls.includes(brandUrl), `ルアー0件メーカーが含まれている: ${b.slug}`);
       }
     }
+  });
+});
+
+describe('app/scenarios/[id]/page.tsx generateStaticParams', () => {
+  test('5件以上のシナリオのみページ生成パラメータを返す', () => {
+    const params = generateScenarioStaticParams();
+    assert.ok(params.length >= 1, '生成対象シナリオが0件');
+
+    const allBrands = getAllBrands();
+    const allLures = toLureListItems(getAllLures(), allBrands);
+
+    // 生成された全パラメータのシナリオが5件以上を満たしていること
+    for (const p of params) {
+      const scenario = SCENARIOS.find((s) => s.id === p.id);
+      assert.ok(scenario, `未知のシナリオ ID: ${p.id}`);
+      const lures = getLuresForScenario(scenario, allLures, allBrands);
+      assert.ok(
+        lures.length >= MIN_SCENARIO_LURES,
+        `該当が${MIN_SCENARIO_LURES}件未満のシナリオが生成されている: ${p.id} (${lures.length}件)`
+      );
+    }
+
+    // 現在のデータでは 6 つすべてのシナリオが 5 件以上あり生成されること
+    assert.equal(params.length, SCENARIOS.length);
   });
 });
 

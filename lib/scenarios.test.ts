@@ -1,7 +1,14 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENARIOS, findScenario } from './scenarios';
-import { ALL_CATEGORIES, ALL_RETRIEVE_STYLES, ALL_SWIM_RANGES, LENGTH_DEFAULT, WEIGHT_DEFAULT, filterAndSortLures } from './lureFilter';
+import {
+  MIN_SCENARIO_LURES,
+  SCENARIOS,
+  findScenario,
+  getLuresForScenario,
+  getScenariosWithMinLures,
+  groupScenarioLuresByCategory,
+} from './scenarios';
+import { ALL_CATEGORIES, ALL_RETRIEVE_STYLES, ALL_SWIM_RANGES, WEIGHT_DEFAULT } from './lureFilter';
 import { getAllBrands, getAllLures } from './data';
 import { toLureListItems } from './listData';
 
@@ -22,32 +29,48 @@ describe('シチュエーションのプリセット', () => {
     assert.equal(findScenario('nope'), undefined);
   });
 
-  test('いまの収録データで、どのプリセットも1件以上ヒットする', () => {
+  test('いまの収録データで、どのプリセットも5件以上ヒットしページ生成対象になる', () => {
     const brands = getAllBrands();
     const lures = toLureListItems(getAllLures(), brands);
-    const priceMap = new Map(brands.map((b) => [b.id, b.priceRange]));
+
     for (const s of SCENARIOS) {
-      const res = filterAndSortLures(lures, priceMap, {
-        selectedBrands: brands.map((b) => b.id),
-        allBrandsCount: brands.length,
-        selectedBuoyancies: ['floating', 'suspending', 'slow-sinking', 'sinking', 'heavy-sinking'],
-        selectedMaterials: ['metal', 'plastic', 'balsa', 'wood', 'resin'],
-        selectedCategories: s.categories ?? ALL_CATEGORIES,
-        selectedTargetFish: [],
-        selectedSwimRanges: s.swimRanges ?? [],
-        selectedRetrieveStyles: s.retrieveStyles ?? [],
-        selectedPriceRanges: ['entry', 'mid', 'high', 'premium'],
-        selectedReleaseYears: [],
-        minReleaseYear: null,
-        maxReleaseYear: null,
-        selectedTags: [],
-        lengthRange: LENGTH_DEFAULT,
-        weightRange: s.weightRange ?? WEIGHT_DEFAULT,
-        sortBy: 'recommended',
-        today: new Date('2026-12-23T00:00:00Z'),
-      });
-      // 入口として使えるよう、どのシチュエーションも 3 件以上は候補が出ること
-      assert.ok(res.length >= 3, `${s.id} が ${res.length} 件`);
+      const res = getLuresForScenario(s, lures, brands);
+      assert.ok(
+        res.length >= MIN_SCENARIO_LURES,
+        `${s.id} が ${res.length} 件（最小要件: ${MIN_SCENARIO_LURES}件）`
+      );
+    }
+
+    const available = getScenariosWithMinLures(lures, brands, MIN_SCENARIO_LURES);
+    assert.equal(available.length, SCENARIOS.length);
+
+    // 閾値を大きくした場合は該当しないシナリオが除外されること
+    const impossible = getScenariosWithMinLures(lures, brands, 9999);
+    assert.equal(impossible.length, 0);
+  });
+
+  test('groupScenarioLuresByCategory で種類ごとに正しく分類される', () => {
+    const brands = getAllBrands();
+    const lures = toLureListItems(getAllLures(), brands);
+
+    for (const s of SCENARIOS) {
+      const matchedLures = getLuresForScenario(s, lures, brands);
+      const groups = groupScenarioLuresByCategory(matchedLures);
+
+      // グループ内の全ルアーの合計件数が一致すること
+      const totalInGroups = groups.reduce((acc, g) => acc + g.lures.length, 0);
+      assert.equal(totalInGroups, matchedLures.length, `${s.id} のグループ合計件数不一致`);
+
+      // 各グループのカテゴリが重複せず、ラベルが存在すること
+      const categories = groups.map((g) => g.category);
+      assert.equal(new Set(categories).size, categories.length);
+      for (const g of groups) {
+        assert.ok(g.categoryLabel.length > 0);
+        assert.ok(g.lures.length > 0);
+        for (const l of g.lures) {
+          assert.equal(l.category, g.category);
+        }
+      }
     }
   });
 });
