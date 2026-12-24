@@ -16,11 +16,8 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ShareIcon from '@mui/icons-material/Share';
-import SearchIcon from '@mui/icons-material/Search';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import Link from 'next/link';
-import type { BrandListItem, LureListItem } from '@/lib/listData';
+import type { LureListItem } from '@/lib/listData';
 import {
   DIAGNOSIS_SEASONS,
   DIAGNOSIS_ACTIVITIES,
@@ -39,18 +36,14 @@ import {
   type DiagnosisResultItem,
 } from '@/lib/diagnosis';
 import { LureVisual } from './LureVisual';
-import { AppLink } from './AppLink';
 import {
   mapBuoyancyToJapanese,
   formatLengthRange,
-  formatWeightRange,
-  SITE_NAME,
 } from '@/lib/utils';
 import { AddToBoxButton } from './AddToBoxButton';
 
 interface DiagnosisWizardProps {
   lures: LureListItem[];
-  brands: BrandListItem[];
 }
 
 const RANK_BADGES = [
@@ -59,9 +52,7 @@ const RANK_BADGES = [
   { label: '抑えの1本', color: '#78350F', bgcolor: '#FFEDD5', border: '#FDBA74' },
 ];
 
-export const DiagnosisWizard: React.FC<DiagnosisWizardProps> = ({ lures, brands }) => {
-  const brandMap = useMemo(() => new Map(brands.map((b) => [b.id, b.name])), [brands]);
-
+export const DiagnosisWizard: React.FC<DiagnosisWizardProps> = ({ lures }) => {
   const [answers, setAnswers] = useState<DiagnosisAnswers>(() => {
     if (typeof window === 'undefined') return {};
     const params = new URLSearchParams(window.location.search);

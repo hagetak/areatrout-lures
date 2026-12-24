@@ -1,10 +1,8 @@
 import type { LureListItem } from './listData';
 import {
   BUOYANCY_LABELS,
-  BODY_MATERIAL_SHORT_LABELS,
   CATEGORY_LABELS,
 } from './labels';
-import { LURE_TAGS } from './types';
 
 export type DiagnosisSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type DiagnosisActivity = 'stocking' | 'active' | 'tough';

@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Container, Box, CircularProgress, Typography } from '@mui/material';
 import { getAllBrands, getAllLures } from '@/lib/data';
-import { toBrandListItem, toLureListItems } from '@/lib/listData';
+import { toLureListItems } from '@/lib/listData';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
 import { PageBanner } from '@/src/components/PageBanner';
 import { DiagnosisWizard } from '@/src/components/DiagnosisWizard';
@@ -46,7 +46,6 @@ export default function DiagnosisPage() {
         <Suspense fallback={<LoadingFallback />}>
           <DiagnosisWizard
             lures={toLureListItems(lures, brands)}
-            brands={brands.map(toBrandListItem)}
           />
         </Suspense>
       </Box>

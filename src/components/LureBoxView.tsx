@@ -19,60 +19,43 @@ import {
   Alert,
   Snackbar,
   LinearProgress,
-  Tooltip,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ShareIcon from '@mui/icons-material/Share';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ColorLensOutlinedIcon from '@mui/icons-material/ColorLensOutlined';
-import DriveFileMoveOutlinedIcon from '@mui/icons-material/DriveFileMoveOutlined';
-import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import { useLureBoxes } from '@/src/hooks/useLureBoxes';
 import {
   analyzeBox,
   decodeSharedBox,
   buildBoxShareUrl,
   BOX_SITUATION_TAGS,
-  GENERAL_COLOR_PRESETS,
   type SharedBoxData,
-  type LureBoxItem,
 } from '@/lib/box';
 import type { BrandListItem, LureListItem } from '@/lib/listData';
 import { AppLink } from './AppLink';
 import { LureVisual } from './LureVisual';
 import { AddToBoxButton } from './AddToBoxButton';
 import {
-  formatLengthRange,
   mapBuoyancyToJapanese,
-  mapBuoyancyToShortCode,
   SITE_NAME,
 } from '@/lib/utils';
+import type { BuoyancyType } from '@/lib/types';
 
 interface LureBoxViewProps {
   allLures: LureListItem[];
   allBrands: BrandListItem[];
-  lureColorsMap?: Record<string, string[]>;
 }
 
 export const LureBoxView: React.FC<LureBoxViewProps> = ({
   allLures,
   allBrands,
-  lureColorsMap = {},
 }) => {
   const searchParams = useSearchParams();
   const shareParam = searchParams.get('share');
@@ -85,7 +68,6 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
     createBox,
     deleteBox,
     removeLureFromBox,
-    addLureToBox,
     importSharedBox,
     setBoxTag,
   } = useLureBoxes();
@@ -123,7 +105,7 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
     return analyzeBox(currentBoxLures, allLures, activeBox.tag);
   }, [currentBoxLures, allLures, activeBox.tag]);
 
-  const { distribution, recommendations, situationTag } = analysis;
+  const { distribution, recommendations } = analysis;
 
   const shareUrl = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -300,7 +282,7 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
               {Object.entries(distribution.buoyancyPercentages).map(([key, val]) => (
                 <Box key={key}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption">{mapBuoyancyToJapanese(key as any)}</Typography>
+                    <Typography variant="caption">{mapBuoyancyToJapanese(key === 'heavySinking' ? 'heavy-sinking' : (key as BuoyancyType))}</Typography>
                     <Typography variant="caption" sx={{ fontWeight: 700 }}>{val}%</Typography>
                   </Box>
                   <LinearProgress variant="determinate" value={val} sx={{ height: 8, borderRadius: 4 }} />
