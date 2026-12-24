@@ -1144,6 +1144,15 @@ function mergeVariations(
       rakutenLink: resolveRakutenUrl(mergedBase, brandName, lureName),
     };
   });
+
+  // バリエーションの順序を安定させる（ウェイト昇順 > 全長昇順 > 名前昇順）
+  return merged.sort((a, b) => {
+    if (a.weightG !== b.weightG) return a.weightG - b.weightG;
+    const lenA = a.lengthMm ?? 0;
+    const lenB = b.lengthMm ?? 0;
+    if (lenA !== lenB) return lenA - lenB;
+    return a.name.localeCompare(b.name, 'ja', { numeric: true });
+  });
 }
 
 async function enrichLure(

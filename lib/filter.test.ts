@@ -66,7 +66,7 @@ describe('Area trout lure filter accuracy and performance', () => {
 
     assert.equal(matched.length, 2, 'Both S-CRA (21SS/25SS) and HI BURST should match');
     const scra = matched.find((l) => l.slug === 'forest-s-cra')!;
-    assert.deepEqual(scra.matchedVariations.map((v) => v.name), ['21SS', '25SS']);
+    assert.deepEqual(scra.matchedVariations.map((v) => v.name).sort(), ['21SS', '25SS'].sort());
     for (const lure of matched) {
       for (const v of lure.matchedVariations) {
         assert.ok((v.lengthMm ?? 0) >= minLen && (v.lengthMm ?? 0) <= maxLen);
@@ -88,7 +88,7 @@ describe('Area trout lure filter accuracy and performance', () => {
     const floating = byBuoyancy('floating');
     assert.equal(floating.length, 1, 'Only S-CRA should match floating');
     assert.equal(floating[0].slug, 'forest-s-cra');
-    assert.deepEqual(floating[0].matchedVariations.map((v) => v.name), ['21F', '25F', '30F']);
+    assert.deepEqual(floating[0].matchedVariations.map((v) => v.name).sort(), ['21F', '25F', '30F'].sort());
 
     const slowSinking = byBuoyancy('slow-sinking');
     assert.deepEqual(slowSinking.map((l) => l.slug), ['forest-s-cra']);
