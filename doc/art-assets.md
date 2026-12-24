@@ -1,7 +1,7 @@
 # ブランド・サイト素材まとめ
 
 `エリアトラウトルアー図鑑（areatrout-lures）` のビジュアル素材の一覧、デザイン方針、再生成手順をまとめたドキュメントです。
-SNS 素材（X / YouTube / Instagram / TikTok のヘッダー・アイコン等）は、渓流版から移植した時点で削除しました。必要になったら改めて作ります。
+SNS 素材（X / YouTube / Instagram / TikTok のアイコン・ヘッダー・バナー・カバー）も `pnpm art` で作れます。一覧と使い方は `assets/sns/README.md`。
 
 ---
 

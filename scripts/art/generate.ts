@@ -1,6 +1,6 @@
 /**
  * エリアトラウトルアー図鑑 アセット自動生成スクリプト（hagetak/Liangshan scripts/art/generate.ts 準拠）。
- * サイト内ビジュアル・favicon/アプリアイコン・ショート動画用の背景を一括生成する（SNS 素材は扱わない）。
+ * サイト内ビジュアル・favicon/アプリアイコン・ショート動画用の背景・SNS 素材（X / YouTube / Instagram / TikTok）を一括生成する。
  * 生成しない場合でも、サイトには SVG から作ったアイコン・バナーが入っている。
  *
  *   pnpm art --dry-run                        一覧・プロンプト・概算費用だけ（課金なし）
@@ -9,7 +9,9 @@
  *   pnpm art --only brand-mark,hero-area    指定キーだけ生成
  *   pnpm art --force                          既存ファイルを上書きして作り直す
  *   pnpm art --ref public/art/site/hero-area.webp  参照画像でトーンを揃える
- *   pnpm art --derive-only                    API を呼ばず既存マスターから favicon・OGP 背景などの派生のみ再生成
+ *   pnpm art --kind sns,highlight             SNS 素材と Instagram ハイライトカバーだけ生成
+ *   pnpm art --derive-only                    API を呼ばず既存マスターから favicon・OGP 背景・SNS 派生と文字入り版だけ再生成
+ *   pnpm art --derive-only --no-compose       文字入り版の合成（Chrome を使う）を省く
  *
  * 認証（どちらか）
  *   A) Vertex AI（既定・GCP クレジット）:
@@ -27,7 +29,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { catalog, type Asset, type Kind } from './catalog';
-import { deriveBrandIcons, deriveSharedAssets } from './postprocess';
+import { composeBrandedSns, deriveBrandIcons, deriveSharedAssets } from './postprocess';
 
 const args = process.argv.slice(2);
 const flag = (n: string) => args.includes(`--${n}`);
@@ -47,7 +49,7 @@ const MANIFEST = SELFTEST
 mkdirSync(RAW, { recursive: true });
 mkdirSync(dirname(MANIFEST), { recursive: true });
 if (!existsSync(MANIFEST)) {
-  writeFileSync(MANIFEST, JSON.stringify({ icon: [], site: [], common: [] }, null, 2) + '\n');
+  writeFileSync(MANIFEST, JSON.stringify({ icon: [], site: [], sns: [], highlight: [], common: [] }, null, 2) + '\n');
 }
 
 const provider = process.env.ART_PROVIDER ?? 'vertex';
@@ -186,6 +188,8 @@ type Manifest = Record<Kind, string[]>;
 const manifest: Manifest = {
   icon: [],
   site: [],
+  sns: [],
+  highlight: [],
   common: [],
   ...(JSON.parse(readFileSync(MANIFEST, 'utf8')) as Partial<Manifest>),
 };
@@ -212,6 +216,15 @@ async function runDerivatives() {
   const sharedFiles = await deriveSharedAssets(BASE_OUT);
   if (sharedFiles.length > 0) {
     console.log(`[derive:shared] ${sharedFiles.length}件: ${sharedFiles.join(', ')}`);
+  }
+
+  if (!flag('no-compose')) {
+    try {
+      const composed = await composeBrandedSns(BASE_OUT);
+      if (composed.length > 0) console.log(`[compose:sns] ${composed.length}件: ${composed.join(', ')}`);
+    } catch (e) {
+      console.warn(`[compose:sns] スキップ: ${(e as Error).message}`);
+    }
   }
 }
 

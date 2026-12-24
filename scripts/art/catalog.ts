@@ -8,7 +8,7 @@
  * - AI 特有の紙・布・キャンバス・セピア・ビンテージ・油絵調テクスチャを徹底排除
  */
 
-export type Kind = 'icon' | 'site' | 'common';
+export type Kind = 'icon' | 'site' | 'sns' | 'highlight' | 'common';
 
 export type AspectRatio = '1:1' | '3:4' | '4:3' | '9:16' | '16:9';
 
@@ -175,6 +175,140 @@ export function catalog(): Asset[] {
         'Vertical photograph looking down at the calm surface of a clear managed trout pond: soft concentric ripple rings in the lower third, ' +
         'calm dark blue water with open negative space in the upper and middle areas for overlaid content. ' +
         AREA_PHOTO_STYLE,
+    },
+
+    // =========================================================================
+    // 4. SNS 用素材（X / YouTube / Instagram / TikTok）。文字なしで作り、文字入り版は postprocess で合成する
+    // =========================================================================
+    {
+      kind: 'sns',
+      key: 'x-header-clean',
+      out: 'assets/sns/x/x-header-clean.png',
+      format: 'png',
+      w: 1500,
+      h: 500,
+      aspect: '16:9',
+      position: 'centre',
+      usage: 'X ヘッダー（1500x500・文字なし。文字入りの x-header.png を自動で合成）',
+      prompt:
+        'Wide panoramic low-angle view across the calm surface of a clear Japanese managed trout pond, composed for a wide 3:1 crop across the middle band. ' +
+        'The left half is calm dark navy-blue water with clean open negative space; on the right third, soft concentric ripple rings spread where a small spoon lure just landed. ' +
+        AREA_PHOTO_STYLE,
+    },
+    {
+      kind: 'sns',
+      key: 'yt-banner-clean',
+      out: 'assets/sns/youtube/yt-banner-clean.png',
+      format: 'png',
+      w: 2560,
+      h: 1440,
+      aspect: '16:9',
+      usage: 'YouTube チャンネルバナー（2560x1440・文字なし。中央のセーフエリアに文字を入れた yt-banner.png を自動で合成）',
+      prompt:
+        'Wide 16:9 photograph of a quiet Japanese managed trout fishing pond in soft cool morning light. ' +
+        'The horizontal center band is calm deep blue water with gentle ripple rings, a clean balanced focal strip; a soft tree line frames the top third and a simple gravel bank the bottom third. ' +
+        AREA_PHOTO_STYLE,
+    },
+    {
+      kind: 'sns',
+      key: 'yt-thumb-bg',
+      out: 'assets/sns/youtube/yt-thumb-bg-16x9.png',
+      format: 'png',
+      w: 1280,
+      h: 720,
+      aspect: '16:9',
+      usage: 'YouTube 通常動画のサムネイル・X の告知カードの共通背景（16:9。左2/3は文字とルアーを置く場所）',
+      prompt:
+        'Single continuous seamless wide photograph from one camera lens (never split-screen, never collage, no dividing line). ' +
+        'Close to the surface of a clear managed trout pond: on the right, a rainbow trout rises just under the surface in crisp focus, ' +
+        'while calm blue water recedes into soft smooth bokeh across the left and center of the frame. ' +
+        AREA_PHOTO_STYLE,
+    },
+    {
+      kind: 'sns',
+      key: 'ig-feed-bg',
+      out: 'assets/sns/instagram/ig-feed-bg-4x5.png',
+      format: 'png',
+      w: 1080,
+      h: 1350,
+      aspect: '3:4',
+      position: 'centre',
+      usage: 'Instagram フィード投稿・カルーセル表紙の共通背景（4:5 = 1080x1350）',
+      prompt:
+        'Vertical editorial photograph looking down at the calm surface of a clear managed trout pond. ' +
+        'Smooth blue-green water with faint ripple rings fills the central area, leaving clean low-clutter space for overlaid lure specs and cards; a soft reflection of trees frames the top edge. ' +
+        AREA_PHOTO_STYLE,
+    },
+    {
+      kind: 'sns',
+      key: 'short-vertical-bg',
+      out: 'assets/sns/youtube/yt-shorts-cover-bg.png',
+      format: 'png',
+      w: 1080,
+      h: 1920,
+      aspect: '9:16',
+      usage: '縦のショート動画（YouTube Shorts / Instagram Reels / TikTok）共通のカバーと背景（9:16 = 1080x1920）',
+      prompt:
+        'Single continuous seamless vertical 9:16 photograph shot from one camera perspective (never split-screen, never diptych, never collage, no horizontal seam). ' +
+        'Looking gently down across a calm Japanese managed trout pond: a soft distant tree line at the top, calm blue water with spreading ripple rings in the center, ' +
+        'and clear shallow water over a smooth gravel bottom in the quiet foreground. ' +
+        AREA_PHOTO_STYLE,
+    },
+
+    // =========================================================================
+    // 5. Instagram ハイライトカバー（4種・同じトーン）
+    // =========================================================================
+    {
+      kind: 'highlight',
+      key: 'ig-highlight-spoon',
+      out: 'assets/sns/instagram/ig-highlight-spoon.png',
+      format: 'png',
+      w: 1080,
+      h: 1080,
+      aspect: '1:1',
+      usage: 'Instagram ハイライトカバー「スプーン」',
+      prompt:
+        'Single centered emblem of one small teardrop-shaped trout fishing spoon lure in glossy orange-and-gold with a tiny split ring and a single barbless hook, angled slightly. ' +
+        ICON_STYLE,
+    },
+    {
+      kind: 'highlight',
+      key: 'ig-highlight-plug',
+      out: 'assets/sns/instagram/ig-highlight-plug.png',
+      format: 'png',
+      w: 1080,
+      h: 1080,
+      aspect: '1:1',
+      usage: 'Instagram ハイライトカバー「クランク・プラグ」',
+      prompt:
+        'Single centered emblem of one small chubby crankbait fishing lure for trout with a short clear diving lip and a single barbless hook, side view, simple light-blue and white body. ' +
+        ICON_STYLE,
+    },
+    {
+      kind: 'highlight',
+      key: 'ig-highlight-pond',
+      out: 'assets/sns/instagram/ig-highlight-pond.png',
+      format: 'png',
+      w: 1080,
+      h: 1080,
+      aspect: '1:1',
+      usage: 'Instagram ハイライトカバー「釣り場・ポンド」',
+      prompt:
+        'Single centered clean emblem of a calm pond: three smooth concentric light-blue ripple rings on deep blue water with one small leaf floating at the center. ' +
+        ICON_STYLE,
+    },
+    {
+      kind: 'highlight',
+      key: 'ig-highlight-color',
+      out: 'assets/sns/instagram/ig-highlight-color.png',
+      format: 'png',
+      w: 1080,
+      h: 1080,
+      aspect: '1:1',
+      usage: 'Instagram ハイライトカバー「カラー・ローテーション」',
+      prompt:
+        'Single centered clean emblem of three small trout spoon lures fanned out side by side, in muted green, glossy orange-gold and pale pink, arranged like a color chart. ' +
+        ICON_STYLE,
     },
   ];
 }
