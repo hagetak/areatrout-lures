@@ -16,6 +16,7 @@ export interface Article {
   description: string;
   publishedAt: string;
   updatedAt?: string;
+  reviewedAt?: string;
   tags: string[];
   /** 記事で紹介したルアーの slug。記事の末尾にカードを出し、ルアー詳細から記事へリンクする */
   relatedLures: string[];
@@ -56,7 +57,8 @@ export function parseArticle(slug: string, source: string, knownLureSlugs: Set<s
   if (!SLUG.test(slug)) throw new Error(`${where}: file name must be lower-case kebab-case`);
   const publishedAt = str('publishedAt', true)!;
   const updatedAt = str('updatedAt', false);
-  for (const [k, v] of [['publishedAt', publishedAt], ['updatedAt', updatedAt]] as const) {
+  const reviewedAt = str('reviewedAt', false);
+  for (const [k, v] of [['publishedAt', publishedAt], ['updatedAt', updatedAt], ['reviewedAt', reviewedAt]] as const) {
     if (v && !DATE.test(v)) throw new Error(`${where}: "${k}" must be YYYY-MM-DD`);
   }
   const relatedLures = list('relatedLures');
@@ -75,6 +77,7 @@ export function parseArticle(slug: string, source: string, knownLureSlugs: Set<s
     description: str('description', true)!,
     publishedAt,
     updatedAt,
+    reviewedAt,
     tags: list('tags'),
     relatedLures,
     featured: data.featured === true,

@@ -10,7 +10,9 @@ import {
   buildTopicPrompt,
   embedLines,
   findStyleIssues,
+  isPublishCommand,
   normalizeTopics,
+  publishArticle,
   sanitizeBody,
 } from './articleWriter';
 import { ArticleBrief } from './articleBrief';
@@ -189,5 +191,56 @@ describe('findStyleIssues', () => {
 
   test('does not flag ordinary text', () => {
     assert.deepEqual(findStyleIssues('---\ntitle: t\n---\n正直、私なら A を選びます。'), []);
+  });
+});
+
+describe('isPublishCommand & publishArticle', () => {
+  test('matches /publish command at start of comment only', () => {
+    assert.equal(isPublishCommand('/publish'), true);
+    assert.equal(isPublishCommand('  /publish  '), true);
+    assert.equal(isPublishCommand('/publish\n確認しました'), true);
+    assert.equal(isPublishCommand('/publish ok'), true);
+    assert.equal(isPublishCommand('/publisher'), false);
+    assert.equal(isPublishCommand('あとで /publish します'), false);
+    assert.equal(isPublishCommand('/skip'), false);
+  });
+
+  test('switches draft to false, updates dates, and strips experience marker', () => {
+    const md = assembleArticle({ brief, draft, publishedAt: '2026-12-20', model: 'gemini-3.8-flash', dataVersion: 'abcd1234' });
+    const res = publishArticle(md, { date: '2026-12-25' });
+    assert.equal(res.changed, true);
+    assert.equal(res.wasDraft, true);
+    assert.equal(res.removedExperienceMarkers, 1);
+    assert.doesNotMatch(res.markdown, /<!--\s*一次体験/);
+
+    const parsed = parseArticle('a-vs-b', res.markdown, known.lures);
+    assert.equal(parsed.draft, false);
+    assert.equal(parsed.publishedAt, '2026-12-25');
+    assert.equal(parsed.reviewedAt, '2026-12-25');
+  });
+
+  test('keeps publishedAt when article is already published', () => {
+    const already = [
+      '---',
+      'title: "テスト記事"',
+      'description: "説明文です"',
+      'publishedAt: 2026-12-10',
+      'tags: [比較]',
+      'relatedLures: [a-spoon, b-spoon]',
+      'featured: false',
+      'draft: false',
+      '---',
+      '',
+      '## 見出し',
+      '',
+      '本文です。',
+      '',
+    ].join('\n');
+    const res = publishArticle(already, { date: '2026-12-25' });
+    const parsed = parseArticle('a-vs-b', res.markdown, known.lures);
+    assert.equal(res.wasDraft, false);
+    assert.equal(res.removedExperienceMarkers, 0);
+    assert.equal(parsed.publishedAt, '2026-12-10');
+    assert.equal(parsed.reviewedAt, '2026-12-25');
   });
 });

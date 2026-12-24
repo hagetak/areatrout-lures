@@ -523,3 +523,63 @@ export function embedLines(markdown: string): string[] {
     .map((l) => l.trim())
     .filter((l) => /^::(compare|lure|lures)\[/.test(l));
 }
+
+// ---------------------------------------------------------------------------
+// 5. PR コメント（/publish）での公開状態への切り替え
+// ---------------------------------------------------------------------------
+
+/** PR コメントが公開コマンド（/publish）かどうかを判定する */
+export function isPublishCommand(comment: string): boolean {
+  return /^\/publish(?:\s|$)/.test(comment.trim());
+}
+
+export interface PublishResult {
+  markdown: string;
+  changed: boolean;
+  wasDraft: boolean;
+  removedExperienceMarkers: number;
+}
+
+const EXPERIENCE_COMMENT_RE = /<!--\s*一次体験[\s\S]*?-->/g;
+
+/**
+ * 下書き記事を公開状態（draft: false）に切り替える。
+ * - frontmatter の draft を false にし、reviewedAt を設定する（元が下書きなら publishedAt も当日へ更新）
+ * - 本文に残っている `<!-- 一次体験 ... -->` 目印コメントを取り除く
+ */
+export function publishArticle(original: string, opts: { date: string }): PublishResult {
+  const text = original.replace(/\r\n?/g, '\n');
+  const end = text.indexOf('\n---', 4);
+  if (!text.startsWith('---\n') || end < 0) throw new Error('記事の frontmatter が見つかりません');
+
+  const fmLines = text.slice(4, end).split('\n');
+  const wasDraft = fmLines.some((l) => /^draft:\s*true\s*$/.test(l));
+  const replace = (key: string, value: string) => {
+    const i = fmLines.findIndex((l) => l.startsWith(`${key}:`));
+    if (i >= 0) fmLines[i] = `${key}: ${value}`;
+    else fmLines.push(`${key}: ${value}`);
+  };
+
+  replace('draft', 'false');
+  if (wasDraft && fmLines.some((l) => l.startsWith('publishedAt:'))) {
+    replace('publishedAt', opts.date);
+  }
+  replace('reviewedAt', opts.date);
+
+  const rawBody = text.slice(end + 4).replace(/^\n+/, '');
+  const matches = rawBody.match(EXPERIENCE_COMMENT_RE);
+  const removedExperienceMarkers = matches ? matches.length : 0;
+  const body = rawBody
+    .replace(EXPERIENCE_COMMENT_RE, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (!body) throw new Error('本文が空です');
+
+  const markdown = ['---', ...fmLines, '---', '', body, ''].join('\n');
+  return {
+    markdown,
+    changed: markdown !== text,
+    wasDraft,
+    removedExperienceMarkers,
+  };
+}

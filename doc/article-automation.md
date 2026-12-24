@@ -26,7 +26,7 @@ PR にコメントすると、AI が書き手の語り口で記事を直して�
    - 体験メモ:「これは3年使ってる。放流直後によく投げる」→ 文章に広げて入れる（書いていない釣果・回数・釣り場の名前は足さない）
    - 指示:「導入を短く」「結論を先に」→ その通りに直す
    - 行コメントにすると、その箇所を中心に直す
-4. 公開するときは `draft: false` にして、`<!-- 一次体験` の目印を消してからマージ。
+4. 公開するときは PR に `/publish` とコメントする（`draft: false`・`reviewedAt` 設定・`<!-- 一次体験` 目印の削除をして push されます）か、手動で編集してからマージ。
 
 ## 仕組み
 
@@ -48,6 +48,7 @@ PR にコメントすると、AI が書き手の語り口で記事を直して�
 | `scripts/articles/topics.ts` | テーマ → 記事案 N 本（`tmp/articles/briefs.json`） |
 | `scripts/articles/generate.ts` | 記事案 → 下書き。読み込み検証・品質チェック・AI っぽさの採点と書き直し |
 | `scripts/articles/revise.ts` | PR コメント → 記事の修正 |
+| `scripts/articles/publish.ts` | PR コメント `/publish` → `draft: false`・`reviewedAt` 設定・`<!-- 一次体験` 削除 |
 | `scripts/articles/quality.ts` | 全記事の品質チェック（`pnpm exec tsx scripts/articles/quality.ts`） |
 | `scripts/articles/gemini.ts` | Gemini 呼び出し（Vertex AI）と概算費用 |
 | `.github/workflows/content-articles.yml` | 記事案 → 記事ごとにジョブ → PR |

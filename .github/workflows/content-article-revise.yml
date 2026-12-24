@@ -2,8 +2,9 @@ name: 'Content: Revise Article from PR Comment'
 
 # 記事の下書き PR（ブランチ articles/*）にオーナーがコメントすると、AI が記事を直して同じブランチに push する。
 # - 動くのはリポジトリのオーナーのコメントだけ。`/skip` で始まるコメントと、この bot の返信には反応しない
-# - コメントが体験メモなら、書き手の語り口で広げて本文に入れる。指示なら、その通りに直す（scripts/articles/revise.ts）
-# - 直すのは content/articles/ の記事ファイルだけ。draft・公開日・関連ルアーは変えない
+# - `/publish` で始まるコメントなら、AI を呼ばずに `draft: false`・`reviewedAt` 設定・`<!-- 一次体験` 目印削除を行う（scripts/articles/publish.ts）
+# - それ以外のコメントが体験メモなら、書き手の語り口で広げて本文に入れる。指示なら、その通りに直す（scripts/articles/revise.ts）
+# - 通常修正で直すのは本文・title・description・tags だけ。draft・公開日・関連ルアーは変えない
 #
 # push に使うトークン: secrets.ARTICLE_PR_TOKEN があればそれ（push で CI とプレビューが動く）、なければ GITHUB_TOKEN（CI は動かない）。
 # 返信コメントは常に GITHUB_TOKEN（bot 名義）で書く（PAT だとオーナー名義になり、自分の返信に反応してしまうため）。
@@ -59,7 +60,9 @@ jobs:
               core.setOutput('skip', 'true');
               return;
             }
+            const isPublish = /^\/publish(?:\s|$)/.test((context.payload.comment.body || '').trim());
             core.setOutput('skip', 'false');
+            core.setOutput('mode', isPublish ? 'publish' : 'revise');
             core.setOutput('number', String(number));
             core.setOutput('ref', pr.head.ref);
             core.setOutput('file', file);
@@ -81,15 +84,22 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Authenticate to Google Cloud (Workload Identity Federation)
-        if: steps.pr.outputs.skip == 'false'
+        if: steps.pr.outputs.skip == 'false' && steps.pr.outputs.mode == 'revise'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_AGENT_SERVICE_ACCOUNT || vars.GCP_VIDEO_SERVICE_ACCOUNT }}
 
+      - name: Publish the article
+        id: publish
+        if: steps.pr.outputs.skip == 'false' && steps.pr.outputs.mode == 'publish'
+        env:
+          FILE: ${{ steps.pr.outputs.file }}
+        run: pnpm exec tsx scripts/articles/publish.ts --file "$FILE"
+
       - name: Revise the article
         id: revise
-        if: steps.pr.outputs.skip == 'false'
+        if: steps.pr.outputs.skip == 'false' && steps.pr.outputs.mode == 'revise'
         env:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           ARTICLE_SITE: areatrout-lures
@@ -105,10 +115,11 @@ jobs:
 
       - name: Commit and push
         id: push
-        if: steps.pr.outputs.skip == 'false' && steps.revise.outcome == 'success'
+        if: steps.pr.outputs.skip == 'false' && ((steps.pr.outputs.mode == 'publish' && steps.publish.outcome == 'success') || (steps.pr.outputs.mode == 'revise' && steps.revise.outcome == 'success'))
         env:
           FILE: ${{ steps.pr.outputs.file }}
           REF: ${{ steps.pr.outputs.ref }}
+          MODE: ${{ steps.pr.outputs.mode }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898281+github-actions[bot]@users.noreply.github.com'
@@ -117,25 +128,46 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "content(article): PR コメントを反映 (${FILE##*/})"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ "$MODE" = "publish" ]; then
+            git commit -m "content(article): 公開状態に変更 (${FILE##*/})"
+          else
+            git commit -m "content(article): PR コメントを反映 (${FILE##*/})"
+          fi
           git push origin "HEAD:refs/heads/${REF}"
 
       - name: Reply
         if: always() && steps.pr.outputs.skip == 'false'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          OUTCOME: ${{ steps.revise.outcome }}
+          MODE: ${{ steps.pr.outputs.mode }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+          REVISE_OUTCOME: ${{ steps.revise.outcome }}
           PUSH: ${{ steps.push.outcome }}
+          CHANGED: ${{ steps.push.outputs.changed }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
             const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : '');
-            const ok = process.env.OUTCOME === 'success' && process.env.PUSH === 'success';
+            const mode = process.env.MODE;
+            const actionOutcome = mode === 'publish' ? process.env.PUBLISH_OUTCOME : process.env.REVISE_OUTCOME;
+            const ok = actionOutcome === 'success' && process.env.PUSH === 'success';
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const text = ok
-              ? `直しました。\n\n${read('tmp/articles/revise-summary.md')}`
-              : `直せませんでした。${(process.env.OUTCOME === 'success' ? 'push に失敗しました。' : read('tmp/articles/revise-error.txt')) || '実行ログを見てください。'}\n\n[実行ログ](${run})`;
+            let text;
+            if (mode === 'publish') {
+              if (ok && process.env.CHANGED === 'false') {
+                text = 'すでに公開状態（`draft: false`）でした。';
+              } else if (ok) {
+                text = `公開状態にしました（この PR をマージすると本番に公開されます）。\n\n${read('tmp/articles/publish-summary.md')}`;
+              } else {
+                text = `公開状態にできませんでした。${(actionOutcome === 'success' ? 'push に失敗しました。' : read('tmp/articles/publish-error.txt')) || '実行ログを見てください。'}\n\n[実行ログ](${run})`;
+              }
+            } else {
+              text = ok
+                ? `直しました。\n\n${read('tmp/articles/revise-summary.md')}`
+                : `直せませんでした。${(actionOutcome === 'success' ? 'push に失敗しました。' : read('tmp/articles/revise-error.txt')) || '実行ログを見てください。'}\n\n[実行ログ](${run})`;
+            }
             const body = `${text}\n\n<!-- article-bot -->`;
             const number = Number('${{ steps.pr.outputs.number }}');
             if (context.eventName === 'pull_request_review_comment') {

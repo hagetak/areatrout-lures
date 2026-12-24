@@ -3,6 +3,7 @@
  *
  * 生 HTML は一切解釈せず、React 要素として描画する前提のため XSS の余地がない
  * （外部ライブラリ＋dangerouslySetInnerHTML を使わないための自前実装）。
+ * HTML コメント（<!-- ... -->）だけは本文から除外して描画しない。
  *
  * 対応記法:
  *   ## 見出し2 / ### 見出し3
@@ -98,7 +99,7 @@ function findUnescaped(source: string, token: string, from: number): number {
 
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = [];
-  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const lines = source.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n');
   let paragraph: string[] = [];
   let list: Inline[][] | null = null;
 

@@ -1,14 +1,15 @@
 ---
 title: "メタルバイブの重さとアクション！リフト＆フォールを極める基準"
 description: "エリアトラウトのボトム攻略で頼りになるメタルバイブ。自重の選び分けやボトムバンプとリフト＆フォールの操作基準、見切られないコツをQ&A形式で解説します。"
-publishedAt: 2026-12-24
+publishedAt: 2026-12-25
 tags: [メタルバイブ, ボトム攻略, リフトアンドフォール, ボトムバンプ]
 relatedLures: [valkein-valcyanom, timon-kuroball-gamma, alfred-guillotine, mukai-hi-stamp]
 featured: false
-draft: true
+draft: false
 type: category
 generatedBy: gemini-3.8-flash
 dataVersion: ee1d885c
+reviewedAt: 2026-12-25
 ---
 
 冬の冷え込みが厳しくなると、仕事終わりの夜にルアーケースを整理しながら、ボトム用のメタルバイブに自然と手が伸びます。底に張り付いたトラウトをどう動かすか、自重やアクションの違いを整理しておくと迷いが減ります。今回は読者の方からよく受ける疑問をQ&A形式でまとめました。

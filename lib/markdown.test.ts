@@ -18,6 +18,35 @@ describe('markdown', () => {
     assert.match(inlineToText(nodes), /<b>x<\/b>/);
   });
 
+  test('omits single-line, multi-line, and inline HTML comments', () => {
+    const md = [
+      '前の段落。',
+      '',
+      '<!-- 一次体験: ここにメモ -->',
+      '',
+      '次の<!-- 途中のコメント -->段落。',
+      '',
+      '<!--',
+      '複数行の',
+      'コメント',
+      '-->',
+      '',
+      '最後の段落。',
+    ].join('\n');
+    const blocks = parseMarkdown(md);
+    assert.deepEqual(
+      blocks.map((b) => (b.type === 'paragraph' ? inlineToText(b.children) : b.type)),
+      ['前の段落。', '次の段落。', '最後の段落。']
+    );
+  });
+
+  test('does not swallow text on unclosed HTML comment', () => {
+    const blocks = parseMarkdown('前の文\n\n<!-- 閉じないコメント\n\n次の段落');
+    assert.equal(blocks.length, 3);
+    assert.equal(blocks[1].type === 'paragraph' && inlineToText(blocks[1].children), '<!-- 閉じないコメント');
+    assert.equal(blocks[2].type === 'paragraph' && inlineToText(blocks[2].children), '次の段落');
+  });
+
   test('reads lure embeds and ignores malformed ones', () => {
     const blocks = parseMarkdown('::compare[a,b]\n\n::lure[c]\n\n::lures[d,e,f]\n\n::lure[a,b]\n\n::compare[a]');
     assert.deepEqual(
