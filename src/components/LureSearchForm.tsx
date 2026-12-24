@@ -17,6 +17,7 @@ import {
   AccordionDetails,
   Divider,
   Tooltip,
+  Switch,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -457,18 +458,61 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
         {/* 対象魚フィルター（オプトイン） */}
         <Accordion defaultExpanded={false} sx={accordionStyle}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-              対象魚（イロモノ＝ヤマメ・イワナ・ブラウン・タイガー）
-            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                pr: 1,
+                gap: 1,
+              }}
+            >
+              <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                対象魚（イロモノ＝ヤマメ・イワナ・ブラウン・タイガー）
+              </Typography>
+              {filters.nonRainbowOnly && !filters.constants.isDetailedTargetFish && (
+                <Typography
+                  variant="caption"
+                  color="primary.main"
+                  sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+                >
+                  イロモノ対応のみ
+                </Typography>
+              )}
+            </Box>
           </AccordionSummary>
           <AccordionDetails sx={accordionDetailsStyle}>
-            <MultiSelectFilter
-              items={filters.constants.ALL_TARGET_FISH}
-              selectedItems={filters.selectedTargetFish}
-              onSelectionChange={(sel) => handlers.setSelectedTargetFish(sel as TargetFish[])}
-              itemMap={fishMap}
-              hideBulkButtons
-            />
+            {filters.constants.isDetailedTargetFish ? (
+              <MultiSelectFilter
+                items={filters.constants.ALL_TARGET_FISH}
+                selectedItems={filters.selectedTargetFish}
+                onSelectionChange={(sel) => handlers.setSelectedTargetFish(sel as TargetFish[])}
+                itemMap={fishMap}
+                hideBulkButtons
+              />
+            ) : (
+              <Box sx={{ py: 0.5 }}>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                  ほとんどのルアーはニジマス向けです。ヤマメ・イワナ・ブラウンなどイロモノ対応が明記されたルアーを探せます。
+                </Typography>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={filters.nonRainbowOnly}
+                      onChange={(e) => handlers.setNonRainbowOnly(e.target.checked)}
+                      size="small"
+                      color="primary"
+                    />
+                  }
+                  label={
+                    <Typography variant="body2" sx={{ fontWeight: filters.nonRainbowOnly ? 700 : 400 }}>
+                      イロモノ対応（ニジマス以外を明記）
+                    </Typography>
+                  }
+                />
+              </Box>
+            )}
           </AccordionDetails>
         </Accordion>
 

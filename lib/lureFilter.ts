@@ -57,6 +57,27 @@ export const ALL_TARGET_FISH: TargetFish[] = [
   'tiger',
 ];
 
+/** ニジマス以外の魚種（イロモノ）のルアーがこの件数以上になれば個別魚種選択肢に戻すしきい値 */
+export const NON_RAINBOW_FISH_THRESHOLD = 10;
+
+/**
+ * ニジマス以外の魚種（ヤマメ・イワナ・ブラウン・タイガー・ドナルドソンなど）が
+ * 明記されているルアーの件数をカウントする
+ */
+export function countNonRainbowLures(lures: readonly LureListItem[]): number {
+  return lures.filter((l) => l.targetFish && l.targetFish.some((fish) => fish !== 'rainbow')).length;
+}
+
+/**
+ * ニジマス以外の魚種がしきい値以上存在するか（魚種別詳細選択肢を表示すべきか）を判定する
+ */
+export function isDetailedTargetFishAvailable(
+  lures: readonly LureListItem[],
+  threshold: number = NON_RAINBOW_FISH_THRESHOLD
+): boolean {
+  return countNonRainbowLures(lures) >= threshold;
+}
+
 export const ALL_SWIM_RANGES: SwimRange[] = ['surface', 'shallow', 'mid', 'deep', 'bottom'];
 
 export const ALL_HOOK_TYPES: HookType[] = ['single', 'double', 'treble', 'hookless'];
@@ -87,6 +108,8 @@ export interface LureFilterCriteria {
   selectedMaterials: readonly BodyMaterial[];
   selectedCategories: readonly LureCategory[];
   selectedTargetFish: readonly TargetFish[];
+  /** イロモノ対応（ニジマス以外を明記）のルアーに絞り込む */
+  nonRainbowOnly?: boolean;
   selectedSwimRanges: readonly SwimRange[];
   /** 標準フック仕様（空 = すべて） */
   selectedHookTypes?: readonly HookType[];
@@ -120,6 +143,7 @@ export function filterAndSortLures(
     selectedMaterials,
     selectedCategories,
     selectedTargetFish,
+    nonRainbowOnly = false,
     selectedSwimRanges,
     selectedHookTypes = [],
     selectedColorTypes = [],
@@ -171,8 +195,11 @@ export function filterAndSortLures(
       continue;
     }
 
-    // Target fish filter (OR match when selected)
-    if (selectedTargetFish.length > 0) {
+    // Target fish filter (イロモノ対応トグル、または魚種別ORマッチ)
+    if (nonRainbowOnly) {
+      const hasNonRainbow = lure.targetFish && lure.targetFish.some((fish) => fish !== 'rainbow');
+      if (!hasNonRainbow) continue;
+    } else if (selectedTargetFish.length > 0) {
       const hasTarget = selectedTargetFish.some((fish) => lure.targetFish.includes(fish));
       if (!hasTarget) continue;
     }

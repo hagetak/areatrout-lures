@@ -7,6 +7,9 @@ import {
   ALL_PRICE_RANGES,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
+  NON_RAINBOW_FISH_THRESHOLD,
+  countNonRainbowLures,
+  isDetailedTargetFishAvailable,
   filterAndSortLures,
   type LureFilterCriteria,
 } from './lureFilter';
@@ -329,3 +332,73 @@ describe('得意な操作での絞り込み', () => {
     assert.deepEqual(res.map((l) => l.id), ['test-minnow']);
   });
 });
+
+describe('対象魚フィルターの見直し（イロモノ対応トグルとしきい値判定）', () => {
+  const RAINBOW_ONLY_LURE: LureListItem = {
+    id: 'rainbow-spoon',
+    brandId: 'smith',
+    name: 'Rainbow Spoon',
+    slug: 'rainbow-spoon',
+    category: 'spoon',
+    buoyancy: 'sinking',
+    bodyMaterial: 'metal',
+    targetFish: ['rainbow'],
+    variations: [{ name: '1.5g', weightG: 1.5 }],
+  };
+
+  const IROMONO_LURE: LureListItem = {
+    id: 'iromono-minnow',
+    brandId: 'smith',
+    name: 'Iromono Minnow',
+    slug: 'iromono-minnow',
+    category: 'minnow',
+    buoyancy: 'floating',
+    bodyMaterial: 'plastic',
+    targetFish: ['rainbow', 'yamame', 'iwana'],
+    variations: [{ name: '50F', lengthMm: 50, weightG: 2.5 }],
+  };
+
+  test('countNonRainbowLures はニジマス以外を含むルアーの件数を正しく数える', () => {
+    assert.equal(countNonRainbowLures([RAINBOW_ONLY_LURE]), 0);
+    assert.equal(countNonRainbowLures([RAINBOW_ONLY_LURE, IROMONO_LURE]), 1);
+    // LURES は yamame/iwana, yamame/brown, iwana/tiger の3件ともニジマス以外を含む
+    assert.equal(countNonRainbowLures(LURES), 3);
+  });
+
+  test('isDetailedTargetFishAvailable はニジマス以外のルアーが10件（NON_RAINBOW_FISH_THRESHOLD）未満でfalse、10件以上でtrue', () => {
+    assert.equal(NON_RAINBOW_FISH_THRESHOLD, 10);
+
+    const nineLures: LureListItem[] = Array.from({ length: 9 }, (_, i) => ({
+      ...IROMONO_LURE,
+      id: `iromono-${i}`,
+    }));
+    assert.equal(isDetailedTargetFishAvailable(nineLures), false);
+
+    const tenLures: LureListItem[] = Array.from({ length: 10 }, (_, i) => ({
+      ...IROMONO_LURE,
+      id: `iromono-${i}`,
+    }));
+    assert.equal(isDetailedTargetFishAvailable(tenLures), true);
+  });
+
+  test('nonRainbowOnly: true のとき、ニジマス以外（イロモノ）が明記されたルアーのみに絞り込める', () => {
+    const mixed = [RAINBOW_ONLY_LURE, IROMONO_LURE];
+    const filtered = filterAndSortLures(
+      mixed,
+      BRAND_PRICE_MAP,
+      createCriteria({ nonRainbowOnly: true })
+    );
+    assert.deepEqual(filtered.map((l) => l.id), [IROMONO_LURE.id]);
+  });
+
+  test('nonRainbowOnly: false のときはニジマスのみのルアーも除外されない', () => {
+    const mixed = [RAINBOW_ONLY_LURE, IROMONO_LURE];
+    const filtered = filterAndSortLures(
+      mixed,
+      BRAND_PRICE_MAP,
+      createCriteria({ nonRainbowOnly: false })
+    );
+    assert.equal(filtered.length, 2);
+  });
+});
+

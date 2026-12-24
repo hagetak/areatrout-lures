@@ -27,6 +27,8 @@ import {
   ALL_TARGET_FISH,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
+  NON_RAINBOW_FISH_THRESHOLD,
+  isDetailedTargetFishAvailable,
   filterAndSortLures,
   type FilteredLure,
   type LureSortOption,
@@ -44,6 +46,7 @@ export {
   ALL_TARGET_FISH,
   LENGTH_DEFAULT,
   WEIGHT_DEFAULT,
+  NON_RAINBOW_FISH_THRESHOLD,
   type FilteredLure,
   type LureSortOption,
 };
@@ -54,6 +57,10 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const ALL_BRANDS_DATA = useMemo(() => allBrands, [allBrands]);
   const today = useTodayDate();
   const releaseYearCounts = useMemo(() => getReleaseYearCounts(allLures), [allLures]);
+  const isDetailedTargetFish = useMemo(
+    () => isDetailedTargetFishAvailable(allLures),
+    [allLures]
+  );
 
   const [selectedBrands, setSelectedBrands] = useState<string[]>(() =>
     ALL_BRANDS_DATA.map((b) => b.id)
@@ -62,6 +69,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const [selectedMaterials, setSelectedMaterials] = useState<BodyMaterial[]>(ALL_BODY_MATERIALS);
   const [selectedCategories, setSelectedCategories] = useState<LureCategory[]>(ALL_CATEGORIES);
   const [selectedTargetFish, setSelectedTargetFish] = useState<TargetFish[]>([]);
+  const [nonRainbowOnly, setNonRainbowOnly] = useState<boolean>(false);
   const [selectedSwimRanges, setSelectedSwimRanges] = useState<SwimRange[]>([]);
   const [selectedHookTypes, setSelectedHookTypes] = useState<HookType[]>([]);
   const [selectedColorTypes, setSelectedColorTypes] = useState<LureColorType[]>([]);
@@ -95,6 +103,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
         selectedMaterials,
         selectedCategories,
         selectedTargetFish,
+        nonRainbowOnly,
         selectedSwimRanges,
         selectedHookTypes,
         selectedColorTypes,
@@ -118,6 +127,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedMaterials,
       selectedCategories,
       selectedTargetFish,
+      nonRainbowOnly,
       selectedSwimRanges,
       selectedHookTypes,
       selectedColorTypes,
@@ -192,6 +202,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     setSelectedMaterials(ALL_BODY_MATERIALS);
     setSelectedCategories(ALL_CATEGORIES);
     setSelectedTargetFish([]);
+    setNonRainbowOnly(false);
     setSelectedSwimRanges([]);
     setSelectedHookTypes([]);
     setSelectedColorTypes([]);
@@ -240,8 +251,10 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       LENGTH_MAX: LENGTH_DEFAULT.end,
       WEIGHT_MIN: WEIGHT_DEFAULT.begin,
       WEIGHT_MAX: WEIGHT_DEFAULT.end,
+      NON_RAINBOW_FISH_THRESHOLD,
+      isDetailedTargetFish,
     }),
-    [ALL_BRANDS_DATA, releaseYearCounts]
+    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish]
   );
 
   return {
@@ -252,6 +265,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       selectedMaterials,
       selectedCategories,
       selectedTargetFish,
+      nonRainbowOnly,
       selectedSwimRanges,
       selectedHookTypes,
       selectedColorTypes,
@@ -273,6 +287,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       setSelectedMaterials,
       setSelectedCategories,
       setSelectedTargetFish,
+      setNonRainbowOnly,
       setSelectedSwimRanges,
       setSelectedHookTypes,
       setSelectedColorTypes,
