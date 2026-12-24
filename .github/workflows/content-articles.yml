@@ -88,6 +88,7 @@ jobs:
           WRITING_STYLE: ${{ secrets.WRITING_STYLE }}
           ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
           GEMINI_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || 'flex' }}  # Flex PayGo（半額・応答は遅め）。標準に戻すならリポジトリ変数 GEMINI_SERVICE_TIER=standard
           ARTICLE_GEMINI_MODEL: ${{ inputs.model }}
           ARTICLE_COUNT: ${{ inputs.count }}
           ARTICLE_THEME: ${{ inputs.theme }}
@@ -145,6 +146,7 @@ jobs:
           WRITING_STYLE: ${{ secrets.WRITING_STYLE }}
           ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
           GEMINI_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || 'flex' }}  # Flex PayGo（半額・応答は遅め）。標準に戻すならリポジトリ変数 GEMINI_SERVICE_TIER=standard
           ARTICLE_GEMINI_MODEL: ${{ inputs.model }}
           ARTICLE_WEB_SEARCH: ${{ inputs.web_search }}
         run: |

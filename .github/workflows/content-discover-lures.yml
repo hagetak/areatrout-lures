@@ -55,6 +55,7 @@ jobs:
           USE_VERTEXAI: 'true'
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GCP_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || 'flex' }}  # Flex PayGo（半額・応答は遅め）。標準に戻すならリポジトリ変数 GEMINI_SERVICE_TIER=standard
           BATCH_MODE: 'discover'
           MAX_ITEMS: ${{ inputs.max_items || '5' }}
           GEMINI_MODEL: ${{ inputs.model || 'gemini-3.8-flash' }}

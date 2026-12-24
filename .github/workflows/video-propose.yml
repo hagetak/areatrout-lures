@@ -58,6 +58,7 @@ jobs:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GCS_VIDEO_BUCKET: ${{ vars.GCS_VIDEO_BUCKET }}
           GEMINI_MODEL: ${{ vars.VIDEO_GEMINI_MODEL }}
+          GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || 'flex' }}  # Flex PayGo（半額・応答は遅め）。標準に戻すならリポジトリ変数 GEMINI_SERVICE_TIER=standard
           CRITIC_MODEL: ${{ vars.VIDEO_CRITIC_MODEL }}
           # 入力は環境変数で渡す（スクリプトに直接埋め込まない）
           PROPOSAL_COUNT: ${{ inputs.count }}

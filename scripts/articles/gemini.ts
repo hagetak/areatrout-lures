@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI, Schema, ThinkingLevel } from '@google/genai';
 import { withRetry } from '../../lib/retry';
+import { createVertexGemini, flexSummary, tokenCostFactor } from '../../lib/geminiFlex';
 import { WritingGuide } from '../../lib/articleWriter';
 
 export const ARTICLE_MODEL = (process.env.ARTICLE_GEMINI_MODEL || '').trim() || 'gemini-3.8-flash';
@@ -29,10 +30,10 @@ function ratesPer1M(model: string): { input: number; output: number } {
 export function usageSummary(model = ARTICLE_MODEL): { text: string; usd: number } {
   const r = ratesPer1M(model);
   // 検索グラウンディングは 1,000 回あたり約 $35 の目安（Vertex AI の料金表）
-  const usd = (usage.input / 1e6) * r.input + (usage.output / 1e6) * r.output + (usage.searches / 1000) * 35;
+  const usd = ((usage.input / 1e6) * r.input + (usage.output / 1e6) * r.output) * tokenCostFactor() + (usage.searches / 1000) * 35;
   return {
     usd,
-    text: `${model}: ${usage.calls} 回、入力 ${usage.input.toLocaleString()} / 出力 ${usage.output.toLocaleString()} トークン、検索 ${usage.searches} 回、概算 $${usd.toFixed(3)}`,
+    text: `${model}: ${usage.calls} 回、入力 ${usage.input.toLocaleString()} / 出力 ${usage.output.toLocaleString()} トークン、検索 ${usage.searches} 回、概算 $${usd.toFixed(3)}${flexSummary() ? `（${flexSummary()}）` : ''}`,
   };
 }
 
@@ -42,7 +43,7 @@ function getClient(): GoogleGenAI {
   const project = (process.env.GCP_PROJECT_ID || '').trim();
   if (project) {
     const location = (process.env.GEMINI_LOCATION || process.env.GCP_LOCATION || '').trim() || 'global';
-    client = new GoogleGenAI({ vertexai: true, project, location });
+    client = createVertexGemini({ project, location });
   } else if (process.env.GEMINI_API_KEY) {
     client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   } else {
