@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { buildPageMetadata } from './seo';
 import { SITE_NAME, SITE_URL } from './utils';
+export { formatJapaneseDate } from './articleMeta';
 
 /** 記事ページの title・description・OGP（記事一覧・記事詳細で使う） */
 export function articleMetadata(article: {
@@ -48,8 +49,24 @@ export function generateArticleJsonLd(article: {
   };
 }
 
-/** "2026-12-10" → "2026年12月10日" */
-export function formatJapaneseDate(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  return `${y}年${m}月${d}日`;
+export function generateArticleListJsonLd(
+  articles: { slug: string; title: string; description: string; publishedAt: string; updatedAt?: string }[]
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `エリアトラウトルアーの選び方・比較記事一覧 | ${SITE_NAME}`,
+    description: `${SITE_NAME}の解説・比較記事一覧です。`,
+    url: `${SITE_URL}/articles/`,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: articles.length,
+      itemListElement: articles.map((a, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}/articles/${a.slug}/`,
+        name: a.title,
+      })),
+    },
+  };
 }

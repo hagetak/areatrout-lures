@@ -37,7 +37,16 @@ export function isSafeHref(href: string): boolean {
   return SAFE_HREF.test(href);
 }
 
-export function parseInline(source: string): Inline[] {
+/**
+ * HTML コメント（<!-- ... -->、複数行含む）を除去する。
+ * 閉じタグのない未完の `<!--` は誤って本文末尾まで消さないよう残す。
+ */
+export function stripHtmlComments(source: string): string {
+  return source.replace(/<!--[\s\S]*?-->/g, '');
+}
+
+export function parseInline(rawSource: string): Inline[] {
+  const source = stripHtmlComments(rawSource);
   const out: Inline[] = [];
   let buffer = '';
   const flush = () => {
@@ -99,7 +108,7 @@ function findUnescaped(source: string, token: string, from: number): number {
 
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = [];
-  const lines = source.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n');
+  const lines = stripHtmlComments(source.replace(/\r\n?/g, '\n')).split('\n');
   let paragraph: string[] = [];
   let list: Inline[][] | null = null;
 

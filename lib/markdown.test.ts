@@ -47,6 +47,11 @@ describe('markdown', () => {
     assert.equal(blocks[2].type === 'paragraph' && inlineToText(blocks[2].children), '次の段落');
   });
 
+  test('strips HTML comments in parseInline directly while keeping raw HTML tags escaped as text', () => {
+    const nodes = parseInline('本文<!-- 秘密メモ -->と<b>強調</b>');
+    assert.equal(inlineToText(nodes), '本文と<b>強調</b>');
+  });
+
   test('reads lure embeds and ignores malformed ones', () => {
     const blocks = parseMarkdown('::compare[a,b]\n\n::lure[c]\n\n::lures[d,e,f]\n\n::lure[a,b]\n\n::compare[a]');
     assert.deepEqual(

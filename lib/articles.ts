@@ -1,14 +1,20 @@
 import fs from 'fs';
 import path from 'path';
-import { Block, FaqEntry, extractEmbedSlugs, extractFaqs, parseMarkdown } from './markdown';
+import { Block, FaqEntry, extractEmbedSlugs, extractFaqs, inlineToText, parseMarkdown } from './markdown';
 import { parseFrontmatter } from './frontmatter';
 import { findSecretTerms } from './secretTerms';
 import { getAllLures } from './data';
+import type { ArticleType } from './articleBrief';
+import { ARTICLE_TYPE_LABELS, ARTICLE_TYPE_ORDER } from './articleMeta';
+
+export { ARTICLE_TYPE_LABELS, ARTICLE_TYPE_ORDER };
 
 /**
  * 記事（content/articles/<slug>.md）の読み込み。
  * draft: true の記事は `npm run dev` でだけ表示され、本番ビルドには含まれない。
  */
+
+const VALID_ARTICLE_TYPES = new Set<string>(ARTICLE_TYPE_ORDER);
 
 export interface Article {
   slug: string;
@@ -17,6 +23,7 @@ export interface Article {
   publishedAt: string;
   updatedAt?: string;
   reviewedAt?: string;
+  type?: ArticleType;
   tags: string[];
   /** 記事で紹介したルアーの slug。記事の末尾にカードを出し、ルアー詳細から記事へリンクする */
   relatedLures: string[];
@@ -24,6 +31,8 @@ export interface Article {
   draft: boolean;
   blocks: Block[];
   faqs: FaqEntry[];
+  /** 本文文字数からの読了目安（分） */
+  readingMinutes: number;
 }
 
 const articlesDirectory = path.join(process.cwd(), 'content', 'articles');
@@ -31,6 +40,18 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const includeDrafts = () => process.env.NODE_ENV !== 'production';
+
+function estimateReadingMinutes(blocks: Block[]): number {
+  let chars = 0;
+  for (const b of blocks) {
+    if (b.type === 'heading' || b.type === 'paragraph') {
+      chars += inlineToText(b.children).length;
+    } else if (b.type === 'list') {
+      for (const item of b.items) chars += inlineToText(item).length;
+    }
+  }
+  return Math.max(1, Math.round(chars / 600));
+}
 
 export function parseArticle(slug: string, source: string, knownLureSlugs: Set<string>): Article {
   const { data, body } = parseFrontmatter(source);
@@ -71,6 +92,9 @@ export function parseArticle(slug: string, source: string, knownLureSlugs: Set<s
   if (unknownEmbedded.length) {
     throw new Error(`${where}: unknown embedded lure slug(s): ${unknownEmbedded.join(', ')}`);
   }
+  const rawType = str('type', false);
+  const type = rawType && VALID_ARTICLE_TYPES.has(rawType) ? (rawType as ArticleType) : undefined;
+
   return {
     slug,
     title: str('title', true)!,
@@ -78,12 +102,14 @@ export function parseArticle(slug: string, source: string, knownLureSlugs: Set<s
     publishedAt,
     updatedAt,
     reviewedAt,
+    ...(type ? { type } : {}),
     tags: list('tags'),
     relatedLures,
     featured: data.featured === true,
     draft: data.draft === true,
     blocks,
     faqs: extractFaqs(blocks),
+    readingMinutes: estimateReadingMinutes(blocks),
   };
 }
 

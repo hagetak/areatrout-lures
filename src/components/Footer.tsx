@@ -7,8 +7,10 @@ import { SITE_NAME, SITE_TAGLINE } from '@/lib/utils';
 
 const NAV_LINKS = [
   { label: 'TOP', href: '/' },
+  { label: '釣行診断', href: '/diagnosis/' },
   { label: 'メーカー一覧', href: '/brands/' },
   { label: 'ルアー一覧', href: '/lures/' },
+  { label: '記事一覧', href: '/articles/' },
   { label: 'このサイトについて', href: '/about/' },
   { label: 'プライバシーポリシー', href: '/privacy/' },
   { label: 'お問い合わせ', href: '/contact/' },

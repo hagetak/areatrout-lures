@@ -132,20 +132,23 @@ export const Header: React.FC = () => {
             </Box>
 
             {/* Desktop Navigation */}
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
-              <Button component={Link} href="/" color="inherit" sx={{ fontWeight: 600 }}>
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, alignItems: 'center' }}>
+              <Button component={Link} href="/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 TOP
               </Button>
-              <Button component={Link} href="/brands/" color="inherit" sx={{ fontWeight: 600 }}>
+              <Button component={Link} href="/brands/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 メーカー一覧
               </Button>
-              <Button component={Link} href="/lures/" color="inherit" sx={{ fontWeight: 600 }}>
+              <Button component={Link} href="/lures/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 ルアー一覧
               </Button>
-              <Button component={Link} href="/box/" color="inherit" sx={{ fontWeight: 600 }}>
+              <Button component={Link} href="/articles/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                記事
+              </Button>
+              <Button component={Link} href="/box/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 ルアーボックス
               </Button>
-              <Button component={Link} href="/diagnosis/" color="inherit" sx={{ fontWeight: 600 }}>
+              <Button component={Link} href="/diagnosis/" color="inherit" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 釣行診断
               </Button>
             </Box>
@@ -202,6 +205,9 @@ export const Header: React.FC = () => {
                 </MenuItem>
                 <MenuItem onClick={handleCloseNavMenu} component={Link} href="/lures/">
                   <Typography sx={{ textAlign: 'center' }}>ルアー一覧</Typography>
+                </MenuItem>
+                <MenuItem onClick={handleCloseNavMenu} component={Link} href="/articles/">
+                  <Typography sx={{ textAlign: 'center' }}>記事一覧（選び方・比較）</Typography>
                 </MenuItem>
                 <MenuItem onClick={handleCloseNavMenu} component={Link} href="/box/">
                   <Typography sx={{ textAlign: 'center' }}>ルアーボックス</Typography>

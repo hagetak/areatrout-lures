@@ -7,6 +7,7 @@ import { metadata as glossaryMetadata } from './glossary/page';
 import { generateStaticParams as generateScenarioStaticParams } from './scenarios/[id]/page';
 import { GET as getSearchIndex } from './search-index.json/route';
 import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
+import { getAllArticles } from '@/lib/articles';
 import { toLureListItems } from '@/lib/listData';
 import { hasLurePageContent } from '@/lib/content';
 import {
@@ -61,8 +62,15 @@ describe('app/sitemap.ts', () => {
     }
 
     // 固定ページが含まれる
-    for (const staticPath of ['/', '/brands/', '/lures/', '/spoons/weights/', '/glossary/', '/about/', '/privacy/', '/contact/']) {
+    for (const staticPath of ['/', '/brands/', '/lures/', '/articles/', '/spoons/weights/', '/glossary/', '/about/', '/privacy/', '/contact/']) {
       assert.ok(urls.includes(`${SITE_URL}${staticPath}`), `固定ページが不足: ${staticPath}`);
+    }
+
+    // 公開記事がすべて含まれる
+    const articles = getAllArticles();
+    assert.ok(articles.length > 0, '公開記事が0件');
+    for (const a of articles) {
+      assert.ok(urls.includes(`${SITE_URL}/articles/${a.slug}/`), `記事が不足: ${a.slug}`);
     }
 
     // 5件以上のシナリオページが含まれ、5件未満のシナリオ（もしあれば）は除外される
