@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const nameJaPart = lure.nameJa && lure.nameJa !== lure.name ? `（${lure.nameJa}）` : '';
   const variations = lure.variations.map((v) => v.name).filter(Boolean);
   const variationPart = variations.length > 1 ? `（${variations.join(' / ')}）` : '';
-  return buildPageMetadata({
+  const meta = buildPageMetadata({
     title: `${brand.name} ${lure.name}${nameJaPart} スペック・サイズ比較・使い分け | ${SITE_NAME}`,
     description: `${brand.name} ${lure.name}${nameJaPart}${variationPart}の自重(g)・全長(mm)・浮力タイプ・アクション特性と、エリアでの使いどころ・ウエイト選びを解説。`,
     path: `/lures/${slug}/`,
@@ -40,6 +40,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // 本文ファイルがないルアーはページを残すが、検索エンジンには登録させない（中身の薄いページ対策）
     noindex: !hasLurePageContent(lure.slug),
   });
+  if (!lure.image) {
+    if (meta.openGraph) delete meta.openGraph.images;
+    if (meta.twitter) delete meta.twitter.images;
+  }
+  return meta;
 }
 
 export default async function LurePage({ params }: { params: Promise<{ slug: string }> }) {

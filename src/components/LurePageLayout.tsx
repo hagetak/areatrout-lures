@@ -22,8 +22,10 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { LureCard } from './LureCard';
 import { LureVisual } from './LureVisual';
 import { LureTagList } from './LureTagList';
+import { ShareButtons } from './ShareButtons';
 import {
   SITE_NAME,
+  SITE_URL,
   formatHookSpec,
   formatReleaseDate,
   getVariationBuoyancy,
@@ -149,6 +151,11 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
               >
                 ※ Amazonのアソシエイトとして、{SITE_NAME}は適格販売により収入を得ています。
               </Typography>
+              <ShareButtons
+                title={lure.nameJa && lure.nameJa !== lure.name ? `${lure.name}（${lure.nameJa}）` : lure.name}
+                brandName={brand.name}
+                url={`${SITE_URL}/lures/${lure.slug}/`}
+              />
             </Grid>
           </Grid>
         </Box>
