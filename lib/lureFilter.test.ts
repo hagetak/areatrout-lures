@@ -14,6 +14,8 @@ import {
   type LureFilterCriteria,
 } from './lureFilter';
 import type { BrandListItem, LureListItem } from './listData';
+import { toLureListItem } from './listData';
+import type { Lure } from './types';
 import { parseJstDateKey } from './utils';
 
 const BRANDS: BrandListItem[] = [
@@ -319,6 +321,54 @@ describe('エリア向けの絞り込み', () => {
     const single = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ selectedHookTypes: ['single'] }));
     assert.deepEqual(single.map((l) => l.id), [SPOON.id]);
   });
+
+  test('singleHookOnly: true のとき、シングル標準のルアーのみに絞り込める', () => {
+    const barblessSpoon: LureListItem = {
+      ...SPOON,
+      id: 'barbless-spoon',
+      slug: 'barbless-spoon',
+      barbless: true,
+    };
+    const testLures = [...all, barblessSpoon];
+    const res = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ singleHookOnly: true }));
+    assert.deepEqual(res.map((l) => l.id).sort(), ['barbless-spoon', SPOON.id].sort());
+  });
+
+  test('barblessOnly: true のとき、バーブレス明記のルアーのみに絞り込める', () => {
+    const barblessSpoon: LureListItem = {
+      ...SPOON,
+      id: 'barbless-spoon',
+      slug: 'barbless-spoon',
+      barbless: true,
+    };
+    const testLures = [...all, barblessSpoon];
+    const res = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ barblessOnly: true }));
+    assert.deepEqual(res.map((l) => l.id), ['barbless-spoon']);
+  });
+
+  test('singleHookOnly と barblessOnly の両方が true のとき、シングルかつバーブレスのルアーのみに絞り込める', () => {
+    const barblessSpoon: LureListItem = {
+      ...SPOON,
+      id: 'barbless-spoon',
+      slug: 'barbless-spoon',
+      barbless: true,
+    };
+    const trebleBarbless: LureListItem = {
+      ...SPOON,
+      id: 'treble-barbless',
+      slug: 'treble-barbless',
+      hookType: 'treble',
+      barbless: true,
+    };
+    const testLures = [...all, barblessSpoon, trebleBarbless];
+    const res = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ singleHookOnly: true, barblessOnly: true }));
+    assert.deepEqual(res.map((l) => l.id), ['barbless-spoon']);
+  });
+
+  test('トグルが false のときはフック仕様で除外されない', () => {
+    const res = filterAndSortLures(all, BRAND_PRICE_MAP, createCriteria({ singleHookOnly: false, barblessOnly: false }));
+    assert.equal(res.length, all.length);
+  });
 });
 
 describe('得意な操作での絞り込み', () => {
@@ -399,6 +449,43 @@ describe('対象魚フィルターの見直し（イロモノ対応トグルと�
       createCriteria({ nonRainbowOnly: false })
     );
     assert.equal(filtered.length, 2);
+  });
+});
+
+describe('フック仕様バッジ（シングルバーブレス標準・標準フック不明）のタグ付与', () => {
+  const BASE_LURE: Lure = {
+    id: 'test-lure',
+    brandId: 'smith',
+    name: 'Test Lure',
+    slug: 'test-lure',
+    category: 'spoon',
+    buoyancy: 'sinking',
+    bodyMaterial: 'metal',
+    targetFish: ['rainbow'],
+    variations: [{ name: '1.5g', weightG: 1.5 }],
+    referenceSources: [],
+    lastUpdatedAt: '2026-01-01',
+  };
+
+  test('barbless: true のとき、「シングルバーブレス標準」タグが付与される', () => {
+    const lure: Lure = { ...BASE_LURE, hookType: 'single', barbless: true };
+    const item = toLureListItem(lure, 'SMITH');
+    assert.ok(item.tags?.includes('シングルバーブレス標準'));
+    assert.equal(item.barbless, true);
+  });
+
+  test('hookType が空（未定義）のとき、「標準フック不明」タグが付与される', () => {
+    const lure: Lure = { ...BASE_LURE, hookType: undefined };
+    const item = toLureListItem(lure, 'SMITH');
+    assert.ok(item.tags?.includes('標準フック不明'));
+    assert.ok(!item.tags?.includes('シングルバーブレス標準'));
+  });
+
+  test('hookType: "single" で barbless が未設定のときは追加タグが付かない', () => {
+    const lure: Lure = { ...BASE_LURE, hookType: 'single' };
+    const item = toLureListItem(lure, 'SMITH');
+    assert.ok(!item.tags?.includes('シングルバーブレス標準'));
+    assert.ok(!item.tags?.includes('標準フック不明'));
   });
 });
 

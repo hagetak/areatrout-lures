@@ -72,6 +72,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const [nonRainbowOnly, setNonRainbowOnly] = useState<boolean>(false);
   const [selectedSwimRanges, setSelectedSwimRanges] = useState<SwimRange[]>([]);
   const [selectedHookTypes, setSelectedHookTypes] = useState<HookType[]>([]);
+  const [singleHookOnly, setSingleHookOnly] = useState<boolean>(false);
+  const [barblessOnly, setBarblessOnly] = useState<boolean>(false);
   const [selectedColorTypes, setSelectedColorTypes] = useState<LureColorType[]>([]);
   const [selectedRetrieveStyles, setSelectedRetrieveStyles] = useState<RetrieveStyle[]>([]);
   // 適用中のシチュエーションプリセット（表示用。条件を手で変えても残るが、リセットで消える）
@@ -106,6 +108,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
         nonRainbowOnly,
         selectedSwimRanges,
         selectedHookTypes,
+        singleHookOnly,
+        barblessOnly,
         selectedColorTypes,
         selectedRetrieveStyles,
         selectedPriceRanges,
@@ -130,6 +134,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       nonRainbowOnly,
       selectedSwimRanges,
       selectedHookTypes,
+      singleHookOnly,
+      barblessOnly,
       selectedColorTypes,
       selectedRetrieveStyles,
       selectedPriceRanges,
@@ -205,6 +211,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
     setNonRainbowOnly(false);
     setSelectedSwimRanges([]);
     setSelectedHookTypes([]);
+    setSingleHookOnly(false);
+    setBarblessOnly(false);
     setSelectedColorTypes([]);
     setSelectedRetrieveStyles([]);
     setActiveScenario(null);
@@ -268,6 +276,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       nonRainbowOnly,
       selectedSwimRanges,
       selectedHookTypes,
+      singleHookOnly,
+      barblessOnly,
       selectedColorTypes,
       selectedRetrieveStyles,
       activeScenario,
@@ -290,6 +300,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       setNonRainbowOnly,
       setSelectedSwimRanges,
       setSelectedHookTypes,
+      setSingleHookOnly,
+      setBarblessOnly,
       setSelectedColorTypes,
       setSelectedRetrieveStyles,
       applyScenario,

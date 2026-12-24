@@ -113,6 +113,10 @@ export interface LureFilterCriteria {
   selectedSwimRanges: readonly SwimRange[];
   /** 標準フック仕様（空 = すべて） */
   selectedHookTypes?: readonly HookType[];
+  /** シングルフック標準のルアーに絞り込む */
+  singleHookOnly?: boolean;
+  /** バーブレス（メーカー明記）のルアーに絞り込む */
+  barblessOnly?: boolean;
   /** 持っているカラー系統（空 = すべて。選んだ系統の色が 1 色でもあるルアー） */
   selectedColorTypes?: readonly LureColorType[];
   /** 得意な操作（空 = すべて。選んだ操作のどれかが得意なルアー） */
@@ -146,6 +150,8 @@ export function filterAndSortLures(
     nonRainbowOnly = false,
     selectedSwimRanges,
     selectedHookTypes = [],
+    singleHookOnly = false,
+    barblessOnly = false,
     selectedColorTypes = [],
     selectedRetrieveStyles = [],
     selectedPriceRanges,
@@ -211,7 +217,9 @@ export function filterAndSortLures(
       if (!hasScale) continue;
     }
 
-    // Hook type filter (OR match when selected)
+    // Hook filter (singleHookOnly, barblessOnly, selectedHookTypes)
+    if (singleHookOnly && lure.hookType !== 'single') continue;
+    if (barblessOnly && !lure.barbless) continue;
     if (selectedHookTypes.length > 0) {
       if (!lure.hookType || !selectedHookTypes.includes(lure.hookType)) continue;
     }
