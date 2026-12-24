@@ -1,5 +1,6 @@
 import type { Brand, Lure, LureColorType, LureVariation } from './types';
 import { resolveAmazonUrl, resolveRakutenUrl } from './affiliate';
+import { getOwnerEntry, toOwnerBadges, type OwnerBadges } from './owner';
 
 // 一覧・比較ツールなど Client Component に渡すルアーデータ。
 // Client Component の props は全件分が HTML に埋め込まれるため、表示・絞り込みに使う項目だけを渡す。
@@ -48,6 +49,8 @@ export type LureListItem = Pick<
   variations: LureListVariation[];
   /** カラーの系統（重複なし）。色名の一覧は重いので一覧には渡さず、絞り込み用に系統だけ渡す */
   colorTypes?: LureColorType[];
+  /** 管理人所持・御用達のバッジ（data/owner.json にあるときだけ） */
+  owner?: OwnerBadges;
 };
 
 // description は絞り込みのメーカー選択肢のツールチップで使う
@@ -112,6 +115,8 @@ export function toLureListItem(lure: Lure, brandName: string): LureListItem {
   }
   if (tags.length > 0) item.tags = tags;
   if (lure.colors?.length) item.colorTypes = Array.from(new Set(lure.colors.map((c) => c.colorType)));
+  const owner = toOwnerBadges(getOwnerEntry(lure.slug));
+  if (owner) item.owner = owner;
   return item;
 }
 

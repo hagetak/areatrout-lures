@@ -25,6 +25,8 @@ import { LureCard } from './LureCard';
 import { LureVisual } from './LureVisual';
 import { LureTagList } from './LureTagList';
 import { ShareButtons } from './ShareButtons';
+import { OwnerBadges, OwnerComment } from './OwnerBadges';
+import { getOwnerEntry, toOwnerBadges } from '../../lib/owner';
 import {
   SITE_NAME,
   SITE_URL,
@@ -83,6 +85,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
   const primaryRakutenUrl = resolveRakutenUrl(firstVariation, brand.name, searchName);
   const formattedReleaseDate = formatReleaseDate(lure.releaseDate, lure.releaseYear);
   const hookSpec = formatHookSpec(lure);
+  const ownerEntry = getOwnerEntry(lure.slug);
 
   const breadcrumbItems = [
     { label: 'ルアー一覧', href: '/lures/' },
@@ -122,6 +125,12 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                 対象魚: {lure.targetFish.map(mapTargetFishToJapanese).join('・')}
                 {formattedReleaseDate ? ` / 発売: ${formattedReleaseDate}` : ''}
               </Typography>
+              {ownerEntry && (
+                <Box sx={{ mt: 2 }}>
+                  <OwnerBadges owner={toOwnerBadges(ownerEntry)} size="medium" />
+                  <OwnerComment comment={ownerEntry.comment} />
+                </Box>
+              )}
 
               <Box sx={{ mt: 3, display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
                 <Button

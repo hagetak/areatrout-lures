@@ -61,6 +61,11 @@ export const ALL_TARGET_FISH: TargetFish[] = [
 /** 釣り場タイプ（ポンド/ストリーム）の選択肢 */
 export const ALL_FIELD_TYPES: FieldType[] = ['pond', 'stream'];
 
+/** 管理人所持のルアーが1件以上あるか（無いあいだは絞り込みを出さない） */
+export function isOwnedFilterAvailable(lures: readonly LureListItem[]): boolean {
+  return lures.some((l) => l.owner?.owned);
+}
+
 /** 釣り場タイプ（ポンド/ストリーム）の選択肢を表示するしきい値 */
 export const FIELD_TYPE_THRESHOLD = 10;
 
@@ -143,6 +148,8 @@ export interface LureFilterCriteria {
   singleHookOnly?: boolean;
   /** バーブレス（メーカー明記）のルアーに絞り込む */
   barblessOnly?: boolean;
+  /** 管理人所持のルアーに絞り込む */
+  ownedOnly?: boolean;
   /** 持っているカラー系統（空 = すべて。選んだ系統の色が 1 色でもあるルアー） */
   selectedColorTypes?: readonly LureColorType[];
   /** 得意な操作（空 = すべて。選んだ操作のどれかが得意なルアー） */
@@ -179,6 +186,7 @@ export function filterAndSortLures(
     selectedHookTypes = [],
     singleHookOnly = false,
     barblessOnly = false,
+    ownedOnly = false,
     selectedColorTypes = [],
     selectedRetrieveStyles = [],
     selectedPriceRanges,
@@ -254,6 +262,9 @@ export function filterAndSortLures(
     // Hook filter (singleHookOnly, barblessOnly, selectedHookTypes)
     if (singleHookOnly && lure.hookType !== 'single') continue;
     if (barblessOnly && !lure.barbless) continue;
+
+    // 管理人所持（data/owner.json）
+    if (ownedOnly && !lure.owner?.owned) continue;
     if (selectedHookTypes.length > 0) {
       if (!lure.hookType || !selectedHookTypes.includes(lure.hookType)) continue;
     }
