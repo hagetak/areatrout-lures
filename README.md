@@ -43,7 +43,7 @@ pnpm dev                # 開発サーバー http://localhost:3000
 pnpm test               # ユニットテスト
 pnpm run lint
 pnpm run build          # 静的エクスポート（out/）
-pnpm batch              # Gemini バッチ（.env.local の GEMINI_API_KEY を使用。API 料金が発生する）
+pnpm batch              # Gemini バッチ（Vertex AI / ADC 認証を使用。API 料金が発生する）
 pnpm run catalog list   # ルアーを 1 件 1 行で一覧（list / brands / search / show / brand。AI エージェント向け）
 pnpm sync:affiliates    # 楽天 API 同期
 pnpm images:optimize    # public/images の画像を一括で縮小（手で画像を追加したとき）
@@ -70,11 +70,11 @@ pnpm run build && pnpm dlx firebase-tools@15.37.0 emulators:start --only hosting
 
 ### 1. Firebase Hosting
 
-> 現在の配信は Cloudflare Pages（[doc/cloudflare-pages-migration.md](doc/cloudflare-pages-migration.md)）。以下は移行前の手順で、Secret `FIREBASE_SERVICE_ACCOUNT_KEIRYU_LURE_DB` はすでに削除済み。
+> 現在の配信は Cloudflare Pages（[doc/cloudflare-pages-migration.md](doc/cloudflare-pages-migration.md)）。以下は移行前の手順で、Secret `FIREBASE_SERVICE_ACCOUNT_AREATROUT_LURES` はすでに削除済み。
 
 1. [Firebase Console](https://console.firebase.google.com/) でプロジェクトを作成し、Hosting を有効化する（本リポジトリは `areatrout-lures`。`.firebaserc` を参照）。
 2. Google Cloud Console → IAM → サービスアカウントでデプロイ用アカウントを作り、ロール **Firebase Hosting 管理者** を付与して、JSON キーを発行する（デプロイが権限エラーになる場合は **API キー閲覧者** を追加する）。
-3. GitHub Secrets に `FIREBASE_SERVICE_ACCOUNT_KEIRYU_LURE_DB`（JSON キーの中身）を登録する。
+3. GitHub Secrets に `FIREBASE_SERVICE_ACCOUNT_AREATROUT_LURES`（JSON キーの中身）を登録する。
    - `firebase init hosting:github` でも登録できますが、ワークフローファイルが上書きされます（SHA 固定などの設定が消える）。使った場合は `.github/workflows/` の変更を `git checkout` で戻してください。
 4. 動作確認: PR を作ると、プレビュー URL が PR にコメントされる。`main` にマージすると本番に反映される。
 
@@ -95,7 +95,7 @@ pnpm run build && pnpm dlx firebase-tools@15.37.0 emulators:start --only hosting
 
 ### 4. 自動化ワークフロー
 
-[doc/environment.md](doc/environment.md) の早見表に従って Secrets / Variables を登録し、リポジトリ設定を確認します。Gemini を使うワークフローは Vertex AI（GCP、Workload Identity 連携）で動くため、`GEMINI_API_KEY` は手元でスクリプトを動かすときだけ使います。
+[doc/environment.md](doc/environment.md) の早見表に従って Secrets / Variables を登録し、リポジトリ設定を確認します。Gemini を使うワークフローおよび手元のバッチは Vertex AI（GCP、Workload Identity 連携 / `gcloud auth application-default login` による ADC）で動きます。
 
 ## 運用（GitHub Actions）
 
