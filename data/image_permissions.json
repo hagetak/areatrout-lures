@@ -1,0 +1,63 @@
+{
+  "$comment": "メーカー公式画像の掲載許諾状況。AI は書き込まない（手動管理）。status: allowed | denied | pending | unrequested",
+  "alfred": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "daiwa": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "forest": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "ivyline": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "lucky-craft": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "mukai": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "nories": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "smith": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "timon": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  },
+  "valkein": {
+    "status": "unrequested",
+    "date": null,
+    "conditions": null,
+    "notes": null
+  }
+}

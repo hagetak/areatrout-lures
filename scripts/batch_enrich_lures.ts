@@ -53,6 +53,7 @@ const PERSONA_VERSION = 'area-v1';
 
 const BRANDS_JSON = path.resolve('data/brands.json');
 const LURES_JSON = path.resolve('data/lures.json');
+const IMAGE_PERMISSIONS_JSON = path.resolve('data/image_permissions.json');
 const ENRICHMENT_META_JSON = path.resolve('scripts/.enrichment-meta.json');
 const EDITORIAL_PERSONA_MD = path.resolve('scripts/editorial_persona.md');
 
@@ -663,6 +664,57 @@ async function generateGroundedStructuredData<T>(
   return { data, referenceSources };
 }
 
+// --- 3.5. メーカー画像掲載許可管理（公式画像の無断転載防止） ---
+
+export type ImagePermissionStatus = 'allowed' | 'denied' | 'pending' | 'unrequested';
+
+export interface ImagePermission {
+  status: ImagePermissionStatus;
+  date?: string | null;
+  conditions?: string | null;
+  notes?: string | null;
+}
+
+export type ImagePermissionsMap = Record<string, ImagePermission>;
+
+/**
+ * メーカーの画像掲載許可ファイル（data/image_permissions.json）を読み込む。
+ * AI はこのファイルに書き込まない（手作業・オーナー管理）。
+ */
+export function loadImagePermissions(filePath = IMAGE_PERMISSIONS_JSON): ImagePermissionsMap {
+  try {
+    if (!fs.existsSync(filePath)) return {};
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    if (raw && typeof raw === 'object') {
+      const result: ImagePermissionsMap = {};
+      for (const [key, val] of Object.entries(raw)) {
+        if (key.startsWith('$')) continue;
+        if (val && typeof val === 'object' && 'status' in val) {
+          result[key] = val as ImagePermission;
+        }
+      }
+      return result;
+    }
+  } catch (err) {
+    console.warn(`[ImagePermissions] 許諾ファイルの読み込みに失敗しました: ${err}`);
+  }
+  return {};
+}
+
+/**
+ * 対象メーカーの画像掲載が許可されているか判定する。
+ * status が 'allowed' の場合のみ true を返す。
+ */
+export function isImagePermissionGranted(
+  brandId: string | undefined,
+  permissions?: ImagePermissionsMap
+): boolean {
+  if (!brandId) return false;
+  const perms = permissions ?? loadImagePermissions();
+  const entry = perms[brandId];
+  return entry?.status === 'allowed';
+}
+
 // --- 4. 公式画像（OGP / アイコン等）の自動取得ヘルパー ---
 
 function isSameAsOtherImage(data: Buffer, fullPath: string): boolean {
@@ -674,12 +726,18 @@ function isSameAsOtherImage(data: Buffer, fullPath: string): boolean {
     .some((other) => other !== fullPath && fs.statSync(other).size === data.length && fs.readFileSync(other).equals(data));
 }
 
-async function tryDownloadOfficialImage(
+export async function tryDownloadOfficialImage(
   pageUrl: string | undefined,
   saveRelPath: string,
-  allowIconFallback = false
+  allowIconFallback = false,
+  brandId?: string,
+  permissions?: ImagePermissionsMap
 ): Promise<string | undefined> {
   if (!pageUrl || !pageUrl.startsWith('http')) return undefined;
+  if (brandId && !isImagePermissionGranted(brandId, permissions)) {
+    console.log(`  [Image] ${brandId}: メーカーの画像掲載許可がないためスキップします`);
+    return undefined;
+  }
   const ua =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
   try {
@@ -1025,7 +1083,12 @@ async function enrichBrand(
     };
 
     const logoRelPath = `/images/brands/${newBrand.id}.png`;
-    const fetchedLogoUrl = await tryDownloadOfficialImage(newBrand.website, logoRelPath, true);
+    let fetchedLogoUrl: string | undefined;
+    if (!isImagePermissionGranted(newBrand.id)) {
+      console.log(`  [Image] ${newBrand.id}: メーカーの掲載許可がないためロゴ画像は取得しません`);
+    } else {
+      fetchedLogoUrl = await tryDownloadOfficialImage(newBrand.website, logoRelPath, true, newBrand.id);
+    }
     if (fetchedLogoUrl) {
       newBrand.logo = logoRelPath;
       newBrand.logoSourceUrl = fetchedLogoUrl;
@@ -1299,7 +1362,12 @@ async function enrichLure(
   };
 
   const imgRelPath = `/images/lures/${newLure.id}.jpg`;
-  const fetchedImgUrl = await tryDownloadOfficialImage(newLure.officialProductUrl, imgRelPath);
+  let fetchedImgUrl: string | undefined;
+  if (!isImagePermissionGranted(matchedBrand.id)) {
+    console.log(`  [Image] ${matchedBrand.id} (${newLure.name}): メーカーの掲載許可がないため製品画像は取得しません`);
+  } else {
+    fetchedImgUrl = await tryDownloadOfficialImage(newLure.officialProductUrl, imgRelPath, false, matchedBrand.id);
+  }
   if (fetchedImgUrl) {
     newLure.image = imgRelPath;
     newLure.imageSourceUrl = fetchedImgUrl;
