@@ -23,6 +23,9 @@ const nextConfig = {
     unoptimized: true,
   },
 
+  // フレームワーク名を出さない（X-Powered-By: Next.js を付けない）
+  poweredByHeader: false,
+
   env: {
     NEXT_PUBLIC_BUILD_DATE: process.env.NEXT_PUBLIC_BUILD_DATE || buildDateJst,
   },

@@ -43,6 +43,7 @@ import { AppLink } from './AppLink';
 import { LureVisual } from './LureVisual';
 import { AddToBoxButton } from './AddToBoxButton';
 import { SITE_NAME } from '@/lib/utils';
+import { EXTERNAL_LINK_REL } from '@/lib/affiliate';
 
 interface LureBoxViewProps {
   allLures: LureListItem[];
@@ -401,7 +402,7 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
           <TextField fullWidth size="small" value={shareUrl} slotProps={{ input: { readOnly: true } }} sx={{ flex: 1, minWidth: 200 }} />
           <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={handleCopyShareUrl}>コピー</Button>
-          <Button variant="outlined" component="a" href={twitterShareUrl} target="_blank">Xでシェア</Button>
+          <Button variant="outlined" component="a" href={twitterShareUrl} target="_blank" rel={EXTERNAL_LINK_REL}>Xでシェア</Button>
         </Box>
       </Paper>
 

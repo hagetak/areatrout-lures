@@ -29,7 +29,7 @@ import {
   mapBuoyancyToShortCode,
   mapTargetFishToJapanese,
 } from '../../lib/utils';
-import { resolveAmazonUrl, resolveRakutenUrl } from '../../lib/affiliate';
+import { resolveAmazonUrl, resolveRakutenUrl, AFFILIATE_LINK_REL, EXTERNAL_LINK_REL } from '../../lib/affiliate';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { AddToBoxButton } from './AddToBoxButton';
 
@@ -274,7 +274,7 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
                 size="small"
                 href={officialLink}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={EXTERNAL_LINK_REL}
                 startIcon={<OpenInNewIcon />}
               >
                 公式サイト
@@ -285,7 +285,7 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
               size="small"
               href={amazonLink}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel={AFFILIATE_LINK_REL}
               startIcon={<OpenInNewIcon />}
               color="primary"
             >
@@ -296,7 +296,7 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
               size="small"
               href={rakutenLink}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel={AFFILIATE_LINK_REL}
               startIcon={<OpenInNewIcon />}
               color="secondary"
             >

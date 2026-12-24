@@ -40,7 +40,7 @@ import {
   mapWeightSystemToJapanese,
 } from '../../lib/utils';
 import { getColorDotHex } from '../../lib/labels';
-import { resolveAmazonUrl, resolveRakutenUrl } from '../../lib/affiliate';
+import { resolveAmazonUrl, resolveRakutenUrl, AFFILIATE_LINK_REL, EXTERNAL_LINK_REL } from '../../lib/affiliate';
 
 export interface RelatedLureItem {
   lure: Lure;
@@ -115,7 +115,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                   color="primary"
                   href={primaryAmazonUrl}
                   target="_blank"
-                  rel="noopener noreferrer sponsored"
+                  rel={AFFILIATE_LINK_REL}
                   startIcon={<OpenInNewIcon />}
                 >
                   Amazonで探す
@@ -125,7 +125,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                   color="secondary"
                   href={primaryRakutenUrl}
                   target="_blank"
-                  rel="noopener noreferrer sponsored"
+                  rel={AFFILIATE_LINK_REL}
                   startIcon={<OpenInNewIcon />}
                 >
                   楽天市場で探す
@@ -135,7 +135,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                     variant="outlined"
                     href={officialUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel={EXTERNAL_LINK_REL}
                     startIcon={<OpenInNewIcon />}
                   >
                     公式サイト
@@ -305,7 +305,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                             color="primary"
                             href={amzUrl}
                             target="_blank"
-                            rel="noopener noreferrer sponsored"
+                            rel={AFFILIATE_LINK_REL}
                           >
                             Amazon
                           </Button>
@@ -315,7 +315,7 @@ export const LurePageLayout: React.FC<LurePageLayoutProps> = ({
                             color="secondary"
                             href={rakUrl}
                             target="_blank"
-                            rel="noopener noreferrer sponsored"
+                            rel={AFFILIATE_LINK_REL}
                           >
                             楽天
                           </Button>
