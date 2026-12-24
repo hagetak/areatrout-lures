@@ -35,26 +35,70 @@ const TARGET_SLUGS = new Set(
 );
 
 // ルアー本体以外の釣具・パーツを除外するNGワード
-const EXCLUDED_ITEM_KEYWORDS = [
+export const EXCLUDED_ITEM_KEYWORDS = [
+  // ケース・収納・スタンド類
   'ルアーケース',
+  'スプーンケース',
+  'フックケース',
   'ワレット',
+  'スプーンワレット',
+  'ルアーワレット',
+  'タックルボックス',
+  'バッカン',
+  'ロッドスタンド',
+  // フック・パーツ・小物類
   'フック単体',
+  '替えフック',
+  'スペアフック',
+  '交換フック',
+  '交換用フック',
+  '替フック',
   'トレブルフック',
   'シングルフック',
+  'バーブレスフック',
   'スプリットリング',
   'スナップ',
+  'ウエイトシール',
+  'シンカー',
+  // タックル・ギア類
   'ライン',
+  'リーダー',
+  'ショックリーダー',
   'ロッド',
   'リール',
   'ランディングネット',
+  'リリーサー',
+  'フックリリーサー',
+  // アパレル・グッズ・メディア
   'ステッカー',
   'キーホルダー',
   'キャップ',
+  'Tシャツ',
+  'パーカー',
+  'グローブ',
   'DVD',
+  '雑誌',
+  'カタログ',
+  // 状態・中古
   '中古',
+  'ジャンク',
+  '訳あり',
+  // セット売り・まとめ売り・福袋（エリアで特に混ざりやすい）
+  'カラーセット',
+  'セット販売',
+  'まとめ売り',
+  '福袋',
+  'アソート',
+  'アソートセット',
+  '詰め合わせ',
+  'お楽しみ袋',
 ];
 
-interface RakutenItem {
+// まとめ売り・セット売りの検出正規表現（例: "5個セット", "3枚セット", "10枚セット" 等）
+export const EXCLUDED_SET_PATTERN =
+  /(?:\d+\s*(?:個|枚|本|パック|ヶ|組)\s*セット|お買い得セット|お得なセット)/i;
+
+export interface RakutenItem {
   itemCode?: string;
   itemName?: string;
   itemPrice?: number;
@@ -69,12 +113,82 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function normalizeForMatch(text: string): string {
+export function normalizeForMatch(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFKC')
     .replace(/[\s\-_/()（）「」【】・]+/g, ' ')
     .trim();
+}
+
+/**
+ * 商品タイトルから重量表記（例: "1.6g", "1.6 g", "1.6グラム"）を抽出する
+ */
+export function extractWeightsFromTitle(title: string): number[] {
+  const norm = normalizeForMatch(title);
+  // g または グラム の前の数値を抽出（前後に数字やピリオドが続かないもの）
+  const regex = /(?:^|[^0-9a-z.])([0-9]+(?:\.[0-9]+)?)\s*(?:g|グラム)(?![a-z0-9])/gi;
+  const weights: number[] = [];
+  for (const match of norm.matchAll(regex)) {
+    const val = parseFloat(match[1]);
+    if (!isNaN(val) && val > 0 && val < 100) {
+      weights.push(val);
+    }
+  }
+  return weights;
+}
+
+/**
+ * バリエーション名が重量表記（例: "1.6g"）かどうかを判定し数値を返す
+ */
+export function parseWeightFromVariationName(variationName: string): number | null {
+  const m = variationName.trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*g$/i);
+  if (m) {
+    const val = parseFloat(m[1]);
+    return isNaN(val) ? null : val;
+  }
+  return null;
+}
+
+/**
+ * 商品タイトルとバリエーション重量の一致・不一致を判定する
+ */
+export function isWeightMatching(
+  title: string,
+  targetWeightG: number | undefined,
+  variationName: string
+): { matched: boolean; rejected: boolean; reason?: string } {
+  if (targetWeightG === undefined || targetWeightG <= 0) {
+    return { matched: false, rejected: false };
+  }
+
+  const extractedWeights = extractWeightsFromTitle(title);
+  const isWeightBasedVariation = parseWeightFromVariationName(variationName) !== null;
+
+  if (extractedWeights.length > 0) {
+    const hasTargetWeight = extractedWeights.some(
+      (w) => Math.abs(w - targetWeightG) <= 0.05
+    );
+    if (!hasTargetWeight) {
+      return {
+        matched: false,
+        rejected: true,
+        reason: `タイトル記載の重さ (${extractedWeights.join(', ')}g) がターゲット重さ (${targetWeightG}g) と不一致`,
+      };
+    }
+    return { matched: true, rejected: false };
+  }
+
+  // タイトルに重さ表記がない場合
+  if (isWeightBasedVariation) {
+    return {
+      matched: false,
+      rejected: true,
+      reason: `スプーン等の重さバリエーション (${variationName}) に対し、商品タイトルに重さ表記がないため弾く`,
+    };
+  }
+
+  return { matched: false, rejected: false };
 }
 
 function isAmazonSearchFallback(url: string | undefined): boolean {
@@ -175,11 +289,40 @@ async function callRakutenSearchApi(params: Record<string, string>): Promise<Rak
   return rawItems.map((entry) => ('Item' in entry && entry.Item ? entry.Item : (entry as RakutenItem)));
 }
 
-function scoreRakutenCandidate(
+// 主要メーカーの英日エイリアスマッピング（楽天市場での表記ゆれ吸収用）
+const KNOWN_BRAND_NAMES: Record<string, string[]> = {
+  forest: ['forest', 'フォレスト'],
+  valkein: ['valkein', 'ヴァルケイン', 'バルケイン'],
+  mukai: ['mukai', 'ムカイ'],
+  nories: ['nories', 'ノリーズ'],
+  alfred: ['alfred', 'アルフレッド'],
+  daiwa: ['daiwa', 'ダイワ'],
+  timon: ['timon', 'ティモン', 'jackall', 'ジャッカル'],
+  'lucky craft': ['lucky craft', 'luckycraft', 'ラッキークラフト'],
+  luckycraft: ['lucky craft', 'luckycraft', 'ラッキークラフト'],
+  smith: ['smith', 'スミス'],
+  ivyline: ['ivyline', 'アイビーライン'],
+};
+
+export function getBrandKeywords(brandName: string): string[] {
+  const norm = normalizeForMatch(brandName);
+  const matched = KNOWN_BRAND_NAMES[norm] || KNOWN_BRAND_NAMES[norm.replace(/\s+/g, '')];
+  if (matched) {
+    return matched;
+  }
+  return [norm];
+}
+
+export function scoreRakutenCandidate(
   item: RakutenItem,
   brandName: string,
   lureName: string,
-  variationName: string
+  variationName: string,
+  targetWeightG?: number,
+  options?: {
+    brandNameJa?: string;
+    lureNameJa?: string;
+  }
 ): number {
   if (!item.itemCode || !item.itemName) return -1;
   if (item.availability !== undefined && item.availability !== 1) return -1;
@@ -197,11 +340,42 @@ function scoreRakutenCandidate(
     }
   }
 
+  if (EXCLUDED_SET_PATTERN.test(titleNorm) || EXCLUDED_SET_PATTERN.test(item.itemName)) {
+    return -1;
+  }
+
+  // 重さの一致・不一致判定（重さ違いは弾く）
+  const weightCheck = isWeightMatching(item.itemName, targetWeightG, variationName);
+  if (weightCheck.rejected) {
+    return -1;
+  }
+
+  const brandKeywords = [
+    ...getBrandKeywords(brandName),
+    ...(options?.brandNameJa ? [normalizeForMatch(options.brandNameJa)] : []),
+  ];
+  const lureKeywords = [
+    normalizeForMatch(lureName),
+    ...(options?.lureNameJa ? [normalizeForMatch(options.lureNameJa)] : []),
+  ]
+    .flatMap((k) => k.split(' '))
+    .filter((t) => t.length >= 1);
+
+  // ブランドの一致確認（ブランドキーワードのいずれかが含まれているか）
+  const brandMatched = brandKeywords.some(
+    (bk) => titleNorm.includes(bk) || compactTitle.includes(bk.replace(/\s+/g, ''))
+  );
+
+  // ルアー名の一致確認（英日どちらかのルアー名トークンが含まれているか）
+  const lureMatched = lureKeywords.some(
+    (lk) => (titleNorm.includes(lk) || compactTitle.includes(lk)) && lk.length >= 1
+  );
+
   const lureTokens = normalizeForMatch(buildLureSearchQuery(brandName, lureName))
     .split(' ')
     .filter((t) => t.length >= 2);
 
-  if (lureTokens.length === 0) return -1;
+  if (lureTokens.length === 0 && !lureMatched) return -1;
 
   let matchedTokens = 0;
   for (const token of lureTokens) {
@@ -210,13 +384,24 @@ function scoreRakutenCandidate(
     }
   }
 
-  const matchRatio = matchedTokens / lureTokens.length;
+  // ブランド・ルアー名の英日エイリアスでの一致救済
+  if (brandMatched && lureMatched) {
+    matchedTokens = Math.max(matchedTokens, Math.max(1, lureTokens.length));
+  } else if (brandMatched || lureMatched) {
+    matchedTokens = Math.max(matchedTokens, 1);
+  }
+
+  const matchRatio = lureTokens.length > 0 ? matchedTokens / lureTokens.length : (lureMatched ? 1 : 0);
   if (matchRatio < 0.5) return -1;
 
   let score = matchRatio * 100;
 
   if (['エリア', '管釣', 'トラウト', 'スプーン', 'クランク', 'ミノー', 'ルアー'].some((k) => titleNorm.includes(k))) {
     score += 20;
+  }
+
+  if (weightCheck.matched) {
+    score += 25;
   }
 
   const variationTokens = normalizeForMatch(variationName)
@@ -239,7 +424,8 @@ function scoreRakutenCandidate(
 async function syncRakutenVariation(
   variation: LureVariation,
   brandName: string,
-  lureName: string
+  lureName: string,
+  options?: { brandNameJa?: string; lureNameJa?: string }
 ): Promise<'verified' | 'updated' | 'skipped' | 'not_found'> {
   if (ONLY_MISSING && variation.rakutenItemCode && !isRakutenSearchFallback(variation.rakutenLink)) {
     return 'skipped';
@@ -269,10 +455,15 @@ async function syncRakutenVariation(
   }
 
   const queries = Array.from(
-    new Set([
-      `${buildLureSearchQuery(brandName, lureName, variation.name)}`,
-      `${buildLureSearchQuery(brandName, lureName)} トラウト`,
-    ])
+    new Set(
+      [
+        buildLureSearchQuery(brandName, lureName, variation.name),
+        options?.brandNameJa && options?.lureNameJa
+          ? buildLureSearchQuery(options.brandNameJa, options.lureNameJa, variation.name)
+          : undefined,
+        `${buildLureSearchQuery(brandName, lureName, variation.name)} トラウト`,
+      ].filter((q): q is string => Boolean(q))
+    )
   );
 
   for (const keyword of queries) {
@@ -288,7 +479,14 @@ async function syncRakutenVariation(
     let bestScore = -1;
 
     for (const item of items) {
-      const score = scoreRakutenCandidate(item, brandName, lureName, variation.name);
+      const score = scoreRakutenCandidate(
+        item,
+        brandName,
+        lureName,
+        variation.name,
+        variation.weightG,
+        options
+      );
       if (score > bestScore) {
         bestScore = score;
         bestItem = item;
@@ -311,14 +509,14 @@ async function syncRakutenVariation(
   return 'not_found';
 }
 
-async function main() {
+export async function main() {
   const brandsData: { brands: Brand[] } = JSON.parse(fs.readFileSync(BRANDS_JSON, 'utf-8'));
   const luresData: { lures: Lure[] } = JSON.parse(fs.readFileSync(LURES_JSON, 'utf-8'));
-  const brandNameMap = new Map(brandsData.brands.map((b) => [b.id, b.name]));
+  const brandMap = new Map(brandsData.brands.map((b) => [b.id, b]));
 
   const rakutenEnabled = Boolean(RAKUTEN_APP_ID && RAKUTEN_ACCESS_KEY);
 
-  console.log('--- Keiryu Lure Affiliate Sync ---');
+  console.log('--- Area Trout Lure Affiliate Sync ---');
   console.log(`Amazon Associate Tag: ${AMAZON_ASSOCIATE_TAG || '(未設定)'}`);
   console.log(
     `Rakuten API (v20260701): ${rakutenEnabled ? 'ENABLED' : 'SKIPPED (RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY 未設定)'}`
@@ -340,8 +538,11 @@ async function main() {
       continue;
     }
 
-    const brandName = brandNameMap.get(lure.brandId) || lure.brandId;
+    const brand = brandMap.get(lure.brandId);
+    const brandName = brand?.name || lure.brandId;
+    const brandNameJa = brand?.nameJa;
     const displayName = lure.nameJa || lure.name;
+    const lureNameJa = lure.nameJa;
 
     for (const variation of lure.variations) {
       if (normalizeAmazonLink(variation, brandName, displayName)) {
@@ -358,7 +559,10 @@ async function main() {
 
       for (const variation of lure.variations) {
         try {
-          const status = await syncRakutenVariation(variation, brandName, displayName);
+          const status = await syncRakutenVariation(variation, brandName, displayName, {
+            brandNameJa,
+            lureNameJa,
+          });
           if (status === 'updated') rakutenUpdatedCount += 1;
           else if (status === 'verified') rakutenVerifiedCount += 1;
           else if (status === 'not_found') rakutenNotFoundCount += 1;
@@ -395,7 +599,13 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  (process.argv[1].endsWith('sync_affiliates.ts') || process.argv[1].endsWith('sync_affiliates.js'));
+
+if (isDirectRun && process.env.NODE_ENV !== 'test') {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
