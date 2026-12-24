@@ -42,11 +42,7 @@ import type { BrandListItem, LureListItem } from '@/lib/listData';
 import { AppLink } from './AppLink';
 import { LureVisual } from './LureVisual';
 import { AddToBoxButton } from './AddToBoxButton';
-import {
-  mapBuoyancyToJapanese,
-  SITE_NAME,
-} from '@/lib/utils';
-import type { BuoyancyType } from '@/lib/types';
+import { SITE_NAME } from '@/lib/utils';
 
 interface LureBoxViewProps {
   allLures: LureListItem[];
@@ -155,7 +151,7 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
 
   const twitterShareUrl = useMemo(() => {
     if (!shareUrl) return '';
-    const text = `私のエリアトラウトルアーボックス「${activeBox.name}」（${currentBoxLures.length}本）\n浮力・サイズ分布と偏り分析をチェック！ #${SITE_NAME} #エリアトラウト`;
+    const text = `私のエリアトラウトルアーボックス「${activeBox.name}」（${currentBoxLures.length}本）\nルアー種別・スプーン重量分布と偏り分析をチェック！ #${SITE_NAME} #エリアトラウト`;
     return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
   }, [shareUrl, activeBox.name, currentBoxLures.length]);
 
@@ -274,54 +270,90 @@ export const LureBoxView: React.FC<LureBoxViewProps> = ({
       </Accordion>
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2.5 }}>
-        <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>📊 浮力・サイズ分布</Typography>
+        <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>📊 ルアー種別・スプーン重量分布</Typography>
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 700 }}>浮力タイプの比率</Typography>
+            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 700 }}>ルアー種別の比率（計 {distribution.total} 本）</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {Object.entries(distribution.buoyancyPercentages).map(([key, val]) => (
-                <Box key={key}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption">{mapBuoyancyToJapanese(key === 'heavySinking' ? 'heavy-sinking' : (key as BuoyancyType))}</Typography>
-                    <Typography variant="caption" sx={{ fontWeight: 700 }}>{val}%</Typography>
-                  </Box>
-                  <LinearProgress variant="determinate" value={val} sx={{ height: 8, borderRadius: 4 }} />
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption">スプーン</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.spoon}本 ({distribution.categoryPercentages.spoon}%)</Typography>
                 </Box>
-              ))}
+                <LinearProgress variant="determinate" value={distribution.categoryPercentages.spoon} sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption">クランク</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.crank}本 ({distribution.categoryPercentages.crank}%)</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={distribution.categoryPercentages.crank} sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption">ミノー</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.minnow}本 ({distribution.categoryPercentages.minnow}%)</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={distribution.categoryPercentages.minnow} sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption">バイブレーション</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.vibration}本 ({distribution.categoryPercentages.vibration}%)</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={distribution.categoryPercentages.vibration} sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption">ボトムプラグ</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.bottom}本 ({distribution.categoryPercentages.bottom}%)</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={distribution.categoryPercentages.bottom} sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              {distribution.category.other > 0 && (
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption">その他</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.category.other}本 ({distribution.categoryPercentages.other}%)</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={distribution.categoryPercentages.other} sx={{ height: 8, borderRadius: 4 }} />
+                </Box>
+              )}
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 700 }}>サイズ分布</Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption">マイクロ (〜25mm)</Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.lengthPercentages.compact}%</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={distribution.lengthPercentages.compact} sx={{ height: 8, borderRadius: 4 }} />
+            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 700 }}>スプーン重量帯の比率（計 {distribution.spoonTotal} 本）</Typography>
+            {distribution.spoonTotal === 0 ? (
+              <Box sx={{ py: 3, textAlign: 'center', bgcolor: 'action.hover', borderRadius: 2 }}>
+                <Typography variant="body2" color="text.secondary">
+                  ボックスにスプーンが含まれていません
+                </Typography>
               </Box>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption">スタンダード (26〜35mm)</Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.lengthPercentages.standard}%</Typography>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption">マイクロ (〜1.0g)</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.spoonWeight.under1g}本 ({distribution.spoonWeightPercentages.under1g}%)</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={distribution.spoonWeightPercentages.under1g} sx={{ height: 8, borderRadius: 4 }} />
                 </Box>
-                <LinearProgress variant="determinate" value={distribution.lengthPercentages.standard} sx={{ height: 8, borderRadius: 4 }} />
-              </Box>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption">ミッド (36〜50mm)</Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.lengthPercentages.mid}%</Typography>
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption">スタンダード (1.0〜1.8g)</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.spoonWeight.standard}本 ({distribution.spoonWeightPercentages.standard}%)</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={distribution.spoonWeightPercentages.standard} sx={{ height: 8, borderRadius: 4 }} />
                 </Box>
-                <LinearProgress variant="determinate" value={distribution.lengthPercentages.mid} sx={{ height: 8, borderRadius: 4 }} />
-              </Box>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                  <Typography variant="caption">ラージ (51mm〜)</Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.lengthPercentages.large}%</Typography>
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption">ヘビー (1.8g〜)</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 700 }}>{distribution.spoonWeight.over18g}本 ({distribution.spoonWeightPercentages.over18g}%)</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={distribution.spoonWeightPercentages.over18g} sx={{ height: 8, borderRadius: 4 }} />
                 </Box>
-                <LinearProgress variant="determinate" value={distribution.lengthPercentages.large} sx={{ height: 8, borderRadius: 4 }} />
               </Box>
-            </Box>
+            )}
           </Grid>
         </Grid>
       </Paper>

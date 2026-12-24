@@ -108,7 +108,7 @@ export function saveBoxesToStorage(boxes: LureBox[], activeBoxId: string, storag
   }
 }
 
-function syncFromClientStorage(): void {
+export function syncFromClientStorage(): void {
   if (typeof window === 'undefined') return;
   const boxes = loadBoxesFromStorage();
   const activeBoxId = loadActiveBoxIdFromStorage(boxes);
@@ -118,6 +118,14 @@ function syncFromClientStorage(): void {
     isLoaded: true,
   };
   notify();
+}
+
+/**
+ * テスト実行時にモジュールレベルのスナップショットキャッシュを初期化する。
+ */
+export function __resetLureBoxesForTesting(): void {
+  cachedSnapshot = SERVER_SNAPSHOT;
+  listeners.clear();
 }
 
 function subscribe(callback: () => void): () => void {
@@ -155,7 +163,7 @@ function getSnapshot(): LureBoxesSnapshot {
 }
 
 function getServerSnapshot(): LureBoxesSnapshot {
-  return SERVER_SNAPSHOT;
+  return typeof window === 'undefined' ? SERVER_SNAPSHOT : cachedSnapshot;
 }
 
 export function useLureBoxes() {
@@ -164,19 +172,16 @@ export function useLureBoxes() {
   const activeBox =
     snapshot.boxes.find((b) => b.id === snapshot.activeBoxId) || snapshot.boxes[0] || DEFAULT_BOX;
 
-  const setActiveBoxId = useCallback(
-    (id: string) => {
-      if (snapshot.boxes.some((b) => b.id === id)) {
-        saveBoxesToStorage(snapshot.boxes, id);
-      }
-    },
-    [snapshot.boxes]
-  );
+  const setActiveBoxId = useCallback((id: string) => {
+    if (cachedSnapshot.boxes.some((b) => b.id === id)) {
+      saveBoxesToStorage(cachedSnapshot.boxes, id);
+    }
+  }, []);
 
   const addLureToBox = useCallback(
     (slug: string, targetBoxId?: string, itemData?: { variationName?: string; color?: string }) => {
-      const boxId = targetBoxId || snapshot.activeBoxId;
-      const newBoxes = snapshot.boxes.map((b) => {
+      const boxId = targetBoxId || cachedSnapshot.activeBoxId;
+      const newBoxes = cachedSnapshot.boxes.map((b) => {
         if (b.id !== boxId) return b;
         const currentItems: LureBoxItem[] = b.items || b.slugs.map((s): LureBoxItem => ({ slug: s }));
         const existingItemIndex = currentItems.findIndex((it) => it.slug === slug);
@@ -209,42 +214,36 @@ export function useLureBoxes() {
           updatedAt: new Date().toISOString(),
         };
       });
-      saveBoxesToStorage(newBoxes, snapshot.activeBoxId);
+      saveBoxesToStorage(newBoxes, cachedSnapshot.activeBoxId);
     },
-    [snapshot.boxes, snapshot.activeBoxId]
+    []
   );
 
-  const removeLureFromBox = useCallback(
-    (slug: string, targetBoxId?: string) => {
-      const boxId = targetBoxId || snapshot.activeBoxId;
-      const newBoxes = snapshot.boxes.map((b) => {
-        if (b.id !== boxId) return b;
-        const currentItems = b.items || b.slugs.map((s) => ({ slug: s }));
-        const updatedItems = currentItems.filter((it) => it.slug !== slug);
-        return {
-          ...b,
-          slugs: b.slugs.filter((s) => s !== slug),
-          items: updatedItems,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-      saveBoxesToStorage(newBoxes, snapshot.activeBoxId);
-    },
-    [snapshot.boxes, snapshot.activeBoxId]
-  );
+  const removeLureFromBox = useCallback((slug: string, targetBoxId?: string) => {
+    const boxId = targetBoxId || cachedSnapshot.activeBoxId;
+    const newBoxes = cachedSnapshot.boxes.map((b) => {
+      if (b.id !== boxId) return b;
+      const currentItems = b.items || b.slugs.map((s) => ({ slug: s }));
+      const updatedItems = currentItems.filter((it) => it.slug !== slug);
+      return {
+        ...b,
+        slugs: b.slugs.filter((s) => s !== slug),
+        items: updatedItems,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+    saveBoxesToStorage(newBoxes, cachedSnapshot.activeBoxId);
+  }, []);
 
-  const isLureInBox = useCallback(
-    (slug: string, targetBoxId?: string): boolean => {
-      const boxId = targetBoxId || snapshot.activeBoxId;
-      const target = snapshot.boxes.find((b) => b.id === boxId);
-      return Boolean(target && target.slugs.includes(slug));
-    },
-    [snapshot.boxes, snapshot.activeBoxId]
-  );
+  const isLureInBox = useCallback((slug: string, targetBoxId?: string): boolean => {
+    const boxId = targetBoxId || cachedSnapshot.activeBoxId;
+    const target = cachedSnapshot.boxes.find((b) => b.id === boxId);
+    return Boolean(target && target.slugs.includes(slug));
+  }, []);
 
   const toggleLureInBox = useCallback(
     (slug: string, targetBoxId?: string): boolean => {
-      const boxId = targetBoxId || snapshot.activeBoxId;
+      const boxId = targetBoxId || cachedSnapshot.activeBoxId;
       if (isLureInBox(slug, boxId)) {
         removeLureFromBox(slug, boxId);
         return false;
@@ -256,62 +255,51 @@ export function useLureBoxes() {
     [isLureInBox, removeLureFromBox, addLureToBox]
   );
 
-  const setBoxTag = useCallback(
-    (tag: string | undefined, targetBoxId?: string) => {
-      const boxId = targetBoxId || snapshot.activeBoxId;
-      const newBoxes = snapshot.boxes.map((b) =>
-        b.id === boxId ? { ...b, tag, updatedAt: new Date().toISOString() } : b
-      );
-      saveBoxesToStorage(newBoxes, snapshot.activeBoxId);
-    },
-    [snapshot.boxes, snapshot.activeBoxId]
-  );
+  const setBoxTag = useCallback((tag: string | undefined, targetBoxId?: string) => {
+    const boxId = targetBoxId || cachedSnapshot.activeBoxId;
+    const newBoxes = cachedSnapshot.boxes.map((b) =>
+      b.id === boxId ? { ...b, tag, updatedAt: new Date().toISOString() } : b
+    );
+    saveBoxesToStorage(newBoxes, cachedSnapshot.activeBoxId);
+  }, []);
 
-  const createBox = useCallback(
-    (name: string, tag?: string): LureBox => {
-      const newBox: LureBox = {
-        id: `box-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: name.trim() || `ボックス ${snapshot.boxes.length + 1}`,
-        slugs: [],
-        items: [],
-        tag,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      saveBoxesToStorage([...snapshot.boxes, newBox], newBox.id);
-      return newBox;
-    },
-    [snapshot.boxes]
-  );
+  const createBox = useCallback((name: string, tag?: string): LureBox => {
+    const newBox: LureBox = {
+      id: `box-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: name.trim() || `ボックス ${cachedSnapshot.boxes.length + 1}`,
+      slugs: [],
+      items: [],
+      tag,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveBoxesToStorage([...cachedSnapshot.boxes, newBox], newBox.id);
+    return newBox;
+  }, []);
 
-  const deleteBox = useCallback(
-    (id: string) => {
-      if (snapshot.boxes.length <= 1) {
-        saveBoxesToStorage([DEFAULT_BOX], DEFAULT_BOX_ID);
-        return;
-      }
-      const newBoxes = snapshot.boxes.filter((b) => b.id !== id);
-      saveBoxesToStorage(newBoxes, newBoxes[0].id);
-    },
-    [snapshot.boxes]
-  );
+  const deleteBox = useCallback((id: string) => {
+    if (cachedSnapshot.boxes.length <= 1) {
+      saveBoxesToStorage([DEFAULT_BOX], DEFAULT_BOX_ID);
+      return;
+    }
+    const newBoxes = cachedSnapshot.boxes.filter((b) => b.id !== id);
+    const nextActiveId = cachedSnapshot.activeBoxId === id ? newBoxes[0].id : cachedSnapshot.activeBoxId;
+    saveBoxesToStorage(newBoxes, nextActiveId);
+  }, []);
 
-  const importSharedBox = useCallback(
-    (shared: SharedBoxData): LureBox => {
-      const newBox: LureBox = {
-        id: `box-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: shared.name.trim() || '共有ボックス',
-        slugs: shared.slugs,
-        items: shared.items || shared.slugs.map((s) => ({ slug: s })),
-        tag: shared.tag,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      saveBoxesToStorage([...snapshot.boxes, newBox], newBox.id);
-      return newBox;
-    },
-    [snapshot.boxes]
-  );
+  const importSharedBox = useCallback((shared: SharedBoxData): LureBox => {
+    const newBox: LureBox = {
+      id: `box-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: shared.name.trim() || '共有ボックス',
+      slugs: shared.slugs,
+      items: shared.items || shared.slugs.map((s) => ({ slug: s })),
+      tag: shared.tag,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveBoxesToStorage([...cachedSnapshot.boxes, newBox], newBox.id);
+    return newBox;
+  }, []);
 
   return {
     boxes: snapshot.boxes,
