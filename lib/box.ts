@@ -96,6 +96,21 @@ export const GENERAL_COLOR_PRESETS = [
   'その他 / オリジナルカラー',
 ] as const;
 
+export interface CategoryCounts {
+  spoon: number;
+  crank: number;
+  minnow: number;
+  vibration: number;
+  bottom: number;
+  other: number;
+}
+
+export interface SpoonWeightCounts {
+  under1g: number; // 〜1.0g (マイクロ)
+  standard: number; // 1.0〜1.8g (スタンダード)
+  over18g: number; // 1.8g〜 (ヘビー・放流)
+}
+
 export interface BuoyancyCounts {
   floating: number;
   sinking: number;
@@ -112,15 +127,16 @@ export interface LengthCounts {
 
 export interface BoxDistribution {
   total: number;
-  buoyancy: BuoyancyCounts;
-  buoyancyPercentages: BuoyancyCounts;
-  length: LengthCounts;
-  lengthPercentages: LengthCounts;
+  category: CategoryCounts;
+  categoryPercentages: CategoryCounts;
+  spoonWeight: SpoonWeightCounts;
+  spoonWeightPercentages: SpoonWeightCounts;
+  spoonTotal: number;
 }
 
 export interface RecommendationReason {
   id: string;
-  type: 'buoyancy' | 'length' | 'category' | 'balanced' | 'situation';
+  type: 'category' | 'weight' | 'buoyancy' | 'length' | 'balanced' | 'situation';
   title: string;
   description: string;
   advice: string;
@@ -134,13 +150,29 @@ export interface BoxAnalysisResult {
 }
 
 /**
+ * ルアーの代表自重（g）を取得する。
+ */
+export function getLureRepresentativeWeight(lure: LureListItem): number {
+  if (!lure.variations || lure.variations.length === 0) {
+    return 1.5;
+  }
+  const weights = lure.variations
+    .map((v) => v.weightG)
+    .filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0);
+  if (weights.length === 0) return 1.5;
+  return weights[0];
+}
+
+/**
  * ルアーの代表全長（mm）を取得する。
  */
 export function getLureRepresentativeLength(lure: LureListItem): number {
   if (!lure.variations || lure.variations.length === 0) {
     return 30;
   }
-  const lengths = lure.variations.map((v) => v.lengthMm).filter((n): n is number => typeof n === 'number' && !Number.isNaN(n));
+  const lengths = lure.variations
+    .map((v) => v.lengthMm)
+    .filter((n): n is number => typeof n === 'number' && !Number.isNaN(n));
   if (lengths.length === 0) return 30;
   return Math.min(...lengths);
 }
@@ -153,66 +185,78 @@ export function getLureRepresentativeBuoyancy(lure: LureListItem): BuoyancyType 
 }
 
 /**
- * ボックス内ルアーの浮力・サイズ分布を集計する。
+ * ボックス内ルアーの種類（スプーン/クランク/ミノー/バイブ/ボトム）およびスプーン重量帯分布を集計する。
  */
 export function calculateBoxDistribution(boxLures: LureListItem[]): BoxDistribution {
   const total = boxLures.length;
-  const buoyancy: BuoyancyCounts = {
-    floating: 0,
-    sinking: 0,
-    heavySinking: 0,
-    suspending: 0,
+  const category: CategoryCounts = {
+    spoon: 0,
+    crank: 0,
+    minnow: 0,
+    vibration: 0,
+    bottom: 0,
+    other: 0,
   };
 
-  const length: LengthCounts = {
-    compact: 0,
+  const spoonWeight: SpoonWeightCounts = {
+    under1g: 0,
     standard: 0,
-    mid: 0,
-    large: 0,
+    over18g: 0,
   };
+
+  let spoonTotal = 0;
 
   for (const lure of boxLures) {
-    const b = getLureRepresentativeBuoyancy(lure);
-    if (b === 'floating') buoyancy.floating += 1;
-    else if (b === 'sinking') buoyancy.sinking += 1;
-    else if (b === 'suspending') buoyancy.suspending += 1;
-    else if (b === 'heavy-sinking') buoyancy.heavySinking += 1;
-    else buoyancy.sinking += 1; // fallback
-
-    const len = getLureRepresentativeLength(lure);
-    if (len <= 25) {
-      length.compact += 1;
-    } else if (len <= 35) {
-      length.standard += 1;
-    } else if (len <= 50) {
-      length.mid += 1;
+    const cat = lure.category;
+    if (cat === 'spoon') {
+      category.spoon += 1;
+      spoonTotal += 1;
+      const weight = getLureRepresentativeWeight(lure);
+      if (weight <= 1.0) {
+        spoonWeight.under1g += 1;
+      } else if (weight <= 1.8) {
+        spoonWeight.standard += 1;
+      } else {
+        spoonWeight.over18g += 1;
+      }
+    } else if (cat === 'crank') {
+      category.crank += 1;
+    } else if (cat === 'minnow') {
+      category.minnow += 1;
+    } else if (cat === 'vibration') {
+      category.vibration += 1;
+    } else if (cat === 'bottom') {
+      category.bottom += 1;
     } else {
-      length.large += 1;
+      category.other += 1;
     }
   }
 
-  const calcPct = (count: number) => (total > 0 ? Math.round((count / total) * 100) : 0);
+  const calcPct = (count: number, denom: number) =>
+    denom > 0 ? Math.round((count / denom) * 100) : 0;
 
-  const buoyancyPercentages: BuoyancyCounts = {
-    floating: calcPct(buoyancy.floating),
-    sinking: calcPct(buoyancy.sinking),
-    heavySinking: calcPct(buoyancy.heavySinking),
-    suspending: calcPct(buoyancy.suspending),
+  const categoryPercentages: CategoryCounts = {
+    spoon: calcPct(category.spoon, total),
+    crank: calcPct(category.crank, total),
+    minnow: calcPct(category.minnow, total),
+    vibration: calcPct(category.vibration, total),
+    bottom: calcPct(category.bottom, total),
+    other: calcPct(category.other, total),
   };
 
-  const lengthPercentages: LengthCounts = {
-    compact: calcPct(length.compact),
-    standard: calcPct(length.standard),
-    mid: calcPct(length.mid),
-    large: calcPct(length.large),
+  const spoonWeightPercentages: SpoonWeightCounts = {
+    under1g: calcPct(spoonWeight.under1g, spoonTotal),
+    standard: calcPct(spoonWeight.standard, spoonTotal),
+    over18g: calcPct(spoonWeight.over18g, spoonTotal),
   };
 
   return {
     total,
-    buoyancy,
-    buoyancyPercentages,
-    length,
-    lengthPercentages,
+    category,
+    categoryPercentages,
+    spoonWeight,
+    spoonWeightPercentages,
+    spoonTotal,
   };
 }
 
@@ -340,6 +384,7 @@ export function analyzeBox(
 
   // カテゴリ不足判定
   const categories = new Set(boxLures.map((l) => l.category));
+
   if (!categories.has('spoon')) {
     const candidates = availableLures
       .filter((l) => l.category === 'spoon')
@@ -351,7 +396,8 @@ export function analyzeBox(
       type: 'category',
       title: 'エリアの基本「スプーン」の不足',
       description: '釣果の核となるスプーンがボックスに含まれていません。',
-      advice: 'スプーンはエリアトラウトで最も基本的なルアーです。幅広い層を探れ、カラーローテーションで魚の反応を追う釣りの醍醐味を味わえます。',
+      advice:
+        'スプーンはエリアトラウトで最も基本的なルアーです。幅広い層を探れ、カラーローテーションで魚の反応を追う釣りの醍醐味を味わえます。',
       candidateLures: candidates,
     });
   }
@@ -367,26 +413,102 @@ export function analyzeBox(
       type: 'category',
       title: '安定した泳ぎ「クランク」の不足',
       description: '投げて巻くだけで一定の層を引けるクランクが含まれていません。',
-      advice: 'クランクはスプーンよりも大きな波動で魚を寄せやすく、また層の維持がしやすいため初心者にも扱いやすいルアーです。',
+      advice:
+        'クランクはスプーンよりも大きな波動で魚を寄せやすく、また層の維持がしやすいため初心者にも扱いやすいルアーです。スプーンにスレた魚の攻略にも活躍します。',
       candidateLures: candidates,
     });
   }
 
-  // 浮力・サイズの偏り
-  if (distribution.buoyancy.floating === 0 && distribution.total >= 3) {
+  if (!categories.has('bottom') && !categories.has('vibration') && distribution.total >= 3) {
     const candidates = availableLures
-      .filter((l) => l.buoyancy === 'floating')
+      .filter((l) => l.category === 'bottom' || l.category === 'vibration')
       .sort((a, b) => scoreCandidate(b) - scoreCandidate(a))
       .slice(0, 3);
 
     recommendations.push({
-      id: 'missing-floating',
-      type: 'buoyancy',
-      title: '高活性な魚を狙う「フローティング（F）」の不足',
-      description: '止まると浮き上がるフローティングモデルが含まれていません。',
-      advice: '高活性な魚が表層を意識している時や、ストップ＆ゴーで食わせの間を作りたい時にフローティングは不可欠です。',
+      id: 'missing-bottom',
+      type: 'category',
+      title: '底の魚をリアクションで狙う「ボトムルアー」の不足',
+      description: 'ボトムプラグやメタルバイブレーションが含まれていません。',
+      advice:
+        '低水温期やプレッシャーで魚が底に沈んだ時、ボトムバンプやリフト＆フォールで口を使わせるルアーがあると釣果が安定します。',
       candidateLures: candidates,
     });
+  }
+
+  if (!categories.has('minnow') && distribution.total >= 5) {
+    const candidates = availableLures
+      .filter((l) => l.category === 'minnow')
+      .sort((a, b) => scoreCandidate(b) - scoreCandidate(a))
+      .slice(0, 3);
+
+    recommendations.push({
+      id: 'missing-minnow',
+      type: 'category',
+      title: '大型・イロモノを狙う「ミノー」の不足',
+      description: 'ロッド操作でキレのあるダートを演出するミノーが含まれていません。',
+      advice:
+        'イワナ系や大型ブラウンなど、ただ巻きのスプーンやクランクに口を使わない魚には、激しいジャークやダートでリアクションを誘うミノーイングが効果的です。',
+      candidateLures: candidates,
+    });
+  }
+
+  // スプーン重量帯の偏り判定
+  if (distribution.spoonTotal > 0) {
+    if (distribution.spoonWeight.over18g === 0) {
+      const candidates = availableLures
+        .filter((l) => l.category === 'spoon' && (l.variations || []).some((v) => v.weightG >= 1.8))
+        .sort((a, b) => scoreCandidate(b) - scoreCandidate(a))
+        .slice(0, 3);
+
+      recommendations.push({
+        id: 'missing-heavy-spoon',
+        type: 'weight',
+        title: '放流・遠投を攻める「重いスプーン（1.8g〜）」の不足',
+        description: '1.8g以上の重めスプーンがボックスに含まれていません。',
+        advice:
+          '放流直後の活性が高い魚をテンポよく釣る際や、遠投して沖の未警戒な魚を直撃するのに1.8g以上のスプーンが効果的です。',
+        candidateLures: candidates,
+      });
+    }
+
+    if (distribution.spoonWeight.under1g === 0) {
+      const candidates = availableLures
+        .filter((l) => l.category === 'spoon' && (l.variations || []).some((v) => v.weightG <= 1.0))
+        .sort((a, b) => scoreCandidate(b) - scoreCandidate(a))
+        .slice(0, 3);
+
+      recommendations.push({
+        id: 'missing-micro-spoon',
+        type: 'weight',
+        title: 'プレッシャーを打開する「マイクロスプーン（〜1.0g）」の不足',
+        description: '1.0g以下の軽量マイクロスプーンがボックスに含まれていません。',
+        advice:
+          '日中のスレた時間帯や表層直下をデッドスローに誘う際、シルエットの小さい1.0g以下のマイクロスプーンが威力を発揮します。',
+        candidateLures: candidates,
+      });
+    }
+
+    if (distribution.spoonWeight.standard === 0) {
+      const candidates = availableLures
+        .filter(
+          (l) =>
+            l.category === 'spoon' &&
+            (l.variations || []).some((v) => v.weightG >= 1.0 && v.weightG <= 1.8)
+        )
+        .sort((a, b) => scoreCandidate(b) - scoreCandidate(a))
+        .slice(0, 3);
+
+      recommendations.push({
+        id: 'missing-standard-spoon',
+        type: 'weight',
+        title: '基本のサーチを担う「スタンダードスプーン（1.0〜1.8g）」の不足',
+        description: 'パイロットルアーとなる1.0〜1.8gのスプーンが含まれていません。',
+        advice:
+          '1.0〜1.8gのスプーンはエリアトラウトの基準となるルアーです。まずこの重さを投げて魚のタナや活性を探るのが基本戦略です。',
+        candidateLures: candidates,
+      });
+    }
   }
 
   return {
@@ -458,7 +580,8 @@ export function decodeSharedBox(code: string): SharedBoxData | null {
     const parsed = JSON.parse(json);
     if (!parsed || typeof parsed !== 'object') return null;
 
-    const rawName = typeof parsed.n === 'string' ? parsed.n : typeof parsed.name === 'string' ? parsed.name : '';
+    const rawName =
+      typeof parsed.n === 'string' ? parsed.n : typeof parsed.name === 'string' ? parsed.name : '';
     const name = rawName.trim() || DEFAULT_BOX_NAME;
 
     const rawSlugs = Array.isArray(parsed.s) ? parsed.s : Array.isArray(parsed.slugs) ? parsed.slugs : [];
@@ -467,7 +590,8 @@ export function decodeSharedBox(code: string): SharedBoxData | null {
     );
     let slugs: string[] = Array.from(new Set(validSlugs));
 
-    const tag = typeof parsed.t === 'string' ? parsed.t : typeof parsed.tag === 'string' ? parsed.tag : undefined;
+    const tag =
+      typeof parsed.t === 'string' ? parsed.t : typeof parsed.tag === 'string' ? parsed.tag : undefined;
 
     let items: LureBoxItem[] | undefined;
     if (Array.isArray(parsed.i)) {
