@@ -195,8 +195,19 @@ export function buildSpoonWeightChartData(
   const spoons = getAllSpoons(allLures);
   const brandMap = new Map(allBrands.map((b) => [b.id, b]));
 
+  let maxObservedWeight = 0;
+  for (const spoon of spoons) {
+    for (const variation of spoon.variations || []) {
+      if (typeof variation.weightG === 'number' && !Number.isNaN(variation.weightG)) {
+        if (variation.weightG > maxObservedWeight) {
+          maxObservedWeight = variation.weightG;
+        }
+      }
+    }
+  }
+
   const minWeight = options?.minWeight ?? 0.0;
-  const maxWeight = options?.maxWeight ?? 4.0;
+  const maxWeight = options?.maxWeight ?? Math.max(4.0, Math.ceil(maxObservedWeight * 2) / 2);
   const step = options?.step ?? 0.1;
   const jitterSpacing = options?.jitterSpacing ?? 10;
 
