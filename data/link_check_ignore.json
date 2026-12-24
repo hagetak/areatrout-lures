@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "リンク切れ・データ鮮度チェックの誤検知除外設定（False-Positive Ignore List）",
+  "ignoredDomains": [
+    "amazon.co.jp",
+    "www.amazon.co.jp",
+    "amzn.to",
+    "rakuten.co.jp",
+    "item.rakuten.co.jp",
+    "hb.afl.rakuten.co.jp",
+    "a.r10.to",
+    "twitter.com",
+    "x.com",
+    "instagram.com",
+    "facebook.com"
+  ],
+  "ignoredUrlPrefixes": [
+    "https://www.amazon.co.jp/",
+    "https://amzn.to/",
+    "https://hb.afl.rakuten.co.jp/",
+    "https://item.rakuten.co.jp/",
+    "https://a.r10.to/",
+    "https://twitter.com/",
+    "https://x.com/",
+    "https://www.instagram.com/",
+    "https://www.facebook.com/"
+  ],
+  "ignoredExactUrls": [],
+  "ignoredPatterns": [
+    "^https?:\\/\\/([a-zA-Z0-9_-]+\\.)?amazon\\.co\\.jp",
+    "^https?:\\/\\/([a-zA-Z0-9_-]+\\.)?rakuten\\.co\\.jp",
+    "^https?:\\/\\/amzn\\.to\\/",
+    "^https?:\\/\\/a\\.r10\\.to\\/"
+  ],
+  "ignoredStatusCodes": [403, 429],
+  "notes": {
+    "amazon.co.jp": "AmazonリンクはCI環境からのBotアクセス制限（403/503）が発生するため、maintenance-sync-affiliates ワークフローで管理",
+    "rakuten.co.jp": "楽天アフィリエイトリンクはBot制限および別ワークフローで管理",
+    "sns": "SNSリンク（Twitter/X/Instagram等）は未ログインアクセス制限による403を回避するため除外",
+    "statusCodes_403_429": "Bot対策やレートリミットによる一時遮断のステータスコードを誤検知として除外"
+  }
+}
