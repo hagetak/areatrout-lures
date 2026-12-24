@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getAllLures, getListedBrands } from '@/lib/data';
+import { hasLurePageContent } from '@/lib/content';
 import { toValidDate } from '@/lib/sitemap';
 import { SITE_URL } from '@/lib/utils';
 
@@ -29,7 +30,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const luresListLastMod = latestLureTime !== undefined ? new Date(latestLureTime) : buildDate;
   const brandsListLastMod = latestBrandTime !== undefined ? new Date(latestBrandTime) : buildDate;
 
-  const lures: MetadataRoute.Sitemap = allLures.map((lure) => ({
+  // 本文ファイルがないルアーは sitemap から除外する（中身の薄いページ対策。本文ができたら自動で入る）
+  const luresWithContent = allLures.filter((lure) => hasLurePageContent(lure.slug));
+
+  const lures: MetadataRoute.Sitemap = luresWithContent.map((lure) => ({
     url: `${SITE_URL}/lures/${lure.slug}/`,
     lastModified: toValidDate(lure.lastUpdatedAt) ?? buildDate,
     changeFrequency: 'weekly',

@@ -5,7 +5,7 @@ import { LurePageLayout } from '@/src/components/LurePageLayout';
 import { LureArticle, References } from '@/src/components/PageArticle';
 import { JsonLd } from '@/src/components/JsonLd';
 import { getAllBrands, getAllLures, getBrandBySlug, getLureBySlug } from '@/lib/data';
-import { getLurePageContent } from '@/lib/content';
+import { getLurePageContent, hasLurePageContent } from '@/lib/content';
 import { getRelatedLures } from '@/lib/related';
 import { buildFaqJsonLd, generateRelatedLuresItemListJsonLd } from '@/lib/jsonld';
 import { buildPageMetadata } from '@/lib/seo';
@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `${brand.name} ${lure.name}${nameJaPart}${variationPart}の自重(g)・全長(mm)・浮力タイプ・アクション特性と、エリアでの使いどころ・ウエイト選びを解説。`,
     path: `/lures/${slug}/`,
     image: lure.image,
+    // 本文ファイルがないルアーはページを残すが、検索エンジンには登録させない（中身の薄いページ対策）
+    noindex: !hasLurePageContent(lure.slug),
   });
 }
 
