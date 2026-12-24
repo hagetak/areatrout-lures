@@ -11,6 +11,8 @@ import {
   type ReferenceSource,
 } from '../lib/types';
 import { getContentFilePath, normalizeBrandPageContent, normalizeLurePageContent } from '../lib/content';
+import { HUMAN_SCORE_THRESHOLD, aiScoreFeedback, scoreAiLikeness } from '../lib/articleAiScore';
+import { findSecretTerms, secretTermsInstruction } from '../lib/secretTerms';
 import { findSameSeriesLure, findSameSeriesLureByQuery } from '../lib/lureIdentity';
 import { regenerateDocs } from './catalog_docs';
 import { optimizeImage } from './image_utils';
@@ -49,7 +51,7 @@ const USE_VERTEXAI = Boolean(GCP_PROJECT_ID);
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const ALLOW_MODEL_DOWNGRADE = process.env.ALLOW_MODEL_DOWNGRADE === 'true';
 const HARD_MAX_ITEMS = 100;
-const PERSONA_VERSION = 'area-v1';
+const PERSONA_VERSION = 'area-v1-writer'; // 書き手のペルソナ（doc/writing/）と語り口の採点
 
 const BRANDS_JSON = path.resolve('data/brands.json');
 const LURES_JSON = path.resolve('data/lures.json');
@@ -103,10 +105,26 @@ function saveEnrichmentMeta(meta: EnrichmentMetaStore): void {
   fs.writeFileSync(ENRICHMENT_META_JSON, `${JSON.stringify(meta, null, 2)}\n`, 'utf-8');
 }
 
+// 書き手のペルソナと文体。記事の自動生成（scripts/articles/）と同じものを使う（persona.md・style-guide.md は公開しない。無ければ Secret から）
+const WRITING_GUIDE_FILES = [
+  'doc/writing/persona.md',
+  'doc/writing/style-guide.md',
+  'doc/writing/sites/areatrout-lures.md',
+].map((f) => path.resolve(f));
+
 function loadEditorialPersona(): string {
   try {
     if (fs.existsSync(EDITORIAL_PERSONA_MD)) {
-      return fs.readFileSync(EDITORIAL_PERSONA_MD, 'utf-8').trim();
+      const parts = [fs.readFileSync(EDITORIAL_PERSONA_MD, 'utf-8').trim()];
+      for (const f of WRITING_GUIDE_FILES) {
+        if (fs.existsSync(f)) parts.push(`--- ${path.relative(process.cwd(), f)} ---\n${fs.readFileSync(f, 'utf-8').trim()}`);
+      }
+      // 公開リポジトリなので、書き手のペルソナと文体ガイドはファイルに置かず Secret（環境変数）から読む
+      for (const env of ['WRITING_PERSONA', 'WRITING_STYLE']) {
+        const v = (process.env[env] ?? '').trim();
+        if (v && !parts.some((p) => p.includes(v.slice(0, 40)))) parts.push(`--- ${env} ---\n${v}`);
+      }
+      return parts.join('\n\n');
     }
   } catch {
     // fallback below
@@ -195,7 +213,100 @@ function getModelRatesUsdPer1M(model: string): { input: number; output: number }
   return { input: 1.25, output: 10.0 };
 }
 
+// --- 書き手の口調の部分だけ、AI っぽさを採点する（lib/articleAiScore.ts。記事の自動生成と同じ基準） ---
+// スペック・サイズ・素材などの事実の部分は採点しない（言い回しをいじって事実がぶれるのを避けるため）。
+// 合格点（ENRICH_VOICE_MIN_SCORE、既定 70）に届かなければ、口調の部分だけを1回まで書き直す。
+// それでも届かないものは止めずに、最後の一覧（と GitHub Actions の Summary）に残すだけ。ENRICH_VOICE_CHECK=false で切る。
+const VOICE_CHECK = !/^(0|false|no)$/i.test(process.env.ENRICH_VOICE_CHECK || 'true');
+const VOICE_MIN_SCORE = Number(process.env.ENRICH_VOICE_MIN_SCORE || HUMAN_SCORE_THRESHOLD) || HUMAN_SCORE_THRESHOLD;
+const voiceResults: { label: string; before: number; after: number; rewritten: boolean }[] = [];
+
+function voiceText(content: object, keys: string[]): string {
+  const rec = content as Record<string, unknown>;
+  return keys
+    .flatMap((k) => (Array.isArray(rec[k]) ? (rec[k] as unknown[]).map(String) : typeof rec[k] === 'string' ? [rec[k] as string] : []))
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+async function polishVoiceFields<T extends object>(ai: GoogleGenAI, label: string, content: T, keys: string[]): Promise<T> {
+  if (!VOICE_CHECK) return content;
+  const rec = content as Record<string, unknown>;
+  const before = scoreAiLikeness(voiceText(content, keys));
+  if (before.score >= VOICE_MIN_SCORE) {
+    voiceResults.push({ label, before: before.score, after: before.score, rewritten: false });
+    return content;
+  }
+  const properties: Record<string, Schema> = {};
+  for (const k of keys) {
+    properties[k] = Array.isArray(rec[k]) ? { type: Type.ARRAY, items: { type: Type.STRING } } : { type: Type.STRING };
+  }
+  const current = Object.fromEntries(keys.map((k) => [k, rec[k]]));
+  try {
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [
+        EDITORIAL_PERSONA_GUIDE,
+        '',
+        '【やること】下の JSON は、ルアー・メーカー紹介ページのうち、書き手の口調で書く部分です。AI が書いた文章に見えるので、書き手の語り口に書き直してください。',
+        '- 事実（数値・スペック・素材・サイズ・ルアー名・評判の中身）は変えない。足さない。項目の数と、だいたいの文字数はそのまま。',
+        '- 作り話はしない（投げた・使った・釣れた・買ったとは書かない。釣行や釣果も作らない）。評判は「〜とよく言われます」「レビューでもよく挙がるのが〜」の形。',
+        '- JSON の文字列には Markdown 記号を入れない。',
+        '',
+        aiScoreFeedback(before),
+        '',
+        JSON.stringify(current, null, 2),
+      ].join('\n'),
+      config: {
+        responseMimeType: 'application/json',
+        responseSchema: { type: Type.OBJECT, properties, required: keys },
+        maxOutputTokens: 4096,
+      },
+    });
+    recordUsage(response.usageMetadata, undefined);
+    const revised = JSON.parse(response.text ?? '{}') as Record<string, unknown>;
+    const merged = { ...rec } as Record<string, unknown>;
+    for (const k of keys) {
+      const v = revised[k];
+      const sameShape = Array.isArray(rec[k])
+        ? Array.isArray(v) && v.length === (rec[k] as unknown[]).length && v.every((x) => typeof x === 'string' && x.trim())
+        : typeof v === 'string' && v.trim().length >= String(rec[k] ?? '').length * 0.6;
+      if (sameShape) merged[k] = v;
+    }
+    const after = scoreAiLikeness(voiceText(merged, keys));
+    const better = after.score > before.score;
+    voiceResults.push({ label, before: before.score, after: better ? after.score : before.score, rewritten: better });
+    console.log(`  [Voice] ${label}: ${before.score} → ${after.score} 点${better ? '' : '（元のまま）'}`);
+    return (better ? merged : rec) as T;
+  } catch (e) {
+    console.warn(`  [Voice] ${label}: 書き直しに失敗したため元のまま（${String((e as Error)?.message ?? e).slice(0, 120)}）`);
+    voiceResults.push({ label, before: before.score, after: before.score, rewritten: false });
+    return content;
+  }
+}
+
+/** 書き手の名前・ブログなどが入った本文は書き出さない（語そのものはログに出さない） */
+function assertNoSecretTerms(label: string, content: unknown): void {
+  if (findSecretTerms(JSON.stringify(content)).length) {
+    throw new Error(`${label}: 書き手の名前・ブログなど、出してはいけない語が入ったため本文を書き出しませんでした`);
+  }
+}
+
+function logVoiceSummary(): void {
+  if (!VOICE_CHECK || !voiceResults.length) return;
+  const misses = voiceResults.filter((r) => r.after < VOICE_MIN_SCORE);
+  const lines = [
+    `### 口調の部分の AI っぽさ（合格 ${VOICE_MIN_SCORE} 点）`,
+    `- 採点 ${voiceResults.length} 件、書き直し ${voiceResults.filter((r) => r.rewritten).length} 件、合格点に届かなかったもの ${misses.length} 件`,
+    ...misses.map((r) => `  - ${r.label}: ${r.before} → ${r.after} 点`),
+  ];
+  console.log(`\n${lines.join('\n')}`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+}
+
 function logUsageSummary(): void {
+  logVoiceSummary();
   const rates = getModelRatesUsdPer1M(GEMINI_MODEL);
   const inputCostUsd = (usageStats.promptTokens / 1_000_000) * rates.input;
   const outputCostUsd = ((usageStats.outputTokens + usageStats.thoughtTokens) / 1_000_000) * rates.output;
@@ -1031,6 +1142,14 @@ async function enrichBrand(
     const writingStyle = [
       EDITORIAL_PERSONA_GUIDE,
       '',
+      '【語り口（書き手の文体を多めに）】',
+      '- ページ全体を、書き手の語り口（一人称「私」、です・ます、正直で少し自虐、生活の場面で語る）で書くこと。AIの解説記事ではなく、本人がスペックと評判を調べてまとめたページに読めるようにする。',
+      '- 事実（スペック・数値・素材・サイズ・メーカーの経歴）は、調べた内容のとおり事実ベースで正確に書く。口調は付けてよいが、数字や事実を盛らない。',
+      '- データ・スペック・評判から推測できること（どんな人・どんな場面に向くか、おすすめのポイント、迷う人への助言、気をつけたい点）は遠慮せず言い切り、根拠を1つ添える。各項目で「私なら〜」「正直〜」「〜だと見ています」などの見立てを積極的に入れる。',
+      '- 作り話はしない。「投げた」「使った」「釣れた」「買った」「〇年使い込んだ」とは書かない。釣行・釣果・川の名前も作らない。評判は「〜とよく言われます」「レビューでもよく挙がるのが〜」の形で書く。',
+      secretTermsInstruction(),
+      '- JSON の文字列には Markdown 記号（**、#、- など）を入れない。',
+      '',
       '【メーカー解説ページ向けの記事要件】',
       '- エリアトラウト（管理釣り場）分野におけるメーカーの強み、代表シリーズ（スプーン・クランク・ミノー・ボトム系）の住み分け、実釣での評判、よくある質問を1,500〜2,000文字程度でまとめること。',
     ].join('\n');
@@ -1126,6 +1245,8 @@ async function enrichBrand(
         `🛡️ [Downgrade Guard] Brand "${mergedBrand.id}" は上位モデル (${existingMeta.model}) で生成済みのため上書きスキップ。`
       );
     } else {
+      parsed.pageContent = await polishVoiceFields(ai, `Brand:${mergedBrand.id}`, parsed.pageContent, ['lineupGuide', 'reputationSummary']);
+      assertNoSecretTerms(`Brand:${mergedBrand.id}`, parsed.pageContent);
       writeContentJson('brands', mergedBrand.slug, normalizeBrandPageContent(parsed.pageContent));
       enrichmentMeta.brands[mergedBrand.id] = {
         model: GEMINI_MODEL,
@@ -1229,6 +1350,14 @@ async function enrichLure(
 
   const writingStyle = [
     EDITORIAL_PERSONA_GUIDE,
+    '',
+    '【語り口（書き手の文体を多めに）】',
+    '- ページ全体を、書き手の語り口（一人称「私」、です・ます、正直で少し自虐、生活の場面で語る）で書くこと。AIの解説記事ではなく、本人がスペックと評判を調べてまとめたページに読めるようにする。',
+    '- 事実（スペック・数値・素材・サイズ・メーカーの経歴）は、調べた内容のとおり事実ベースで正確に書く。口調は付けてよいが、数字や事実を盛らない。',
+    '- データ・スペック・評判から推測できること（どんな人・どんな場面に向くか、おすすめのポイント、迷う人への助言、気をつけたい点）は遠慮せず言い切り、根拠を1つ添える。各項目で「私なら〜」「正直〜」「〜だと見ています」などの見立てを積極的に入れる。',
+    '- 作り話はしない。「投げた」「使った」「釣れた」「買った」「〇年使い込んだ」とは書かない。釣行・釣果・川の名前も作らない。評判は「〜とよく言われます」「レビューでもよく挙がるのが〜」の形で書く。',
+    secretTermsInstruction(),
+      '- JSON の文字列には Markdown 記号（**、#、- など）を入れない。',
     '',
     '【エリアトラウトルアー詳細ページ向けの記事要件】',
     '- 管理釣り場（ポンド・ストリームエリア）での実戦目線で、泳ぎ・巻き速度ごとの変化・レンジの刻み方・ローテーションでの立ち位置（放流直後〜スレた時間帯）・ウエイト選び・カラーローテーション・注意点を1,800〜2,500文字程度でまとめること。',
@@ -1412,6 +1541,12 @@ async function enrichLure(
       `🛡️ [Downgrade Guard] Lure "${mergedLure.slug}" は上位モデル (${existingMeta.model}) で生成済みのため上書きスキップ。`
     );
   } else {
+    parsed.pageContent = await polishVoiceFields(ai, `Lure:${mergedLure.slug}`, parsed.pageContent, [
+      'recommendedFor',
+      'cautions',
+      'suitableFields',
+    ]);
+    assertNoSecretTerms(`Lure:${mergedLure.slug}`, parsed.pageContent);
     writeContentJson('lures', mergedLure.slug, normalizeLurePageContent(parsed.pageContent));
     enrichmentMeta.lures[mergedLure.slug] = {
       model: GEMINI_MODEL,

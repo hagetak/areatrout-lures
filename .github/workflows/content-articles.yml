@@ -1,0 +1,196 @@
+name: 'Content: Generate Articles'
+
+# 本数（とテーマ）を指定して、記事の下書きを作る。1記事につき1本の PR（ブランチ articles/<slug>）。
+# 文体は doc/writing/（書き手のペルソナ・文体ガイド・サイト設定）、ルアーの数値はファクトパック（lib/articleFacts.ts）だけを使う。
+# mousepad.tokyo（hagetak/tohtok）の仕組みを移植したもの。使い方は doc/article-automation.md。
+# PR にオーナーがコメントすると content-article-revise.yml が記事を直す。
+#
+# 費用: Vertex AI（Gemini）を使う。記事案 1 回 + 記事ごとに 1〜2 回（品質チェックで落ちたら書き直し）。
+#       各ジョブの Summary と PR 本文に、使ったトークン数と概算費用を出す。
+#
+# PR を作るトークン: secrets.ARTICLE_PR_TOKEN があればそれ、なければ GITHUB_TOKEN。
+#   GITHUB_TOKEN で作った PR では CI（ci-check.yml）が動かず、プレビューも出ない（GitHub の仕様）。
+#   その場合は、PR 画面の「Approve and run」を押すと CI が動く（オーナーの運用。PAT は不要）。
+#   ARTICLE_PR_TOKEN に fine-grained PAT（このリポジトリだけ、Contents・Pull requests: Read and write）を入れると、押さなくても動く。
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: '作る記事の本数（1〜10）'
+        required: true
+        default: '3'
+      theme:
+        description: 'テーマ（任意。例: 放流直後、スレた午後、スプーンの重さ。空ならルアーデータから選ぶ）'
+        required: false
+        default: ''
+      model:
+        description: '使う Gemini モデル'
+        type: choice
+        required: false
+        default: 'gemini-3.8-flash'
+        options:
+          - gemini-3.8-flash
+          - gemini-3.5-flash-lite
+      web_search:
+        description: '下書きのときにウェブ検索を使う（一般論・調べた内容のまとめ用。ルアーの数値はデータだけ）'
+        type: boolean
+        required: false
+        default: true
+      dry_run:
+        description: 'AI を呼ばずにプロンプトだけ作る（確認用。PR は作らない）'
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: content-articles
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # GCP（Vertex AI）への Workload Identity 連携
+    outputs:
+      briefs: ${{ steps.topics.outputs.briefs }}
+      count: ${{ steps.topics.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: ${{ !inputs.dry_run }}
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_AGENT_SERVICE_ACCOUNT || vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      # 作成中の記事 PR（articles/* ブランチ）と同じ slug は作らない
+      - name: List article branches in progress
+        id: branches
+        run: |
+          slugs=$(git ls-remote --heads origin 'refs/heads/articles/*' | sed -E 's#.*refs/heads/articles/##' | paste -sd, -)
+          echo "exclude=${slugs}" >> "$GITHUB_OUTPUT"
+
+      - name: Plan article topics
+        id: topics
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          ARTICLE_SITE: areatrout-lures
+          WRITING_PERSONA: ${{ secrets.WRITING_PERSONA }}
+          WRITING_STYLE: ${{ secrets.WRITING_STYLE }}
+          ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
+          GEMINI_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          ARTICLE_GEMINI_MODEL: ${{ inputs.model }}
+          ARTICLE_COUNT: ${{ inputs.count }}
+          ARTICLE_THEME: ${{ inputs.theme }}
+          EXCLUDE_SLUGS: ${{ steps.branches.outputs.exclude }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -o pipefail
+          pnpm exec tsx scripts/articles/topics.ts 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry run - build one draft prompt
+        if: ${{ inputs.dry_run }}
+        run: |
+          cat > tmp/articles/briefs.json <<'JSON'
+          [{"slug":"dry-run-sample","type":"versus","title":"ドライラン用の記事タイトル（確認用・公開しません）","targetQuery":"確認","intent":"確認","lureSlugs":["forest-miu","forest-s-cra"],"priority":1,"sources":["manual"]}]
+          JSON
+          DRY_RUN=true ARTICLE_SITE=areatrout-lures pnpm exec tsx scripts/articles/generate.ts --slug dry-run-sample
+          # 公開リポジトリなので、プロンプト（書き手のペルソナを含む）は Summary に出さず、長さだけ出す
+          echo "下書きプロンプト: $(wc -c < tmp/articles/dry-run-sample.prompt.txt) バイト（中身は公開ログに出しません）" >> "$GITHUB_STEP_SUMMARY"
+
+  write:
+    needs: plan
+    if: ${{ !inputs.dry_run && needs.plan.outputs.count != '' && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        brief: ${{ fromJSON(needs.plan.outputs.briefs) }}
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js, pnpm and caches
+        uses: ./.github/actions/setup
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_AGENT_SERVICE_ACCOUNT || vars.GCP_VIDEO_SERVICE_ACCOUNT }}
+
+      - name: Write the draft
+        id: draft
+        env:
+          BRIEF_JSON: ${{ toJSON(matrix.brief) }}
+          SLUG: ${{ matrix.brief.slug }}
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          ARTICLE_SITE: areatrout-lures
+          WRITING_PERSONA: ${{ secrets.WRITING_PERSONA }}
+          WRITING_STYLE: ${{ secrets.WRITING_STYLE }}
+          ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
+          GEMINI_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          ARTICLE_GEMINI_MODEL: ${{ inputs.model }}
+          ARTICLE_WEB_SEARCH: ${{ inputs.web_search }}
+        run: |
+          mkdir -p tmp/articles
+          printf '[%s]\n' "$BRIEF_JSON" > tmp/articles/briefs.json
+          pnpm exec tsx scripts/articles/generate.ts --slug "$SLUG"
+
+      # 記事の読み込み・品質ガード（字数・見出し・既存記事との重複・一次体験の目印）を全記事に通す
+      - name: Quality check
+        run: pnpm exec tsx scripts/articles/quality.ts
+
+      - name: Build PR body
+        id: body
+        env:
+          SLUG: ${{ matrix.brief.slug }}
+          MODEL: ${{ inputs.model }}
+          THEME: ${{ inputs.theme }}
+        run: |
+          {
+            echo 'body<<PR_BODY_EOF'
+            cat "tmp/articles/${SLUG}.report.md"
+            echo
+            echo "- 生成: \`${MODEL}\`（$(cat tmp/articles/usage.txt)）"
+            echo "- テーマ: ${THEME:-なし}"
+            echo
+            echo '（タイトルに ⚠ が付いた PR は、書き直しても AI っぽさの点数が合格点に届かなかった記事です。コメントで直すか、閉じてください）'
+            echo
+            echo '## この PR の使い方'
+            echo '- **CI について:** bot が作った PR なので、CI は PR 画面の「Approve and run」を押すと動きます。'
+            echo '- **コメントで直せます。** この PR に感想や直してほしいことをコメントすると、AI が書き手の語り口で記事に反映して、このブランチに push します（オーナーのコメントだけ。`/skip` で始めると反応しません）。'
+            echo '  - 例: 「これは3年使ってる。放流直後によく投げる」→ 体験として文章に広げて入れます（書いていない釣果や回数は足しません）'
+            echo '  - 例: 「導入を短く。結論を先に」→ その通りに直します'
+            echo '  - 行コメント（Files changed で行を選んでコメント）にすると、その箇所を中心に直します'
+            echo '- 記事は `draft: true`（本番には出ない）。公開するときは `draft: false` にして、`<!-- 一次体験` の目印を消してからマージ（目印が残ったまま公開すると品質チェックで止まります）。'
+            echo '- いらない記事は、この PR を閉じるだけで大丈夫です。'
+            echo 'PR_BODY_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.ARTICLE_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          add-paths: |
+            content/articles/${{ matrix.brief.slug }}.md
+          commit-message: 'content(article): ${{ matrix.brief.slug }} の下書き'
+          branch: 'articles/${{ matrix.brief.slug }}'
+          title: "${{ steps.draft.outputs.passed == 'false' && '⚠ ' || '' }}📝 記事の下書き: ${{ steps.draft.outputs.title }}"
+          labels: 記事自動生成
+          body: ${{ steps.body.outputs.body }}

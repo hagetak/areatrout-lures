@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { getAllArticles } from '@/lib/articles';
 import { getAllBrands, getAllLures, getListedBrands } from '@/lib/data';
 import { toLureListItems } from '@/lib/listData';
 import { hasLurePageContent } from '@/lib/content';
@@ -60,6 +61,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  // 公開記事（本番ビルドでは下書きを除く）。0件の間は一覧ページも載せない（noindex のため）
+  const allArticles = getAllArticles();
+  const articles: MetadataRoute.Sitemap = allArticles.length
+    ? [
+        { url: `${SITE_URL}/articles/`, lastModified: buildDate, changeFrequency: 'weekly', priority: 0.8 },
+        ...allArticles.map((a) => ({
+          url: `${SITE_URL}/articles/${a.slug}/`,
+          lastModified: toValidDate(a.updatedAt || a.publishedAt) ?? buildDate,
+          changeFrequency: 'monthly' as const,
+          priority: 0.7,
+        })),
+      ]
+    : [];
+
   return [
     {
       url: `${SITE_URL}/`,
@@ -97,6 +112,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.4,
     },
+    ...articles,
     ...lures,
     ...brands,
     ...scenarios,

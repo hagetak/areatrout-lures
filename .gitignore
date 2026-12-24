@@ -54,3 +54,10 @@ tsconfig.tsbuildinfo
 
 # google-github-actions/auth が作る GCP 認証の設定ファイル
 gha-creds-*.json
+
+# 記事の自動生成の作業ファイル（scripts/articles/）
+/tmp/
+
+# 書き手のペルソナと文体ガイドは公開しない（GitHub Actions では Secret WRITING_PERSONA・WRITING_STYLE から読む）
+/doc/writing/persona.md
+/doc/writing/style-guide.md
