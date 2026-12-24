@@ -15,6 +15,7 @@ import path from 'node:path';
 import { Schema, ThinkingLevel, Type } from '@google/genai';
 import {
   checkPlanLength,
+  checkPreGenerationGates,
   critiquePassed,
   critiqueToFeedback,
   describeExistingVideos,
@@ -26,7 +27,7 @@ import {
 } from '../../lib/shortVideo';
 import { callTimeoutMs, remainingMs, setRunBudget, withRetry } from '../../lib/retry';
 import { env, GEMINI_MODEL, PROJECT_ID, SITE, siteCatalog, siteCatalogStats, WORK_DIR } from './config';
-import { critiqueScript, existingVideos, IssueInput, writeScript } from './ai';
+import { critiqueScript, existingVideos, glossary, IssueInput, writeScript } from './ai';
 import { gemini, listLibrary } from './gcp';
 import { isGroundingRedirectUrl, resolveGroundingRedirectUrl } from '../resolve_grounding_urls';
 
@@ -249,7 +250,8 @@ async function main() {
       let crit: ScriptCritique | undefined;
       for (let round = 1; ; round++) {
         crit = await critiqueScript(review.plan, catalog.text, target, existing);
-        const structuralIssues = [...checkPlanLength(review.plan), ...sitePageIssues(review.plan)];
+        const gateIssues = checkPreGenerationGates(review.plan, { readings: [...glossary(), ...(review.plan.readings ?? [])] });
+        const structuralIssues = [...checkPlanLength(review.plan), ...sitePageIssues(review.plan), ...gateIssues];
         console.log(`  「${t.title}」${round} 回目: ${crit.total}/100`);
         const mustRewrite = crit.factIssues.length > 0 || crit.mustFix.length > 0 || structuralIssues.length > 0;
         if (critiquePassed(crit, structuralIssues) || !mustRewrite || round >= MAX_ROUNDS || remainingMs() < 2 * 60_000) break;

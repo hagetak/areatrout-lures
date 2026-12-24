@@ -302,6 +302,105 @@ export function sitePageIssues(plan: Pick<ShortVideoPlan, 'scenes'>): string[] {
     : ['サイト画面（page）が1ビートも含まれていない（メインはサイトのため、最低1ビートはサイト画面—できれば締めのセリフとともにトップ / の比較・絞り込み UI—を自然な位置に入れる）'];
 }
 
+// ---------------------------------------------------------------------------
+// 生成前ゲート（読み辞書・素材ルール・数値の出典・画面とナレーションの一致）
+
+/** 1. 読み辞書：難読語が、読み辞書にも台本の読み指定にもないまま使われていないか */
+export function checkDifficultWordReadings(
+  plan: Pick<ShortVideoPlan, 'scenes'>,
+  readings?: [string | RegExp, string][] | GlossaryTerm[]
+): string[] {
+  const issues: string[] = [];
+  plan.scenes.forEach((s, i) => {
+    const unread = unreadDifficultWords(s.line, readings);
+    if (unread.length > 0) {
+      issues.push(
+        `ビート${i + 1}: 難読語「${unread.join('、')}」の読みが読み辞書にない（用語集に足すか、台本の readings で読みを指定する）`
+      );
+    }
+  });
+  return issues;
+}
+
+/** 2. 素材：製品画像だけを使い、ロゴ・パッケージの画像を単独で使っていないか */
+export function checkAssetUsage(plan: Pick<ShortVideoPlan, 'scenes'>): string[] {
+  const issues: string[] = [];
+  plan.scenes.forEach((s, i) => {
+    const n = i + 1;
+    if (s.source.kind === 'media' && isForbiddenSoloAsset(s.source.url)) {
+      issues.push(`ビート${n}: 素材にロゴかパッケージの画像が単独で使われている（「${s.source.url}」）。素材はルアーの製品画像だけにする`);
+    }
+    if (s.overlay && isForbiddenSoloAsset(s.overlay)) {
+      issues.push(`ビート${n}: 重ねる画像にロゴかパッケージの画像が使われている（「${s.overlay}」）。製品画像だけにする`);
+    }
+    if (s.source.kind === 'card' && s.source.card.template === 'vs-depth') {
+      const card = s.source.card;
+      if (isForbiddenSoloAsset(card.leftImage)) issues.push(`ビート${n}: vs-depth カードの左の画像がロゴかパッケージ（「${card.leftImage}」）`);
+      if (isForbiddenSoloAsset(card.rightImage)) issues.push(`ビート${n}: vs-depth カードの右の画像がロゴかパッケージ（「${card.rightImage}」）`);
+    }
+  });
+  return issues;
+}
+
+/** 別々に数えた数（モデル数と重さ・カラーの展開数など）を足したり混ぜたりしている表現 */
+const NUMBER_CONFUSION_RE =
+  /(?:合算|モデル数.*(?:バリエーション|カラー|ウエイト).*合計|全\s*\d+\s*(?:件|本|モデル)の(?:バリエーション|カラー|展開)|(?:バリエーション|カラー展開|ウエイト展開)\s*\d+\s*(?:本|モデル))/;
+
+/** 3. 数値：別のカウントを混ぜていないか、data-stat カードに出典（何を数えたか）があるか */
+export function checkDataStatNumberFields(plan: Pick<ShortVideoPlan, 'scenes'>): string[] {
+  const issues: string[] = [];
+  plan.scenes.forEach((s, i) => {
+    const n = i + 1;
+    if (NUMBER_CONFUSION_RE.test(`${s.line} ${s.telop ?? ''}`)) {
+      issues.push(`ビート${n}: 別々に数えた数を足すか混ぜている（モデル数と展開数などは混ぜない。何を数えた数かを書く）`);
+    }
+    if (s.source.kind === 'card' && s.source.card.template === 'data-stat') {
+      const footnote = s.source.card.footnote?.trim();
+      if (!footnote || !/(?:出典|集計|データ|掲載|モデル|本数|比率|図鑑)/.test(footnote)) {
+        issues.push(`ビート${n}: data-stat カードに出典がない（footnote に、何を数えた数かを書く）`);
+      }
+    }
+  });
+  return issues;
+}
+
+/** 4. 画面とナレーション：図解カードの話題とナレーションが合っているか */
+export function checkVisualNarrationMatch(plan: Pick<ShortVideoPlan, 'scenes'>): string[] {
+  const issues: string[] = [];
+  plan.scenes.forEach((s, i) => {
+    if (s.source.kind !== 'card') return;
+    const n = i + 1;
+    const card = s.source.card;
+    const line = s.line;
+    if (card.template === 'vs-depth') {
+      const re = /(?:浮力|レンジ|層|深|沈|シンキング|フローティング|サスペンド|潜|水深|泳|底|ボトム|表層|中層|フォール)/;
+      if (!re.test(line) && !re.test(card.title ?? '')) {
+        issues.push(`ビート${n}: vs-depth カードなのに、ナレーションが浮力・泳層・沈み方に触れていない`);
+      }
+    } else if (card.template === 'range-fit') {
+      const re = /(?:泳層|レンジ|表層|中層|ボトム|底|水深|巻き|速度|スロー|活性|重さ|自重|g|グラム|mm|ミリ)/i;
+      if (!re.test(line) && !re.test(card.title ?? '')) {
+        issues.push(`ビート${n}: range-fit カードなのに、ナレーションが泳層・重さ・巻き方に触れていない`);
+      }
+    }
+  });
+  return issues;
+}
+
+export interface PreGenerationGateOptions {
+  readings?: [string | RegExp, string][] | GlossaryTerm[];
+}
+
+/** 動画にする前の必須ゲート（読み辞書・素材・数値・画面とナレーション）。指摘を文字列で返す */
+export function checkPreGenerationGates(plan: Pick<ShortVideoPlan, 'scenes'>, opts?: PreGenerationGateOptions): string[] {
+  return [
+    ...checkDifficultWordReadings(plan, opts?.readings),
+    ...checkAssetUsage(plan),
+    ...checkDataStatNumberFields(plan),
+    ...checkVisualNarrationMatch(plan),
+  ];
+}
+
 /**
  * 最後のビートがサイトページのとき、トップ（比較・絞り込みの画面）を見せる。
  * AI がほかのページにしていたら ctaPage に差し替える（図解カード・Veo・素材のビートはそのまま）。as-is では使わない
@@ -509,6 +608,15 @@ export function describeVideoAssets(assets: VideoAssetMeta[]): string {
 }
 
 /** 使ってよい素材の URL か（添付ファイル、サイト内の画像・アート素材、指定のバケット内のいずれか） */
+/** ブランドのロゴやパッケージの画像（素材として単独で使わない） */
+const FORBIDDEN_SOLO_ASSET_RE = /\/images\/brands\/|(?:\b|_|-)(?:logo|package|pkg|box-art|packaging)(?:\b|_|-|\.)/i;
+
+/** 単独の素材として使ってはいけない画像（ブランドのロゴ・パッケージ）か */
+export function isForbiddenSoloAsset(url: string | undefined): boolean {
+  if (!url) return false;
+  return FORBIDDEN_SOLO_ASSET_RE.test(url.trim().toLowerCase());
+}
+
 export function isAllowedMediaUrl(url: string, bucket?: string): boolean {
   if (new RegExp(`^${ATTACHMENT_URL.source}$`).test(url)) return true;
   if ((SITE_IMAGE.test(url) || SITE_ART.test(url)) && !url.includes('..')) return true;
@@ -567,7 +675,7 @@ export function sanitizeCardSpec(
   };
   const allowImg = (v: unknown): string | undefined => {
     const s = str(v, 300);
-    if (!s) return undefined;
+    if (!s || isForbiddenSoloAsset(s)) return undefined;
     return isAllowedMediaUrl(s, opts?.bucket) || opts?.allowUrl?.(s) ? s : undefined;
   };
 
@@ -964,6 +1072,7 @@ export function sanitizeScenes(scenes: VideoScene[], opts: SanitizeOptions): { s
         return opts.validPaths.has(p) ? { ...s, source: { kind: 'page', path: p } } : fallback(`ページ ${src.path} が見つからない`);
       }
       if (src.kind === 'media') {
+        if (isForbiddenSoloAsset(src.url)) return fallback('素材にロゴかパッケージの画像が単独で指定されていた');
         return isAllowedMediaUrl(src.url, opts.bucket) || opts.allowUrl?.(src.url) ? s : fallback('素材の URL が Issue の添付ファイル・指定バケットのどちらでもない');
       }
       if (src.kind === 'card') {
@@ -978,7 +1087,13 @@ export function sanitizeScenes(scenes: VideoScene[], opts: SanitizeOptions): { s
     })
     .map((s, i) => {
       let overlay = s.overlay?.trim() || undefined;
-      if (overlay && (s.source.kind === 'page' || s.source.kind === 'card' || !(isAllowedMediaUrl(overlay, opts.bucket) || opts.allowUrl?.(overlay)))) {
+      if (
+        overlay &&
+        (s.source.kind === 'page' ||
+          s.source.kind === 'card' ||
+          isForbiddenSoloAsset(overlay) ||
+          !(isAllowedMediaUrl(overlay, opts.bucket) || opts.allowUrl?.(overlay)))
+      ) {
         notes.push(`ビート${i + 1}: 重ねる画像 ${overlay} は使えないため、外しました`);
         overlay = undefined;
       }
@@ -1458,15 +1573,53 @@ export function toSpeech(text: string, readings: [string | RegExp, string][] = [
   for (const [from, to] of readings) t = typeof from === 'string' ? t.split(from).join(to) : t.replace(from, to);
   return t
     .replace(/(\d)\s*[×xX✕]\s*(\d)/g, '$1かける$2')
-    .replace(/([\d〇一二三四五六七八九十百千])\s*[〜~～]\s*([\d〇一二三四五六七八九十百千])/g, '$1から$2')
+    .replace(/([\d〇一二三四五六七八九十百千](?:mm|cm|m|g|%)?)\s*[〜~～]\s*([\d〇一二三四五六七八九十百千])/gi, '$1から$2')
     .replace(/(\d+(?:\.\d+)?)\s*mm\b/gi, '$1ミリ')
     .replace(/(\d+(?:\.\d+)?)\s*cm\b/gi, '$1センチ')
     .replace(/(\d+(?:\.\d+)?)\s*m\b/gi, '$1メートル')
     .replace(/(\d+(?:\.\d+)?)\s*g\b/gi, '$1グラム')
     .replace(/(\d+(?:\.\d+)?)\s*%/g, '$1パーセント')
+    // 小数点は「てん」と読ませる（1.6グラム → 1点6グラム。音声合成が「いってんろく」と読む）
+    .replace(/(\d)\.(\d)/g, '$1点$2')
     .replace(/[『』「」【】]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * エリアトラウトの台本で読み間違えやすい語。読み辞書（data/video-glossary.json）か台本の readings で
+ * 読みを決めてから使う。辞書に入っている語は toSpeech で読みに置き換わるので、ここに挙げても指摘されない。
+ */
+export const DIFFICULT_READING_WORDS = [
+  '泳層',
+  '底層',
+  '釣果',
+  '放流',
+  '居着き',
+  '管釣り',
+  '食い渋り',
+  '見切り',
+  '赤金',
+  '地味色',
+  '派手色',
+  '魚影',
+  '縦釣り',
+  '止水',
+  '流れ込み',
+  '水温',
+  '入れ食い',
+] as const;
+
+/** 読みに直したあとも、難読語が漢字のまま残っているものを返す */
+export function unreadDifficultWords(text: string, readings: [string | RegExp, string][] | GlossaryTerm[] = []): string[] {
+  const pairs =
+    readings.length === 0
+      ? []
+      : Array.isArray(readings[0])
+        ? (readings as [string | RegExp, string][])
+        : buildReadings(readings as GlossaryTerm[]);
+  const spoken = toSpeech(text, pairs);
+  return [...new Set(DIFFICULT_READING_WORDS.filter((w) => spoken.includes(w)))];
 }
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
