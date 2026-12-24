@@ -2,7 +2,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { catalog } from './catalog';
-import { buildIco } from './postprocess';
+import { buildBrandedSnsTargets, buildIco, deriveBrandIcons, SNS_TEXT } from './postprocess';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
 describe('scripts/art/catalog', () => {
   it('キーと出力パスがすべて一意で、暖色・紙/布テクスチャ回避の指示が含まれる', () => {
@@ -60,5 +63,59 @@ describe('scripts/art/postprocess buildIco', () => {
 
   it('空配列はエラーになる', () => {
     assert.throws(() => buildIco([]), /最低 1 枚/);
+  });
+});
+
+describe('scripts/art SNS 素材', () => {
+  it('カタログに SNS 素材と Instagram ハイライトカバーがある', () => {
+    const items = catalog();
+    const sns = items.filter((a) => a.kind === 'sns').map((a) => a.key);
+    const highlight = items.filter((a) => a.kind === 'highlight').map((a) => a.key);
+    for (const key of ['x-header-clean', 'yt-banner-clean', 'yt-thumb-bg', 'ig-feed-bg', 'short-vertical-bg']) {
+      assert.ok(sns.includes(key), `SNS 素材が不足: ${key}`);
+    }
+    assert.equal(highlight.length, 4);
+    for (const a of items.filter((x) => x.kind === 'sns' || x.kind === 'highlight')) {
+      assert.ok(a.out.startsWith('assets/sns/'), `${a.key} の出力先`);
+    }
+  });
+
+  it('マスターアイコンから各 SNS のプロフィール画像を作り、文字入り版の HTML にサイト名とドメインが入る', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'art-sns-'));
+    try {
+      const master = await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 29, g: 78, b: 137, alpha: 1 } } })
+        .png()
+        .toBuffer();
+      const files = await deriveBrandIcons(master, root);
+      for (const rel of [
+        'assets/sns/x/x-avatar.png',
+        'assets/sns/youtube/yt-avatar.png',
+        'assets/sns/youtube/yt-watermark.png',
+        'assets/sns/instagram/ig-avatar.png',
+        'assets/sns/tiktok/tiktok-avatar.png',
+      ]) {
+        assert.ok(files.includes(rel), `${rel} が作られていない`);
+        assert.ok(existsSync(join(root, rel)));
+      }
+      assert.equal((await sharp(join(root, 'assets/sns/x/x-avatar.png')).metadata()).width, 400);
+
+      assert.deepEqual(buildBrandedSnsTargets(root), [], 'クリーン版の背景が無ければ何も作らない');
+      for (const rel of ['assets/sns/x/x-header-clean.png', 'assets/sns/youtube/yt-banner-clean.png', 'assets/sns/youtube/yt-shorts-cover-bg.png']) {
+        mkdirSync(dirname(join(root, rel)), { recursive: true });
+        writeFileSync(join(root, rel), master);
+      }
+      const targets = buildBrandedSnsTargets(root);
+      assert.deepEqual(
+        targets.map((t) => t.rel),
+        ['assets/sns/x/x-header.png', 'assets/sns/youtube/yt-banner.png', 'assets/sns/tiktok/tiktok-endcard-9x16.png']
+      );
+      for (const t of targets) {
+        assert.ok(t.html.includes(SNS_TEXT.siteName), `${t.rel} にサイト名が無い`);
+        assert.ok(t.html.includes(SNS_TEXT.domain), `${t.rel} にドメインが無い`);
+        assert.ok(!t.html.includes('渓流'), `${t.rel} に渓流の文言が残っている`);
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
