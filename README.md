@@ -3,7 +3,7 @@
 エリアトラウト（管理釣り場）向けの、スプーン・クランク・ミノー・バイブレーション（メタルバイブ）・ボトムプラグを横断比較できる検索・比較図鑑サイトです。
 [渓流ミノー図鑑（hagetak/keiryu-lure-db）](https://github.com/hagetak/keiryu-lure-db) をもとに、データモデルとブランドをエリアトラウト向けに作り替えています。
 
-- 本番: 未定（コード上の既定値は `https://areatrout-lure.com`。決まったら `NEXT_PUBLIC_SITE_URL` で上書きする）
+- 本番: 未定（コード上の既定値は `https://areatrout.jp`。決まったら `NEXT_PUBLIC_SITE_URL` で上書きする）
 - 収録方針: エリア専用設計の**既製品（メーカー通常ラインナップ・標準色）のみ**。オリカラ・限定色は扱わない（[doc/data_schema_rules.md](doc/data_schema_rules.md)）
 - 今後の計画と進捗: [doc/integration.md](doc/integration.md)
 
@@ -82,15 +82,15 @@ pnpm run build && pnpm dlx firebase-tools@15.37.0 emulators:start --only hosting
 
 ### 2. カスタムドメイン（お名前.com → Firebase）
 
-1. Firebase Console → Hosting → **カスタムドメインを追加** で `areatrout-lure.com` を追加する（`www.areatrout-lure.com` は apex へリダイレクト）。
+1. Firebase Console → Hosting → **カスタムドメインを追加** で `areatrout.jp` を追加する（`www.areatrout.jp` は apex へリダイレクト）。
 2. 表示された **TXT（所有権確認）** と **A レコード** を、お名前.com の DNS レコード設定に登録する。既存の A レコード（パーキング）は削除する。
 3. SSL 証明書の発行（数十分〜24時間）を待つ。
-4. Variables の `NEXT_PUBLIC_SITE_URL` を `https://areatrout-lure.com` に変更し、Actions → `CI: Check & Deploy` → **Run workflow**（`main`）で再デプロイする。
+4. Variables の `NEXT_PUBLIC_SITE_URL` を `https://areatrout.jp` に変更し、Actions → `CI: Check & Deploy` → **Run workflow**（`main`）で再デプロイする。
 5. お名前.com 側で **自動更新** と **ドメインロック** を ON にしておく。
 
 ### 3. 検索・広告
 
-1. [Search Console](https://search.google.com/search-console) に **ドメインプロパティ** として登録し（DNS に TXT を追加）、`https://areatrout-lure.com/sitemap.xml` を送信する。
+1. [Search Console](https://search.google.com/search-console) に **ドメインプロパティ** として登録し（DNS に TXT を追加）、`https://areatrout.jp/sitemap.xml` を送信する。
 2. AdSense: サイトを追加し、`NEXT_PUBLIC_ADSENSE_CLIENT_ID` を設定する。`public/ads.txt` のパブリッシャー ID が自分のものか確認する。
 
 ### 4. 自動化ワークフロー

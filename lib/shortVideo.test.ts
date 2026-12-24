@@ -134,7 +134,7 @@ describe('shortVideo', () => {
 
   test('parseSourceCell understands pages, attachments, buckets, cards and veo', () => {
     assert.deepEqual(parseSourceCell('/lures/valkein-hi-burst'), { kind: 'page', path: '/lures/valkein-hi-burst/' });
-    assert.deepEqual(parseSourceCell('https://areatrout-lure.com/brands/smith/'), { kind: 'page', path: '/brands/smith/' });
+    assert.deepEqual(parseSourceCell('https://areatrout.jp/brands/smith/'), { kind: 'page', path: '/brands/smith/' });
     assert.deepEqual(parseSourceCell(`![a](${ATTACH})`), { kind: 'media', url: ATTACH });
     assert.deepEqual(parseSourceCell(`<img width="300" src="${ATTACH}" alt="x">`), { kind: 'media', url: ATTACH });
     assert.deepEqual(parseSourceCell('/images/lures/forest-miu.jpg'), { kind: 'media', url: '/images/lures/forest-miu.jpg' });
@@ -427,9 +427,9 @@ describe('shortVideo', () => {
     assert.equal(toSpeech('三〜五グラムの定番'), '三から五グラムの定番');
     const readings = buildReadings([
       { term: 'HS', reading: 'ヘビーシンキング' },
-      { term: 'areatrout-lure.com', reading: 'ケイリュウ・ルアー・ドット・コム' },
+      { term: 'areatrout.jp', reading: 'エリアトラウト・ドット・ジェイピー' },
     ]);
-    assert.equal(toSpeech('50mmのHSは『areatrout-lure.com』で検索', readings), '50ミリのヘビーシンキングはケイリュウ・ルアー・ドット・コムで検索');
+    assert.equal(toSpeech('50mmのHSは『areatrout.jp』で検索', readings), '50ミリのヘビーシンキングはエリアトラウト・ドット・ジェイピーで検索');
     assert.deepEqual(unreadWords('HSとUNKNOWNを比較', readings), ['UNKNOWN']);
     assert.deepEqual(parseReadings(['読み: D-CONTACT=ディーコンタクト、HS→ヘビーシンキング']), [
       { term: 'D-CONTACT', reading: 'ディーコンタクト' },

@@ -460,7 +460,7 @@ export function findAttachmentUrls(text: string): string[] {
 
 // サイト固有（移植するときは書き換える）
 /** サイトの URL（ページの指定に URL を貼られたとき、パスに直す） */
-const SITE_URL = /^https?:\/\/(?:www\.)?areatrout-lure\.com/i;
+const SITE_URL = /^https?:\/\/(?:www\.)?areatrout\.jp/i;
 /** サイト内の画像（public/images/ のルアー画像・ブランドロゴ） */
 const SITE_IMAGE = /^\/images\/(?:lures|brands)\/[\w.-]+\.(?:jpg|jpeg|png|webp)$/i;
 /** サイト内の生成ビジュアル素材（public/art/ のエリア背景・汎用背景・アイコン） */

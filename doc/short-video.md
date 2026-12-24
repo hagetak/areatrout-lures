@@ -130,6 +130,53 @@ YouTube Shorts・TikTok・Instagram Reels 共通で 20〜25 秒（95〜140文字
 
 GCP は tohtok と同じプロジェクト（`tohtok-video-517303`）を使い、サービスアカウント・Workload Identity の provider・バケットはこのサイト専用のものを使う（渓流版は `keiryu-lure`。エリア版は新しく作る）。
 
+### GCP 側のコマンド（エリア版・初回のみ）
+
+Workload Identity のプールは渓流版と共通の `github` を使い、provider・サービスアカウント・バケットはエリア版専用に作る。GitHub の Variables（`GCP_PROJECT_ID` / `GCP_WORKLOAD_IDENTITY_PROVIDER` / `GCP_VIDEO_SERVICE_ACCOUNT` / `GCS_VIDEO_BUCKET`）は登録済み。
+
+```bash
+PROJECT_ID=tohtok-video-517303
+PROJECT_NUMBER=843486217989
+REPO=hagetak/areatrout-lures          # GitHub のリポジトリ名（末尾 s あり）
+SA_NAME=areatrout-lure-agent
+SA=$SA_NAME@$PROJECT_ID.iam.gserviceaccount.com
+POOL=github                           # 渓流版と共通のプール
+PROVIDER=github-areatrout-lure
+BUCKET=$PROJECT_ID-areatrout-lure-shorts
+
+gcloud config set project $PROJECT_ID
+
+# 1. API（有効化済みならそのまま通る）
+gcloud services enable aiplatform.googleapis.com texttospeech.googleapis.com \
+  iamcredentials.googleapis.com sts.googleapis.com storage.googleapis.com
+
+# 2. サービスアカウント
+gcloud iam service-accounts create $SA_NAME --display-name="areatrout-lures GitHub Actions"
+for ROLE in roles/aiplatform.user roles/serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:$SA" --role=$ROLE --condition=None
+done
+
+# 3. Workload Identity provider（このリポジトリからのトークンだけ通す）
+gcloud iam workload-identity-pools providers create-oidc $PROVIDER \
+  --location=global --workload-identity-pool=$POOL \
+  --display-name="GitHub areatrout-lures" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+  --attribute-condition="assertion.repository=='$REPO'"
+
+gcloud iam service-accounts add-iam-policy-binding $SA \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository/$REPO"
+
+# 4. 動画の保存先バケット（任意）
+gcloud storage buckets create gs://$BUCKET --location=asia-northeast1 --uniform-bucket-level-access
+gcloud storage buckets add-iam-policy-binding gs://$BUCKET \
+  --member="serviceAccount:$SA" --role=roles/storage.objectAdmin
+```
+
+確認: Actions → `Agent: Ask AI` などを手動実行し、`google-github-actions/auth` のステップが通ること。`Permission 'iam.serviceAccounts.getAccessToken' denied` なら手順 3 の `workloadIdentityUser`（`$REPO` の綴り）を、Vertex AI の権限エラーなら手順 2 を見直す。
+
 | Variable | 値 | 必須 |
 |---|---|---|
 | `GCP_PROJECT_ID` | プロジェクト ID | ✅ |

@@ -9,7 +9,7 @@
 | `GEMINI_API_KEY` | `.env.local`（GitHub には登録しない） | 任意 | Actions では使わない（Gemini を使うワークフローはすべて Vertex AI）。手元で `pnpm batch` などを動かすときだけ | [Google AI Studio](https://aistudio.google.com/apikey) |
 | `RAKUTEN_APP_ID` | Secret | 任意 | maintenance-sync-affiliates | [楽天ウェブサービス](https://webservice.rakuten.co.jp/) |
 | `RAKUTEN_ACCESS_KEY` | Secret | 任意 | maintenance-sync-affiliates | 同上 |
-| `NEXT_PUBLIC_SITE_URL` | Variable | ✅ | 正規 URL（sitemap / JSON-LD / OGP、楽天 API の Referer の既定値） | `https://keiryu-lure.com`（ドメイン接続までは web.app） |
+| `NEXT_PUBLIC_SITE_URL` | Variable | ✅ | 正規 URL（sitemap / JSON-LD / OGP、楽天 API の Referer の既定値） | `https://areatrout.jp`（`https://` 付きで登録。無くても補う） |
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | Variable | 任意 | AdSense タグ（`ca-pub-...`） | AdSense 管理画面 |
 | `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` | Variable | 任意 | Amazon リンクの `tag=`（ビルド時とバッチの両方で使用） | Amazon アソシエイト |
 | `NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID` | Variable | 任意 | 楽天アフィリエイト ID（ビルド時とバッチの両方で使用） | 楽天アフィリエイト |
@@ -44,7 +44,7 @@
 gh secret set CLOUDFLARE_API_TOKEN
 
 # Variable
-gh variable set NEXT_PUBLIC_SITE_URL --body "https://keiryu-lure.com"
+gh variable set NEXT_PUBLIC_SITE_URL --body "https://areatrout.jp"
 
 # 確認
 gh secret list && gh variable list

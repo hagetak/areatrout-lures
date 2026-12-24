@@ -38,7 +38,13 @@ export { getColorDotHex } from './labels';
 
 export const SITE_NAME = 'エリアトラウトルアー図鑑';
 export const SITE_TAGLINE = 'スプーン・クランク・ミノー・バイブを横断比較できる、管理釣り場ルアー図鑑';
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://areatrout-lure.com';
+/** 正規 URL。Variable に `areatrout.jp` のようにスキーム無しで入っていても https:// を補い、末尾の / は落とす */
+export const normalizeSiteUrl = (raw: string | undefined): string => {
+  const value = (raw || '').trim().replace(/\/+$/, '');
+  if (!value) return 'https://areatrout.jp';
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+};
+export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const getVariationBuoyancy = (lure: Lure, variation?: LureVariation): BuoyancyType => {
   return variation?.buoyancy || lure.buoyancy;

@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Lure, LureVariation } from './types';
 import {
+  normalizeSiteUrl,
   formatLengthRange,
   formatWeightRange,
   getJstDateKey,
@@ -94,4 +95,12 @@ describe('normalizeReleaseDate edge cases', () => {
     assert.deepEqual(normalizeReleaseDate(''), {});
     assert.deepEqual(normalizeReleaseDate(undefined), {});
   });
+});
+
+test('normalizeSiteUrl adds https:// and strips trailing slashes', () => {
+  assert.equal(normalizeSiteUrl('areatrout.jp'), 'https://areatrout.jp');
+  assert.equal(normalizeSiteUrl('https://areatrout.jp/'), 'https://areatrout.jp');
+  assert.equal(normalizeSiteUrl(' http://localhost:3000 '), 'http://localhost:3000');
+  assert.equal(normalizeSiteUrl(undefined), 'https://areatrout.jp');
+  assert.equal(normalizeSiteUrl(''), 'https://areatrout.jp');
 });
