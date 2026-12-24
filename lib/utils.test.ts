@@ -2,6 +2,9 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Lure, LureVariation } from './types';
 import {
+  groupReleaseYearsByDecade,
+  isReleaseYearFilterAvailable,
+  RELEASE_YEAR_FILTER_MIN_RATIO,
   normalizeSiteUrl,
   formatLengthRange,
   formatWeightRange,
@@ -103,4 +106,34 @@ test('normalizeSiteUrl adds https:// and strips trailing slashes', () => {
   assert.equal(normalizeSiteUrl(' http://localhost:3000 '), 'http://localhost:3000');
   assert.equal(normalizeSiteUrl(undefined), 'https://areatrout.jp');
   assert.equal(normalizeSiteUrl(''), 'https://areatrout.jp');
+});
+
+describe('groupReleaseYearsByDecade / isReleaseYearFilterAvailable', () => {
+  test('年代ごとにまとめ、新しい年代から並べる', () => {
+    assert.deepEqual(
+      groupReleaseYearsByDecade([
+        { year: 2026, count: 8 },
+        { year: 2024, count: 18 },
+        { year: 2012, count: 6 },
+        { year: 2004, count: 2 },
+        { year: 1994, count: 3 },
+        { year: 1965, count: 1 },
+      ]),
+      [
+        { id: '2020s', label: '2020年代', totalCount: 26, years: [{ year: 2026, count: 8 }, { year: 2024, count: 18 }] },
+        { id: '2010s', label: '2010年代', totalCount: 6, years: [{ year: 2012, count: 6 }] },
+        { id: '2000s', label: '2000年代', totalCount: 2, years: [{ year: 2004, count: 2 }] },
+        { id: 'pre-2000s', label: '1990年代以前', totalCount: 4, years: [{ year: 1994, count: 3 }, { year: 1965, count: 1 }] },
+      ]
+    );
+    assert.deepEqual(groupReleaseYearsByDecade([]), []);
+  });
+
+  test('発売年のあるルアーが半分以上のときだけ true', () => {
+    assert.equal(RELEASE_YEAR_FILTER_MIN_RATIO, 0.5);
+    assert.equal(isReleaseYearFilterAvailable([]), false);
+    assert.equal(isReleaseYearFilterAvailable([{ releaseYear: 2024 }, {}]), true);
+    assert.equal(isReleaseYearFilterAvailable([{ releaseYear: 2024 }, {}, {}]), false);
+    assert.equal(isReleaseYearFilterAvailable([{ releaseDate: '2024-03' }, {}]), true);
+  });
 });

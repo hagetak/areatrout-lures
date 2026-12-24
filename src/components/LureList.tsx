@@ -10,8 +10,11 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Button,
   type SelectChangeEvent,
 } from '@mui/material';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { LureTag } from '../../lib/types';
 import type { BrandListItem, LureListItem } from '../../lib/listData';
 import {
@@ -33,6 +36,8 @@ export type LureListProps = {
   itemsPerPage?: ItemsPerPageOption;
   selectedTags?: LureTag[];
   onTagClick?: (tag: LureTag) => void;
+  /** 0件のときに出す「絞り込み条件をリセット」ボタンの処理 */
+  onResetFilters?: () => void;
   /**
    * true（既定）のとき URL クエリ（?page=2&perPage=50）と同期し、
    * 詳細ページからブラウザの戻るボタンで戻った際もページ番号・表示件数を復元する。
@@ -49,6 +54,8 @@ export type LureListViewProps = {
   onPerPageChange: (nextPerPage: ItemsPerPageOption) => void;
   selectedTags?: LureTag[];
   onTagClick?: (tag: LureTag) => void;
+  /** 0件のときに出す「絞り込み条件をリセット」ボタンの処理 */
+  onResetFilters?: () => void;
   listTopRef?: React.RefObject<HTMLDivElement | null>;
 };
 
@@ -64,6 +71,7 @@ export const LureListView: React.FC<LureListViewProps> = React.memo(
     onPerPageChange,
     selectedTags,
     onTagClick,
+    onResetFilters,
     listTopRef,
   }) => {
     const perPageControlId = useId();
@@ -105,16 +113,46 @@ export const LureListView: React.FC<LureListViewProps> = React.memo(
         <Box
           sx={{
             textAlign: 'center',
-            p: 5,
+            p: { xs: 3, sm: 5 },
             bgcolor: 'background.paper',
             borderRadius: 2,
             border: '1px solid',
             borderColor: 'divider',
           }}
         >
-          <Typography variant="body1" color="text.secondary">
-            条件に合うエリアルアーが見つかりませんでした。条件を緩めて再度お試しください。
+          <SearchOffIcon sx={{ fontSize: 44, color: 'text.secondary', mb: 1.5, opacity: 0.7 }} />
+          <Typography variant="h6" component="p" sx={{ fontWeight: 700, mb: 1 }}>
+            条件に合うエリアルアーが見つかりませんでした
           </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 480, mx: 'auto' }}>
+            条件が厳しすぎるかもしれません。次のように緩めてみてください。
+          </Typography>
+          <Box
+            sx={{
+              display: 'inline-block',
+              textAlign: 'left',
+              p: 2,
+              mb: onResetFilters ? 2.5 : 0,
+              borderRadius: 1.5,
+              bgcolor: 'action.hover',
+              maxWidth: 440,
+              width: '100%',
+              boxSizing: 'border-box',
+            }}
+          >
+            <Box component="ul" sx={{ m: 0, pl: 2.5, fontSize: '0.8125rem', color: 'text.secondary', '& li': { mb: 0.5 } }}>
+              <li>全長・自重のスライダーの範囲を広げる</li>
+              <li>浮力やメーカーの選択を増やす（すべて選択に戻す）</li>
+              <li>タグ（定番・新製品など）の絞り込みを外す</li>
+            </Box>
+          </Box>
+          {onResetFilters && (
+            <Box sx={{ mt: 1 }}>
+              <Button variant="outlined" color="primary" size="small" startIcon={<RestartAltIcon />} onClick={onResetFilters}>
+                絞り込み条件をリセット
+              </Button>
+            </Box>
+          )}
         </Box>
       );
     }
@@ -208,6 +246,7 @@ const UrlSyncedLureList: React.FC<InternalLureListProps> = ({
   defaultPerPage,
   selectedTags,
   onTagClick,
+  onResetFilters,
 }) => {
   const searchParams = useSearchParams();
   const listTopRef = useRef<HTMLDivElement>(null);
@@ -256,6 +295,7 @@ const UrlSyncedLureList: React.FC<InternalLureListProps> = ({
       onPerPageChange={handlePerPageChange}
       selectedTags={selectedTags}
       onTagClick={onTagClick}
+      onResetFilters={onResetFilters}
       listTopRef={listTopRef}
     />
   );
@@ -267,6 +307,7 @@ const LocalStateLureList: React.FC<InternalLureListProps> = ({
   defaultPerPage,
   selectedTags,
   onTagClick,
+  onResetFilters,
 }) => {
   const luresSignature = useMemo(() => getLureListSignature(lures), [lures]);
   const [pageState, setPageState] = useState(() => ({ signature: luresSignature, page: 1 }));
@@ -302,13 +343,14 @@ const LocalStateLureList: React.FC<InternalLureListProps> = ({
       onPerPageChange={handlePerPageChange}
       selectedTags={selectedTags}
       onTagClick={onTagClick}
+      onResetFilters={onResetFilters}
       listTopRef={listTopRef}
     />
   );
 };
 
 export const LureList: React.FC<LureListProps> = React.memo(
-  ({ lures, brands, itemsPerPage = DEFAULT_ITEMS_PER_PAGE, selectedTags, onTagClick, syncUrl = true }) => {
+  ({ lures, brands, itemsPerPage = DEFAULT_ITEMS_PER_PAGE, selectedTags, onTagClick, onResetFilters, syncUrl = true }) => {
     const defaultPerPage: ItemsPerPageOption = isValidItemsPerPage(itemsPerPage)
       ? itemsPerPage
       : DEFAULT_ITEMS_PER_PAGE;
@@ -321,6 +363,7 @@ export const LureList: React.FC<LureListProps> = React.memo(
           defaultPerPage={defaultPerPage}
           selectedTags={selectedTags}
           onTagClick={onTagClick}
+          onResetFilters={onResetFilters}
         />
       );
     }
@@ -346,6 +389,7 @@ export const LureList: React.FC<LureListProps> = React.memo(
           defaultPerPage={defaultPerPage}
           selectedTags={selectedTags}
           onTagClick={onTagClick}
+          onResetFilters={onResetFilters}
         />
       </Suspense>
     );
