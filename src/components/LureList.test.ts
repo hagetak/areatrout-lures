@@ -37,7 +37,7 @@ function renderWithTheme(element: React.ReactElement): string {
 const NOOP = () => {};
 
 describe('LureListView rendering', () => {
-  test('0件のときは空状態メッセージのみ表示する', () => {
+  test('0件のときは空状態メッセージと緩め方のヒントを表示する', () => {
     const html = renderWithTheme(
       React.createElement(LureListView, {
         lures: [],
@@ -50,8 +50,25 @@ describe('LureListView rendering', () => {
     );
 
     assert.match(html, /条件に合うエリアルアーが見つかりませんでした/);
+    assert.match(html, /全長・自重のスライダーの範囲を広げる/);
     assert.doesNotMatch(html, /表示件数/);
     assert.doesNotMatch(html, /pagination navigation/);
+    assert.doesNotMatch(html, /絞り込み条件をリセット/);
+  });
+
+  test('0件のとき onResetFilters があればリセットボタンを出す', () => {
+    const html = renderWithTheme(
+      React.createElement(LureListView, {
+        lures: [],
+        brands: BRANDS,
+        page: 1,
+        perPage: 25,
+        onPageChange: NOOP,
+        onPerPageChange: NOOP,
+        onResetFilters: NOOP,
+      })
+    );
+    assert.match(html, /絞り込み条件をリセット/);
   });
 
   test('60件・25件表示の1ページ目では 1〜25件目と3ページ分のページャを描画する', () => {

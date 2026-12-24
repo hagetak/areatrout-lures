@@ -15,7 +15,7 @@ import {
   TargetFish,
 } from '../../lib/types';
 import type { BrandListItem, LureListItem } from '../../lib/listData';
-import { getReleaseYearCounts } from '../../lib/utils';
+import { getReleaseYearCounts, isReleaseYearFilterAvailable } from '../../lib/utils';
 import {
   ALL_BODY_MATERIALS,
   ALL_BUOYANCIES,
@@ -66,6 +66,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
   const ALL_BRANDS_DATA = useMemo(() => allBrands, [allBrands]);
   const today = useTodayDate();
   const releaseYearCounts = useMemo(() => getReleaseYearCounts(allLures), [allLures]);
+  const isReleaseYearFilter = useMemo(() => isReleaseYearFilterAvailable(allLures), [allLures]);
   const isDetailedTargetFish = useMemo(
     () => isDetailedTargetFishAvailable(allLures),
     [allLures]
@@ -277,6 +278,8 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       ALL_RETRIEVE_STYLES,
       ALL_PRICE_RANGES,
       ALL_RELEASE_YEARS: releaseYearCounts,
+      /** 発売年のあるルアーが半分未満のあいだは false（発売年フィルターを出さない） */
+      isReleaseYearFilterAvailable: isReleaseYearFilter,
       ALL_TAGS: HARDCODED_TAGS,
       LENGTH_MIN: LENGTH_DEFAULT.begin,
       LENGTH_MAX: LENGTH_DEFAULT.end,
@@ -289,7 +292,7 @@ export const useLureFilter = (allLures: LureListItem[], allBrands: BrandListItem
       isFieldType,
       isOwnedFilterAvailable: isOwnedFilter,
     }),
-    [ALL_BRANDS_DATA, releaseYearCounts, isDetailedTargetFish, isFieldType, isOwnedFilter]
+    [ALL_BRANDS_DATA, releaseYearCounts, isReleaseYearFilter, isDetailedTargetFish, isFieldType, isOwnedFilter]
   );
 
   return {

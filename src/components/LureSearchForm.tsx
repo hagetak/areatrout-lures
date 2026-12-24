@@ -1,5 +1,5 @@
 'use client';
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useState, useEffect } from 'react';
 import {
   Box,
   Checkbox,
@@ -12,6 +12,8 @@ import {
   Select,
   Typography,
   Button,
+  ButtonBase,
+  Collapse,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -37,6 +39,7 @@ import {
 import type { BrandListItem } from '../../lib/listData';
 import { mapFieldTypeToJapanese } from '../../lib/labels';
 import {
+  groupReleaseYearsByDecade,
   mapBodyMaterialToJapanese,
   mapBuoyancyToJapanese,
   mapCategoryToJapanese,
@@ -230,6 +233,36 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
       return '';
     }, [filters.selectedReleaseYears, filters.minReleaseYear, filters.maxReleaseYear]);
 
+    const releaseYearDecades = useMemo(
+      () => groupReleaseYearsByDecade(filters.constants.ALL_RELEASE_YEARS),
+      [filters.constants.ALL_RELEASE_YEARS]
+    );
+
+    // 最初は最新の年代だけを開く
+    const [expandedDecades, setExpandedDecades] = useState<string[]>(() =>
+      releaseYearDecades.length > 0 ? [releaseYearDecades[0].id] : []
+    );
+
+    // 選択中の年がある年代は開いておく
+    useEffect(() => {
+      if (filters.selectedReleaseYears.length === 0) return;
+      const ids = releaseYearDecades
+        .filter((g) => g.years.some((y) => filters.selectedReleaseYears.includes(y.year)))
+        .map((g) => g.id);
+      setExpandedDecades((prev) => {
+        const missing = ids.filter((id) => !prev.includes(id));
+        return missing.length > 0 ? [...prev, ...missing] : prev;
+      });
+    }, [filters.selectedReleaseYears, releaseYearDecades]);
+
+    const toggleDecade = useCallback((id: string) => {
+      setExpandedDecades((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    }, []);
+    const handleExpandAllDecades = useCallback(() => {
+      setExpandedDecades(releaseYearDecades.map((g) => g.id));
+    }, [releaseYearDecades]);
+    const handleCollapseAllDecades = useCallback(() => setExpandedDecades([]), []);
+
     const accordionStyle = {
       mt: 1,
       bgcolor: 'transparent',
@@ -344,7 +377,7 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
         <Divider />
 
         {/* 発売年フィルター (デフォルト展開) */}
-        {filters.constants.ALL_RELEASE_YEARS.length > 0 && (
+        {filters.constants.isReleaseYearFilterAvailable && filters.constants.ALL_RELEASE_YEARS.length > 0 && (
           <>
             <Accordion defaultExpanded sx={accordionStyle}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -419,22 +452,105 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
                     </FormControl>
                   </Box>
 
-                  {/* 年チップ（1クリック複数選択） */}
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-                    {filters.constants.ALL_RELEASE_YEARS.map(({ year, count }) => {
-                      const active = filters.selectedReleaseYears.includes(year);
-                      return (
-                        <Chip
-                          key={year}
-                          label={`${year}年 (${count})`}
+                  {/* 年代別に折りたたんだ年チップ（1クリック複数選択） */}
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 0.5 }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
+                        年代別に絞り込む
+                      </Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <Button
                           size="small"
-                          clickable
-                          color={active ? 'primary' : 'default'}
-                          variant={active ? 'filled' : 'outlined'}
-                          aria-pressed={active}
-                          onClick={() => handlers.toggleReleaseYear(year)}
-                          sx={{ fontWeight: active ? 700 : 500 }}
-                        />
+                          onClick={handleExpandAllDecades}
+                          sx={{ fontSize: '0.7rem', py: 0.2, px: 0.75, minWidth: 'auto' }}
+                        >
+                          すべて展開
+                        </Button>
+                        <Button
+                          size="small"
+                          onClick={handleCollapseAllDecades}
+                          sx={{ fontSize: '0.7rem', py: 0.2, px: 0.75, minWidth: 'auto' }}
+                        >
+                          すべて折りたたむ
+                        </Button>
+                      </Box>
+                    </Box>
+
+                    {releaseYearDecades.map((group) => {
+                      const isExpanded = expandedDecades.includes(group.id);
+                      const selectedInGroup = group.years.filter((y) =>
+                        filters.selectedReleaseYears.includes(y.year)
+                      ).length;
+                      return (
+                        <Box
+                          key={group.id}
+                          sx={{
+                            border: '1px solid',
+                            borderColor: isExpanded ? 'primary.light' : 'divider',
+                            borderRadius: 1.5,
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <ButtonBase
+                            onClick={() => toggleDecade(group.id)}
+                            aria-expanded={isExpanded}
+                            aria-controls={`release-year-decade-${group.id}`}
+                            sx={{
+                              width: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              py: 0.75,
+                              px: 1.25,
+                              bgcolor: isExpanded ? 'action.selected' : 'action.hover',
+                            }}
+                          >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                              <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                                {group.label}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                ({group.totalCount}件)
+                              </Typography>
+                              {selectedInGroup > 0 && (
+                                <Chip
+                                  label={`${selectedInGroup}年選択中`}
+                                  size="small"
+                                  color="primary"
+                                  sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700 }}
+                                />
+                              )}
+                            </Box>
+                            <ExpandMoreIcon
+                              fontSize="small"
+                              sx={{
+                                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.2s ease',
+                                color: 'text.secondary',
+                              }}
+                            />
+                          </ButtonBase>
+                          <Collapse in={isExpanded} timeout="auto" unmountOnExit id={`release-year-decade-${group.id}`}>
+                            <Box sx={{ p: 1, display: 'flex', flexWrap: 'wrap', gap: 0.75, bgcolor: 'background.paper' }}>
+                              {group.years.map(({ year, count }) => {
+                                const active = filters.selectedReleaseYears.includes(year);
+                                return (
+                                  <Chip
+                                    key={year}
+                                    label={`${year}年 (${count})`}
+                                    size="small"
+                                    clickable
+                                    color={active ? 'primary' : 'default'}
+                                    variant={active ? 'filled' : 'outlined'}
+                                    aria-pressed={active}
+                                    onClick={() => handlers.toggleReleaseYear(year)}
+                                    sx={{ fontWeight: active ? 700 : 500 }}
+                                  />
+                                );
+                              })}
+                            </Box>
+                          </Collapse>
+                        </Box>
                       );
                     })}
                   </Box>

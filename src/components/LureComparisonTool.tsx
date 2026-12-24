@@ -134,6 +134,7 @@ export const LureComparisonTool: React.FC<LureComparisonToolProps> = ({ lures, b
           brands={safeBrands}
           selectedTags={filters.selectedTags}
           onTagClick={handlers.toggleTag}
+          onResetFilters={handlers.resetAllFilters}
         />
       </Grid>
 

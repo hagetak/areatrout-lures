@@ -9,10 +9,12 @@ import {
   Collapse,
   IconButton,
   Chip,
+  Tooltip,
   styled,
 } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { LureTag } from '../../lib/types';
 import type { LureListItem, LureListVariation } from '../../lib/listData';
 import Link from 'next/link';
@@ -38,10 +40,9 @@ interface ExpandMoreProps {
   expand: boolean;
 }
 
-const ExpandMore = styled((props: ExpandMoreProps & { children: React.ReactNode }) => {
-  const { expand, ...other } = props;
-  return <IconButton {...other} />;
-})(({ theme, expand }) => ({
+const ExpandMore = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== 'expand',
+})<ExpandMoreProps>(({ theme, expand }) => ({
   transform: !expand ? 'rotate(0deg)' : 'rotate(180deg)',
   marginLeft: 'auto',
   transition: theme.transitions.create('transform', {
@@ -243,7 +244,31 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
                 onClick={handleExpandClick}
               >
                 <Typography variant="body2" component="div" sx={{ fontWeight: 700 }}>
-                  {matchedVariations ? '条件一致サイズ' : 'サイズ展開'}
+                  {matchedVariations ? (
+                    <Tooltip
+                      title="今の絞り込み条件（全長・自重・浮力など）に合うサイズだけを出しています"
+                      arrow
+                      placement="top"
+                      enterTouchDelay={50}
+                    >
+                      <Box
+                        component="span"
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 0.25,
+                          cursor: 'help',
+                          textDecoration: 'underline dotted',
+                          textUnderlineOffset: '3px',
+                        }}
+                      >
+                        条件一致サイズ
+                        <InfoOutlinedIcon sx={{ fontSize: '0.95rem', color: 'text.secondary' }} />
+                      </Box>
+                    </Tooltip>
+                  ) : (
+                    'サイズ展開'
+                  )}
                 </Typography>
                 <Typography variant="body2" sx={{ ml: 0.75, color: 'text.secondary' }}>
                   ({displayVariations.length}件)

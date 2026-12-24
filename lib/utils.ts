@@ -500,6 +500,59 @@ export const getReleaseYearCounts = (
     .map(([year, count]) => ({ year, count }));
 };
 
+/** 発売年フィルターを出すのに必要な「発売年があるルアー」の割合 */
+export const RELEASE_YEAR_FILTER_MIN_RATIO = 0.5;
+
+/**
+ * 発売年フィルターを出すか。発売年の入っているルアーが全体の RELEASE_YEAR_FILTER_MIN_RATIO 未満のあいだは、
+ * 選んでも大半のルアーが消えてしまうので出さない。
+ */
+export const isReleaseYearFilterAvailable = (
+  lures: readonly Pick<Lure, 'releaseDate' | 'releaseYear'>[],
+  minRatio: number = RELEASE_YEAR_FILTER_MIN_RATIO
+): boolean => {
+  if (lures.length === 0) return false;
+  const withYear = lures.filter((l) => getLureReleaseYear(l) !== null).length;
+  return withYear / lures.length >= minRatio;
+};
+
+export interface ReleaseYearGroup {
+  id: string;
+  label: string;
+  totalCount: number;
+  years: { year: number; count: number }[];
+}
+
+/**
+ * 発売年の件数を年代ごとにまとめる（2020年代・2010年代・2000年代・1990年代以前）。新しい年代が先。
+ */
+export const groupReleaseYearsByDecade = (
+  yearCounts: readonly { year: number; count: number }[]
+): ReleaseYearGroup[] => {
+  const groups = new Map<string, { label: string; order: number; years: { year: number; count: number }[] }>();
+  for (const item of yearCounts) {
+    const isOld = item.year < 2000;
+    const decade = Math.floor(item.year / 10) * 10;
+    const id = isOld ? 'pre-2000s' : `${decade}s`;
+    const label = isOld ? '1990年代以前' : `${decade}年代`;
+    const order = isOld ? 1990 : decade;
+    let group = groups.get(id);
+    if (!group) {
+      group = { label, order, years: [] };
+      groups.set(id, group);
+    }
+    group.years.push(item);
+  }
+  return Array.from(groups.entries())
+    .sort((a, b) => b[1].order - a[1].order)
+    .map(([id, { label, years }]) => ({
+      id,
+      label,
+      totalCount: years.reduce((sum, y) => sum + y.count, 0),
+      years,
+    }));
+};
+
 /**
  * Evaluates whether a lure matches the release year filter (selected exact years or min/max range).
  * When no year filter is active, lures without a known release year are included.
