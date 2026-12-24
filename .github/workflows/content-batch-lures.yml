@@ -99,10 +99,22 @@ jobs:
           RAKUTEN_AFFILIATE_ID: ${{ vars.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID }}
         run: pnpm exec tsx scripts/batch_enrich_lures.ts
 
+      - name: Check for generated changes
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain -- data/brands.json data/lures.json doc/brands.md doc/lures.md data/content public/images/brands public/images/lures scripts/.enrichment-meta.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "ℹ️ 変更差分がないため、テスト・ビルドおよび PR 作成をスキップします。"
+          fi
+
       - name: Verify Tests & Build
+        if: ${{ steps.changes.outputs.changed == 'true' }}
         run: pnpm test && pnpm run build
 
       - name: Create Pull Request
+        if: ${{ steps.changes.outputs.changed == 'true' }}
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
