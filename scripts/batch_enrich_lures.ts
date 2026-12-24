@@ -1356,6 +1356,428 @@ async function enrichLure(
   return mergedLure;
 }
 
+// --- 6.5 項目指定モード（--fields）: 空のスペックだけを、公式ページで確かめられた値で埋める ---
+
+export const ENRICHABLE_FIELDS = ['releaseYear', 'hookType', 'barbless', 'referencePriceJpy', 'colors'] as const;
+export type EnrichableField = (typeof ENRICHABLE_FIELDS)[number];
+
+/** `--fields releaseYear,hookType` / `--fields=...` / 環境変数 ENRICH_FIELDS から調べる項目を読む。指定が無ければ null */
+export function parseEnrichFields(argv: readonly string[], envValue?: string): EnrichableField[] | null {
+  let raw: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--fields') raw = argv[i + 1];
+    else if (arg.startsWith('--fields=')) raw = arg.slice('--fields='.length);
+  }
+  raw = raw ?? envValue;
+  if (raw === undefined || raw.trim() === '') return null;
+
+  const requested = raw.split(',').map((s) => s.trim()).filter(Boolean);
+  const unknown = requested.filter((f) => !(ENRICHABLE_FIELDS as readonly string[]).includes(f));
+  if (unknown.length > 0) {
+    throw new Error(`--fields に未対応の項目があります: ${unknown.join(', ')}（指定できる項目: ${ENRICHABLE_FIELDS.join(', ')}）`);
+  }
+  return Array.from(new Set(requested)) as EnrichableField[];
+}
+
+/** その項目がまだ空か */
+export function isFieldMissing(lure: Lure, field: EnrichableField): boolean {
+  switch (field) {
+    case 'releaseYear':
+      return !lure.releaseYear && !lure.releaseDate;
+    case 'hookType':
+      return !lure.hookType;
+    case 'barbless':
+      return typeof lure.barbless !== 'boolean';
+    case 'referencePriceJpy':
+      return !(typeof lure.referencePriceJpy === 'number' && lure.referencePriceJpy > 0);
+    case 'colors':
+      return !lure.colors || lure.colors.length === 0;
+  }
+}
+
+export function missingFieldsOf(lure: Lure, fields: readonly EnrichableField[]): EnrichableField[] {
+  return fields.filter((f) => isFieldMissing(lure, f));
+}
+
+/** 1 項目ぶんの調査結果。sourceUrl は値を確かめた公式ページ */
+interface FieldFinding<T> {
+  value?: T;
+  sourceUrl?: string;
+  sourceTitle?: string;
+}
+
+export interface FieldFindings {
+  releaseYear?: FieldFinding<number> & { releaseDate?: string };
+  hookType?: FieldFinding<string>;
+  barbless?: FieldFinding<boolean>;
+  referencePriceJpy?: FieldFinding<number>;
+  colors?: FieldFinding<{ name: string; code?: string; colorType: string }[]>;
+}
+
+export interface FieldReportRow {
+  slug: string;
+  lureName: string;
+  field: EnrichableField;
+  value: string;
+  sourceUrl: string;
+}
+
+export interface FieldRejection {
+  slug: string;
+  field: EnrichableField;
+  reason: string;
+}
+
+const hostOf = (url: string | undefined): string | undefined => {
+  if (!url) return undefined;
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return undefined;
+  }
+};
+
+const sameSite = (a: string, b: string): boolean => a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+
+/** メーカー公式サイト（brands.json の website と、ルアーの公式製品ページ）のホスト */
+export function officialHostsOf(lure: Lure, brand: Brand): string[] {
+  return [hostOf(brand.website), hostOf(lure.officialProductUrl)].filter((h): h is string => Boolean(h));
+}
+
+/**
+ * 出典として使ってよい URL か。
+ * - メーカー公式サイトのページであること
+ * - そのサイトを今回の Web 検索で実際に参照していること（モデルが URL を作っただけのものは使わない）
+ */
+export function isAcceptableSource(
+  sourceUrl: string | undefined,
+  officialHosts: readonly string[],
+  groundedSources: readonly ReferenceSource[]
+): boolean {
+  const host = hostOf(sourceUrl);
+  if (!sourceUrl || !host || !sourceUrl.startsWith('http') || isGroundingRedirectUrl(sourceUrl)) return false;
+  if (!officialHosts.some((h) => sameSite(host, h))) return false;
+  const groundedHosts = groundedSources.map((r) => hostOf(r.url)).filter((h): h is string => Boolean(h));
+  return groundedHosts.some((h) => sameSite(host, h));
+}
+
+const isValidYear = (y: unknown): y is number => typeof y === 'number' && Number.isInteger(y) && y >= 1950 && y <= 2100;
+
+/**
+ * 調査結果を、空の項目にだけ書き込む純粋関数。
+ * 出典が公式ページで確かめられないもの・値の形が不正なもの・すでに値がある項目は書き込まない。
+ * 書き込んだ値の出典は referenceSources に足す。
+ */
+export function applyFieldFindings(
+  lure: Lure,
+  brand: Brand,
+  fields: readonly EnrichableField[],
+  findings: FieldFindings,
+  groundedSources: readonly ReferenceSource[]
+): { lure: Lure; rows: FieldReportRow[]; rejections: FieldRejection[] } {
+  const next: Lure = { ...lure };
+  const rows: FieldReportRow[] = [];
+  const rejections: FieldRejection[] = [];
+  const addedSources: ReferenceSource[] = [];
+  const officialHosts = officialHostsOf(lure, brand);
+  const lureName = lure.nameJa || lure.name;
+
+  const reject = (field: EnrichableField, reason: string) => rejections.push({ slug: lure.slug, field, reason });
+  const accept = (field: EnrichableField, value: string, finding: FieldFinding<unknown>) => {
+    const url = finding.sourceUrl!.trim();
+    rows.push({ slug: lure.slug, lureName, field, value, sourceUrl: url });
+    addedSources.push({ title: finding.sourceTitle?.trim() || `${brand.name} 公式: ${lureName}`, url });
+  };
+
+  for (const field of fields) {
+    if (!isFieldMissing(lure, field)) continue;
+    const finding = findings[field] as FieldFinding<unknown> | undefined;
+    if (!finding || finding.value === undefined || finding.value === null) {
+      reject(field, '公式ページで確認できず');
+      continue;
+    }
+    if (!isAcceptableSource(finding.sourceUrl?.trim(), officialHosts, groundedSources)) {
+      reject(field, `出典が公式ページとして確認できない（${finding.sourceUrl || '出典なし'}）`);
+      continue;
+    }
+
+    switch (field) {
+      case 'releaseYear': {
+        const f = findings.releaseYear!;
+        const normalized = normalizeReleaseDate(f.releaseDate);
+        const year = normalized.releaseYear ?? f.value;
+        if (!isValidYear(year) || (isValidYear(f.value) && normalized.releaseYear && normalized.releaseYear !== f.value)) {
+          reject(field, `発売年が不正（${f.value} / ${f.releaseDate ?? '-'}）`);
+          break;
+        }
+        next.releaseYear = year;
+        if (normalized.releaseDate) next.releaseDate = normalized.releaseDate;
+        accept(field, normalized.releaseDate ?? String(year), f);
+        break;
+      }
+      case 'hookType': {
+        const v = findings.hookType!.value!;
+        if (!Object.hasOwn(HOOK_TYPE_LABELS, v)) {
+          reject(field, `フック種別が不正（${v}）`);
+          break;
+        }
+        next.hookType = v as Lure['hookType'];
+        accept(field, HOOK_TYPE_LABELS[v as keyof typeof HOOK_TYPE_LABELS], findings.hookType!);
+        break;
+      }
+      case 'barbless': {
+        const v = findings.barbless!.value;
+        if (typeof v !== 'boolean') {
+          reject(field, `バーブレスの値が不正（${String(v)}）`);
+          break;
+        }
+        next.barbless = v;
+        accept(field, v ? 'バーブレス' : 'バーブ付き', findings.barbless!);
+        break;
+      }
+      case 'referencePriceJpy': {
+        const v = findings.referencePriceJpy!.value;
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 100 || v > 50000) {
+          reject(field, `参考価格が不正（${String(v)}）`);
+          break;
+        }
+        next.referencePriceJpy = Math.round(v);
+        accept(field, `${Math.round(v).toLocaleString('ja-JP')}円`, findings.referencePriceJpy!);
+        break;
+      }
+      case 'colors': {
+        const raw = Array.isArray(findings.colors!.value) ? findings.colors!.value : [];
+        const colors = raw
+          .filter((c) => c && typeof c.name === 'string' && c.name.trim() && Object.hasOwn(COLOR_TYPE_LABELS, c.colorType))
+          .map((c) => ({
+            name: c.name.trim(),
+            ...(c.code?.trim() ? { code: c.code.trim() } : {}),
+            colorType: c.colorType as NonNullable<Lure['colors']>[number]['colorType'],
+          }));
+        if (colors.length === 0) {
+          reject(field, 'カラーが空、または種類が不正');
+          break;
+        }
+        next.colors = colors;
+        accept(field, `${colors.length}色`, findings.colors!);
+        break;
+      }
+    }
+  }
+
+  if (addedSources.length > 0) {
+    const merged = [...(lure.referenceSources || [])];
+    for (const src of addedSources) {
+      if (!merged.some((r) => r.url === src.url)) merged.push(src);
+    }
+    next.referenceSources = merged;
+    next.lastUpdatedAt = new Date().toISOString();
+  }
+
+  return { lure: next, rows, rejections };
+}
+
+const FIELD_LABELS: Record<EnrichableField, string> = {
+  releaseYear: '発売年',
+  hookType: 'フック種別',
+  barbless: 'バーブレス',
+  referencePriceJpy: '参考価格',
+  colors: 'カラー',
+};
+
+/** PR 本文に貼る「ルアー・項目・値・出典」の表 */
+export function formatFieldReport(rows: readonly FieldReportRow[]): string {
+  if (rows.length === 0) return '書き込んだ値はありません。';
+  const esc = (v: string) => v.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  return [
+    '| ルアー | 項目 | 値 | 出典 |',
+    '|---|---|---|---|',
+    ...rows.map((r) => `| ${esc(r.lureName)}（\`${r.slug}\`） | ${FIELD_LABELS[r.field]} | ${esc(r.value)} | ${esc(r.sourceUrl)} |`),
+  ].join('\n');
+}
+
+const findingSchema = (value: Schema, extra: Record<string, Schema> = {}): Schema => ({
+  type: Type.OBJECT,
+  properties: {
+    value,
+    ...extra,
+    sourceUrl: { type: Type.STRING, description: '値を確認したメーカー公式ページの URL（公式で確認できない場合は項目ごと省略）' },
+    sourceTitle: { type: Type.STRING, description: '出典ページのタイトル' },
+  },
+  required: ['value', 'sourceUrl'],
+});
+
+const FIELD_SCHEMAS: Record<EnrichableField, Schema> = {
+  releaseYear: findingSchema(
+    { type: Type.NUMBER, description: '発売年（YYYY）' },
+    { releaseDate: { type: Type.STRING, description: '発売日（YYYY-MM-DD または YYYY-MM。不明なら省略）' } }
+  ),
+  hookType: findingSchema({ type: Type.STRING, enum: enumOf(HOOK_TYPE_LABELS), description: '標準装備フックの種類' }),
+  barbless: findingSchema({ type: Type.BOOLEAN, description: '標準フックがバーブレスなら true、バーブ付きと明記されていれば false' }),
+  referencePriceJpy: findingSchema({ type: Type.NUMBER, description: '代表モデルのメーカー希望小売価格（税込・円）' }),
+  colors: findingSchema({
+    type: Type.ARRAY,
+    description: 'メーカー通常ラインナップの全色（限定色・釣具店オリジナルは除く）',
+    items: {
+      type: Type.OBJECT,
+      properties: {
+        name: { type: Type.STRING },
+        code: { type: Type.STRING },
+        colorType: { type: Type.STRING, enum: enumOf(COLOR_TYPE_LABELS) },
+      },
+      required: ['name', 'colorType'],
+    },
+  }),
+};
+
+function buildFieldsSchema(fields: readonly EnrichableField[]): Schema {
+  return {
+    type: Type.OBJECT,
+    properties: Object.fromEntries(fields.map((f) => [f, FIELD_SCHEMAS[f]])),
+  };
+}
+
+async function enrichLureFields(
+  ai: GoogleGenAI,
+  lure: Lure,
+  brand: Brand,
+  fields: readonly EnrichableField[]
+): Promise<{ lure: Lure; rows: FieldReportRow[]; rejections: FieldRejection[] }> {
+  const lureName = `${brand.name} ${lure.name}${lure.nameJa && lure.nameJa !== lure.name ? `（${lure.nameJa}）` : ''}`;
+  const officialHint = [lure.officialProductUrl, brand.website].filter(Boolean).join(' / ');
+  const fieldList = fields.map((f) => FIELD_LABELS[f]).join('・');
+  const rules = [
+    '制約:',
+    `- メーカー公式サイト（${officialHint || 'メーカー公式'}）のページで確認できた値だけを出力すること。釣具店・ブログ・SNS・通販サイトの情報は使わない。`,
+    '- 確認できない項目は推測せず、その項目ごと省略すること。',
+    '- sourceUrl には値を確認した公式ページの正規 URL を書くこと。',
+  ].join('\n');
+
+  const { data, referenceSources } = await generateGroundedStructuredData<FieldFindings>(ai, {
+    contextLabel: `Fields:${lure.slug}`,
+    singlePassPrompt: [
+      `エリアトラウトルアー「${lureName}」の次の項目を、メーカー公式ページで調べて指定スキーマの JSON を生成してください: ${fieldList}`,
+      rules,
+    ].join('\n'),
+    researchPrompt: `エリアトラウトルアー「${lureName}」のメーカー公式ページを探し、${fieldList}の公式記載と、そのページの URL を調べてください。`,
+    extractionPrompt: [`エリアトラウトルアー「${lureName}」の調査結果から、指定スキーマの JSON を生成してください。`, rules].join('\n'),
+    schema: buildFieldsSchema(fields),
+    maxOutputTokens: fields.includes('colors') ? 3072 : 1024,
+  });
+
+  // モデルが返した出典がリダイレクト URL のときは、実際のページに解決してから判定する
+  for (const field of fields) {
+    const finding = data[field] as FieldFinding<unknown> | undefined;
+    if (finding?.sourceUrl) finding.sourceUrl = await resolveOfficialUrl(finding.sourceUrl);
+  }
+
+  return applyFieldFindings(lure, brand, fields, data, referenceSources);
+}
+
+/** 項目指定モードの対象: TARGET_LURES があればそのルアー、無ければ指定項目のどれかが空のルアー（古い順） */
+export function selectFieldTargets(
+  lures: readonly Lure[],
+  brands: readonly Brand[],
+  fields: readonly EnrichableField[],
+  rawTargets: string,
+  maxItems: number
+): Lure[] {
+  const queries = rawTargets.split(',').map((s) => s.trim()).filter(Boolean);
+  const pool =
+    queries.length > 0
+      ? queries
+          .map(
+            (q) =>
+              lures.find((l) => l.slug === q || l.id === q) ||
+              findSameSeriesLureByQuery(q, [...lures], [...brands])
+          )
+          .filter((l): l is Lure => Boolean(l))
+      : [...lures].sort((a, b) => parseTimestampMs(a.lastUpdatedAt) - parseTimestampMs(b.lastUpdatedAt));
+  const unique = Array.from(new Map(pool.map((l) => [l.slug, l])).values());
+  return unique.filter((l) => missingFieldsOf(l, fields).length > 0).slice(0, maxItems);
+}
+
+async function runFieldsMode(fields: EnrichableField[], dryRun: boolean): Promise<void> {
+  const brandsData: { brands: Brand[] } = JSON.parse(fs.readFileSync(BRANDS_JSON, 'utf-8'));
+  const luresData: { lures: Lure[] } = JSON.parse(fs.readFileSync(LURES_JSON, 'utf-8'));
+  const rawLures = (process.env.TARGET_LURES || process.env.TARGET_PRODUCTS || '').trim();
+  const targets = selectFieldTargets(luresData.lures, brandsData.brands, fields, rawLures, resolveMaxItems(10));
+
+  console.log(`[mode=fields] 項目: ${fields.join(', ')} / 対象: ${targets.length}件`);
+  for (const l of targets) console.log(`  - ${l.slug}: ${missingFieldsOf(l, fields).join(', ')}`);
+
+  if (targets.length === 0) {
+    console.log('ℹ️ 指定項目が空のルアーはありませんでした。');
+    return;
+  }
+  if (dryRun) {
+    console.log('ℹ️ DRY_RUN=true のため、対象の表示のみで終了します（Gemini API は呼びません）。');
+    return;
+  }
+
+  const ai = createGenAiClient();
+  const rows: FieldReportRow[] = [];
+  const rejections: FieldRejection[] = [];
+  const failed: { slug: string; error: string }[] = [];
+
+  const CHUNK_SIZE = 3;
+  for (let i = 0; i < targets.length; i += CHUNK_SIZE) {
+    await Promise.all(
+      targets.slice(i, i + CHUNK_SIZE).map(async (target) => {
+        const brand = brandsData.brands.find((b) => b.id === target.brandId);
+        if (!brand) {
+          failed.push({ slug: target.slug, error: `メーカー ${target.brandId} が見つからない` });
+          return;
+        }
+        try {
+          const result = await enrichLureFields(ai, target, brand, missingFieldsOf(target, fields));
+          rows.push(...result.rows);
+          rejections.push(...result.rejections);
+          const idx = luresData.lures.findIndex((l) => l.slug === target.slug);
+          if (result.rows.length > 0 && idx >= 0) luresData.lures[idx] = result.lure;
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error(`❌ [Fields Failed] ${target.slug}: ${message}`);
+          failed.push({ slug: target.slug, error: message });
+        }
+      })
+    );
+  }
+
+  rows.sort((a, b) => a.slug.localeCompare(b.slug) || ENRICHABLE_FIELDS.indexOf(a.field) - ENRICHABLE_FIELDS.indexOf(b.field));
+  if (rows.length > 0) {
+    fs.writeFileSync(LURES_JSON, `${JSON.stringify(luresData, null, 2)}\n`, 'utf-8');
+    regenerateDocs(brandsData.brands, luresData.lures);
+  }
+
+  const report = [
+    `## 項目指定モードの結果（${fields.join(', ')}）`,
+    '',
+    formatFieldReport(rows),
+    ...(rejections.length > 0
+      ? ['', '### 書き込まなかった項目', '', ...rejections.map((r) => `- \`${r.slug}\` ${FIELD_LABELS[r.field]}: ${r.reason}`)]
+      : []),
+    ...(failed.length > 0 ? ['', '### 失敗', '', ...failed.map((f) => `- \`${f.slug}\`: ${f.error}`)] : []),
+  ].join('\n');
+  console.log(`\n${report}\n`);
+  // GitHub Actions ではジョブのサマリーにも出す（PR 本文に貼れるように）
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
+
+  logUsageSummary();
+  if (rows.length === 0 && failed.length === targets.length) {
+    throw new Error(`全件 (${failed.length}件) の処理に失敗しました。`);
+  }
+}
+
+function createGenAiClient(): GoogleGenAI {
+  if (USE_VERTEXAI) {
+    return new GoogleGenAI({ vertexai: true, project: GCP_PROJECT_ID, location: GCP_LOCATION });
+  }
+  // APIキー指定なしで初期化（環境変数等による暗黙の認証を期待）
+  return new GoogleGenAI();
+}
+
 // --- 7. ドキュメント再生成 ---
 
 
@@ -1425,8 +1847,14 @@ function filterAndSortByStaleness<T extends { lastUpdatedAt?: string }>(
 // --- 9. メイン実行処理 ---
 
 async function main() {
-  const mode = resolveBatchMode();
   const dryRun = process.env.DRY_RUN === 'true';
+  const fields = parseEnrichFields(process.argv.slice(2), process.env.ENRICH_FIELDS);
+  if (fields) {
+    await runFieldsMode(fields, dryRun);
+    return;
+  }
+
+  const mode = resolveBatchMode();
   const rawBrands = (process.env.TARGET_BRANDS || '').trim();
   const rawLures = (process.env.TARGET_LURES || process.env.TARGET_PRODUCTS || '').trim();
 
@@ -1552,17 +1980,7 @@ async function main() {
     );
   }
 
-  let ai: GoogleGenAI;
-  if (USE_VERTEXAI) {
-    ai = new GoogleGenAI({
-      vertexai: true,
-      project: GCP_PROJECT_ID,
-      location: GCP_LOCATION,
-    });
-  } else {
-    // APIキー指定なしで初期化（環境変数等による暗黙の認証を期待）
-    ai = new GoogleGenAI();
-  }
+  const ai = createGenAiClient();
 
   if (mode === 'discover') {
     const limit = resolveMaxItems(5);
@@ -1654,7 +2072,10 @@ async function main() {
   console.log(`✅ ${SITE_NAME} Batch completed!`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// 直接実行されたときだけ動かす（テストから関数を import しても API を呼ばない）
+if (process.argv[1]?.endsWith('batch_enrich_lures.ts')) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
