@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Brand, Lure, SearchItem } from './types';
+import { getBrandAliases, getLureAliases, toLooseSearchKey } from './searchAliases';
 import {
   formatReleaseDate,
   getEffectiveLureTags,
@@ -109,7 +110,24 @@ export function getSearchItems(): SearchItem[] {
   const items: SearchItem[] = [];
 
   for (const b of brands) {
-    const keywords = [b.name, b.nameJa, b.slug, b.id, ...(b.tags || [])].filter(Boolean) as string[];
+    const brandAliases = getBrandAliases(b.id);
+    const looseKeys = [
+      toLooseSearchKey(b.name),
+      b.nameJa ? toLooseSearchKey(b.nameJa) : '',
+      ...brandAliases.map(toLooseSearchKey),
+    ].filter(Boolean);
+
+    const rawKeywords = [
+      b.name,
+      b.nameJa,
+      b.slug,
+      b.id,
+      ...(b.tags || []),
+      ...brandAliases,
+      ...looseKeys,
+    ].filter(Boolean) as string[];
+    const keywords = Array.from(new Set(rawKeywords));
+
     items.push({
       id: `brand-${b.id}`,
       type: 'brand',
@@ -135,7 +153,14 @@ export function getSearchItems(): SearchItem[] {
     const releaseYear = getLureReleaseYear(l);
     const formattedRelease = formatReleaseDate(l.releaseDate, l.releaseYear);
 
-    const keywords = [
+    const lureAliases = getLureAliases(l.slug);
+    const looseKeys = [
+      toLooseSearchKey(l.name),
+      l.nameJa ? toLooseSearchKey(l.nameJa) : '',
+      ...lureAliases.map(toLooseSearchKey),
+    ].filter(Boolean);
+
+    const rawKeywords = [
       l.name,
       l.nameJa,
       l.slug,
@@ -156,7 +181,10 @@ export function getSearchItems(): SearchItem[] {
       ...variationNames,
       ...colorNames,
       ...effectiveTags,
+      ...lureAliases,
+      ...looseKeys,
     ].filter(Boolean) as string[];
+    const keywords = Array.from(new Set(rawKeywords));
 
     const subtitleParts = [
       brandName || undefined,
