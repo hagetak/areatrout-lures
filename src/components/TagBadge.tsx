@@ -13,6 +13,7 @@ import SetMealRoundedIcon from '@mui/icons-material/SetMealRounded';
 import PhishingRoundedIcon from '@mui/icons-material/PhishingRounded';
 import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded';
 import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
+import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
 
 interface TagVisualStyle {
   color: string;
@@ -95,6 +96,22 @@ const TAG_STYLE_MAP: Record<string, TagVisualStyle> = {
     activeText: '#FFFFFF',
     border: '#A3E635',
     icon: <PhishingRoundedIcon sx={{ fontSize: 14 }} />,
+  },
+  シングルバーブレス標準: {
+    color: '#15803D',
+    bgTint: '#DCFCE7',
+    bgActive: '#16A34A',
+    activeText: '#FFFFFF',
+    border: '#86EFAC',
+    icon: <PhishingRoundedIcon sx={{ fontSize: 14 }} />,
+  },
+  標準フック不明: {
+    color: '#64748B',
+    bgTint: '#F1F5F9',
+    bgActive: '#475569',
+    activeText: '#FFFFFF',
+    border: '#CBD5E1',
+    icon: <HelpOutlineRoundedIcon sx={{ fontSize: 14 }} />,
   },
   コスパ優秀: {
     color: '#166534',

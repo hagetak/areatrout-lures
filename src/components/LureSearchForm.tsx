@@ -26,7 +26,6 @@ import { RangeSlider } from './RangeSlider';
 import {
   BodyMaterial,
   BuoyancyType,
-  HookType,
   LureCategory,
   LureColorType,
   RetrieveStyle,
@@ -40,7 +39,6 @@ import {
   mapBuoyancyToJapanese,
   mapCategoryToJapanese,
   mapColorTypeToJapanese,
-  mapHookTypeToJapanese,
   mapPriceRangeToJapanese,
   mapRetrieveStyleToJapanese,
   mapSwimRangeToJapanese,
@@ -193,11 +191,6 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
       () =>
         new Map(filters.constants.ALL_COLOR_TYPES.map((c) => [c, mapColorTypeToJapanese(c)])),
       [filters.constants.ALL_COLOR_TYPES]
-    );
-    const hookTypeMap = useMemo(
-      () =>
-        new Map(filters.constants.ALL_HOOK_TYPES.map((h) => [h, mapHookTypeToJapanese(h)])),
-      [filters.constants.ALL_HOOK_TYPES]
     );
     const priceRangeMap = useMemo(
       () =>
@@ -584,18 +577,70 @@ export const LureSearchForm: React.FC<LureSearchFormProps> = React.memo(
         {/* フック仕様（オプトイン） */}
         <Accordion defaultExpanded={false} sx={accordionStyle}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-              標準フック仕様（指定なし＝すべて）
-            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                pr: 1,
+              }}
+            >
+              <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                標準フック仕様（シングル・バーブレス）
+              </Typography>
+              {(filters.singleHookOnly || filters.barblessOnly) && (
+                <Typography
+                  variant="caption"
+                  color="primary.main"
+                  sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+                >
+                  {[
+                    filters.singleHookOnly ? 'シングル標準' : null,
+                    filters.barblessOnly ? 'バーブレス' : null,
+                  ]
+                    .filter(Boolean)
+                    .join('・')}
+                </Typography>
+              )}
+            </Box>
           </AccordionSummary>
           <AccordionDetails sx={accordionDetailsStyle}>
-            <MultiSelectFilter
-              items={filters.constants.ALL_HOOK_TYPES}
-              selectedItems={filters.selectedHookTypes}
-              onSelectionChange={(sel) => handlers.setSelectedHookTypes(sel as HookType[])}
-              itemMap={hookTypeMap}
-              hideBulkButtons
-            />
+            <Box sx={{ py: 0.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                管理釣り場のレギュレーションに合わせた標準フック仕様で絞り込めます。
+              </Typography>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={filters.singleHookOnly}
+                    onChange={(e) => handlers.setSingleHookOnly(e.target.checked)}
+                    size="small"
+                    color="primary"
+                  />
+                }
+                label={
+                  <Typography variant="body2" sx={{ fontWeight: filters.singleHookOnly ? 700 : 400 }}>
+                    シングル標準
+                  </Typography>
+                }
+              />
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={filters.barblessOnly}
+                    onChange={(e) => handlers.setBarblessOnly(e.target.checked)}
+                    size="small"
+                    color="primary"
+                  />
+                }
+                label={
+                  <Typography variant="body2" sx={{ fontWeight: filters.barblessOnly ? 700 : 400 }}>
+                    バーブレス（メーカー明記）
+                  </Typography>
+                }
+              />
+            </Box>
           </AccordionDetails>
         </Accordion>
 

@@ -35,6 +35,7 @@ export type LureListItem = Pick<
   | 'lipType'
   | 'swimRange'
   | 'hookType'
+  | 'barbless'
   | 'retrieveStyle'
   | 'releaseDate'
   | 'releaseYear'
@@ -94,13 +95,20 @@ export function toLureListItem(lure: Lure, brandName: string): LureListItem {
   if (lure.lipType) item.lipType = lure.lipType;
   if (lure.swimRange) item.swimRange = lure.swimRange;
   if (lure.hookType) item.hookType = lure.hookType;
+  if (lure.barbless !== undefined) item.barbless = lure.barbless;
   if (lure.retrieveStyle) item.retrieveStyle = lure.retrieveStyle;
   if (lure.releaseDate) item.releaseDate = lure.releaseDate;
   if (lure.releaseYear) item.releaseYear = lure.releaseYear;
   if (lure.image) item.image = lure.image;
   if (lure.imageSourceUrl) item.imageSourceUrl = lure.imageSourceUrl;
   if (lure.officialProductUrl) item.officialProductUrl = lure.officialProductUrl;
-  if (lure.tags) item.tags = lure.tags;
+  const tags = lure.tags ? [...lure.tags] : [];
+  if (lure.barbless && !tags.includes('シングルバーブレス標準')) {
+    tags.push('シングルバーブレス標準');
+  } else if (!lure.hookType && !tags.includes('標準フック不明')) {
+    tags.push('標準フック不明');
+  }
+  if (tags.length > 0) item.tags = tags;
   if (lure.colors?.length) item.colorTypes = Array.from(new Set(lure.colors.map((c) => c.colorType)));
   return item;
 }

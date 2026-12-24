@@ -8,13 +8,22 @@ import { useTodayDate } from '../hooks/useTodayDate';
 import { TagBadge } from './TagBadge';
 
 interface LureTagListProps {
-  lure: Pick<Lure, 'tags' | 'releaseDate' | 'releaseYear'>;
+  lure: Pick<Lure, 'tags' | 'releaseDate' | 'releaseYear'> & {
+    hookType?: Lure['hookType'];
+    barbless?: boolean;
+  };
   size?: 'compact' | 'medium';
 }
 
 export const LureTagList: React.FC<LureTagListProps> = ({ lure, size = 'medium' }) => {
   const today = useTodayDate();
-  const effectiveTags = getEffectiveLureTags(lure, today);
+  const effectiveTags = [...getEffectiveLureTags(lure, today)];
+
+  if (lure.barbless && !effectiveTags.includes('シングルバーブレス標準')) {
+    effectiveTags.push('シングルバーブレス標準');
+  } else if (!lure.hookType && !effectiveTags.includes('標準フック不明')) {
+    effectiveTags.push('標準フック不明');
+  }
 
   if (effectiveTags.length === 0) {
     return null;
