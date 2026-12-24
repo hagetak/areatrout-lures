@@ -4,6 +4,7 @@ import robots from './robots';
 import sitemap from './sitemap';
 import { GET as getSearchIndex } from './search-index.json/route';
 import { getAllBrands, getAllLures, getListedBrands, getSearchItems } from '@/lib/data';
+import { hasLurePageContent } from '@/lib/content';
 import { toValidDate } from '@/lib/sitemap';
 import { SITE_URL } from '@/lib/utils';
 
@@ -16,7 +17,7 @@ describe('app/robots.ts', () => {
 });
 
 describe('app/sitemap.ts', () => {
-  test('固定ページ・全ルアー・掲載対象メーカーのみを重複なく末尾スラッシュ付きで出力する', () => {
+  test('固定ページ・本文ありルアー・掲載対象メーカーのみを重複なく末尾スラッシュ付きで出力する', () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
 
@@ -54,10 +55,15 @@ describe('app/sitemap.ts', () => {
       assert.ok(urls.includes(`${SITE_URL}${staticPath}`), `固定ページが不足: ${staticPath}`);
     }
 
-    // 全ルアーが含まれる
+    // 本文のあるルアーのみ含まれ、本文のないルアーは除外される
     const lures = getAllLures();
     for (const l of lures) {
-      assert.ok(urls.includes(`${SITE_URL}/lures/${l.slug}/`), `ルアーが不足: ${l.slug}`);
+      const lureUrl = `${SITE_URL}/lures/${l.slug}/`;
+      if (hasLurePageContent(l.slug)) {
+        assert.ok(urls.includes(lureUrl), `本文ありルアーが不足: ${l.slug}`);
+      } else {
+        assert.ok(!urls.includes(lureUrl), `本文なしルアーが含まれている: ${l.slug}`);
+      }
     }
 
     // ルアー1件以上のメーカーのみ含まれ、0件のメーカーは除外される

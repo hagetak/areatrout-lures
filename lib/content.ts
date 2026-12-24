@@ -83,6 +83,19 @@ export function getBrandPageContent(slug: string): BrandPageContent | null {
   return raw === null ? null : normalizeBrandPageContent(raw);
 }
 
+export function hasLurePageContent(slug: string): boolean {
+  if (!SAFE_SLUG.test(slug)) return false;
+  return fs.existsSync(path.join(CONTENT_DIR, 'lures', `${slug}.json`));
+}
+
+export function hasBrandPageContent(slug: string): boolean {
+  if (!SAFE_SLUG.test(slug)) return false;
+  return fs.existsSync(path.join(CONTENT_DIR, 'brands', `${slug}.json`));
+}
+
+export const hasLureContent = hasLurePageContent;
+export const hasBrandContent = hasBrandPageContent;
+
 export function getContentFilePath(section: 'lures' | 'brands', slug: string): string {
   return path.join(CONTENT_DIR, section, `${slug}.json`);
 }

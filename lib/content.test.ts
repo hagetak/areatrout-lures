@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {
   getBrandPageContent,
   getLurePageContent,
+  hasBrandPageContent,
+  hasLurePageContent,
   normalizeBrandPageContent,
   normalizeLurePageContent,
   splitParagraphs,
@@ -76,5 +78,33 @@ describe('get*PageContent', () => {
     for (const f of fs.readdirSync(path.join(dir, 'brands')).filter((n) => n.endsWith('.json'))) {
       assert.ok(brandSlugs.has(f.replace(/\.json$/, '')), `対応するメーカーが無い本文: brands/${f}`);
     }
+  });
+});
+
+describe('has*PageContent', () => {
+  test('不正なスラッグ（パストラバーサル等）は false', () => {
+    assert.equal(hasLurePageContent('../lures'), false);
+    assert.equal(hasLurePageContent('Smith D'), false);
+    assert.equal(hasBrandPageContent('../../package'), false);
+  });
+
+  test('存在しないスラッグは false', () => {
+    assert.equal(hasLurePageContent('does-not-exist'), false);
+    assert.equal(hasBrandPageContent('does-not-exist'), false);
+  });
+
+  test('本文ファイルが存在する場合は true を返し、削除後は false に戻る', () => {
+    const dummySlug = 'test-temp-lure-sample';
+    const filePath = path.join(process.cwd(), 'data', 'content', 'lures', `${dummySlug}.json`);
+    try {
+      assert.equal(hasLurePageContent(dummySlug), false);
+      fs.writeFileSync(filePath, JSON.stringify({ overviewParagraph: 'テスト' }), 'utf8');
+      assert.equal(hasLurePageContent(dummySlug), true);
+    } finally {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+    assert.equal(hasLurePageContent(dummySlug), false);
   });
 });
