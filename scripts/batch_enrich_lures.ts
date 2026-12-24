@@ -1101,7 +1101,7 @@ function mergeVariations(
 ): LureVariation[] {
   const existingMap = new Map((existing || []).map((v) => [v.name.toLowerCase(), v]));
 
-  return incoming.map((v) => {
+  const merged = incoming.map((v) => {
     const prev = existingMap.get(v.name.toLowerCase());
     const officialLink =
       sanitizeOfficialUrl(v.officialLink) ||
@@ -1146,7 +1146,7 @@ function mergeVariations(
   });
 
   // バリエーションの順序を安定させる（ウェイト昇順 > 全長昇順 > 名前昇順）
-  return merged.sort((a, b) => {
+  return merged.sort((a: LureVariation, b: LureVariation) => {
     if (a.weightG !== b.weightG) return a.weightG - b.weightG;
     const lenA = a.lengthMm ?? 0;
     const lenB = b.lengthMm ?? 0;
