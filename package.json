@@ -28,7 +28,8 @@
     "images:optimize": "tsx scripts/optimize_images.ts",
     "sync:affiliates": "tsx --env-file-if-exists=.env.local scripts/sync_affiliates.ts",
     "catalog": "tsx scripts/catalog.ts",
-    "check:seo": "tsx scripts/check_seo_duplicates.ts"
+    "check:seo": "tsx scripts/check_seo_duplicates.ts",
+    "check:launch": "tsx --env-file-if-exists=.env.local scripts/check_launch.ts"
   },
   "devDependencies": {
     "@google/genai": "^3.7.0",
