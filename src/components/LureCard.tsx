@@ -32,6 +32,7 @@ import {
 import { resolveAmazonUrl, resolveRakutenUrl, AFFILIATE_LINK_REL, EXTERNAL_LINK_REL } from '../../lib/affiliate';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { AddToBoxButton } from './AddToBoxButton';
+import { OwnerBadges } from './OwnerBadges';
 
 interface ExpandMoreProps {
   expand: boolean;
@@ -179,6 +180,12 @@ export const LureCard: React.FC<LureCardProps> = React.memo(
               </Typography>
             )}
           </Typography>
+
+          {lure.owner && (
+            <Box sx={{ mt: 0.5 }}>
+              <OwnerBadges owner={lure.owner} />
+            </Box>
+          )}
 
           {/* スペック要約チップ */}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, my: 0.75 }}>

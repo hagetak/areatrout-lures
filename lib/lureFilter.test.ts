@@ -16,6 +16,7 @@ import {
   isFieldTypeAvailable,
   filterAndSortLures,
   type LureFilterCriteria,
+  isOwnedFilterAvailable,
 } from './lureFilter';
 import type { BrandListItem, LureListItem } from './listData';
 import { toLureListItem } from './listData';
@@ -337,6 +338,22 @@ describe('エリア向けの絞り込み', () => {
     const testLures = [...all, barblessSpoon];
     const res = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ singleHookOnly: true }));
     assert.deepEqual(res.map((l) => l.id).sort(), ['barbless-spoon', SPOON.id].sort());
+  });
+
+  test('ownedOnly: true のとき、管理人所持のルアーのみに絞り込める', () => {
+    const ownedSpoon: LureListItem = { ...SPOON, id: 'owned-spoon', slug: 'owned-spoon', owner: { owned: true } };
+    const favoriteOnly: LureListItem = { ...SPOON, id: 'fav-spoon', slug: 'fav-spoon', owner: { favorite: true } };
+    const testLures = [...all, ownedSpoon, favoriteOnly];
+    const res = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ ownedOnly: true }));
+    assert.deepEqual(res.map((l) => l.id), ['owned-spoon']);
+    const off = filterAndSortLures(testLures, BRAND_PRICE_MAP, createCriteria({ ownedOnly: false }));
+    assert.equal(off.length, testLures.length);
+  });
+
+  test('isOwnedFilterAvailable は管理人所持が1件以上あるときだけ true', () => {
+    assert.equal(isOwnedFilterAvailable(all), false);
+    assert.equal(isOwnedFilterAvailable([...all, { ...SPOON, id: 'o', slug: 'o', owner: { favorite: true } }]), false);
+    assert.equal(isOwnedFilterAvailable([...all, { ...SPOON, id: 'o', slug: 'o', owner: { owned: true } }]), true);
   });
 
   test('barblessOnly: true のとき、バーブレス明記のルアーのみに絞り込める', () => {
