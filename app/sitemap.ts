@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
-import { getAllLures, getListedBrands } from '@/lib/data';
+import { getAllBrands, getAllLures, getListedBrands } from '@/lib/data';
+import { toLureListItems } from '@/lib/listData';
 import { hasLurePageContent } from '@/lib/content';
+import { getScenariosWithMinLures } from '@/lib/scenarios';
 import { toValidDate } from '@/lib/sitemap';
 import { SITE_URL } from '@/lib/utils';
 
@@ -47,6 +49,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  // 該当が5件以上のシチュエーションページのみ sitemap に掲載する
+  const allBrands = getAllBrands();
+  const lureListItems = toLureListItems(allLures, allBrands);
+  const availableScenarios = getScenariosWithMinLures(lureListItems, allBrands);
+  const scenarios: MetadataRoute.Sitemap = availableScenarios.map((scenario) => ({
+    url: `${SITE_URL}/scenarios/${scenario.id}/`,
+    lastModified: luresListLastMod,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
+
   return [
     {
       url: `${SITE_URL}/`,
@@ -86,5 +99,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...lures,
     ...brands,
+    ...scenarios,
   ];
 }

@@ -1,4 +1,19 @@
 import type { LureCategory, RetrieveStyle, SwimRange } from './types';
+import type { BrandListItem, LureListItem } from './listData';
+import { CATEGORY_LABELS } from './labels';
+import {
+  ALL_CATEGORIES,
+  LENGTH_DEFAULT,
+  WEIGHT_DEFAULT,
+  filterAndSortLures,
+  type FilteredLure,
+} from './lureFilter';
+
+/**
+ * 静的ページを生成するための最小該当ルアー件数。
+ * 該当件数がこれ未満のシナリオは薄いコンテンツになるため専用ページを生成しない。
+ */
+export const MIN_SCENARIO_LURES = 5;
 
 /**
  * 「シチュエーションから探す」のプリセット。
@@ -65,4 +80,86 @@ export const SCENARIOS: readonly Scenario[] = [
 
 export function findScenario(id: string | null | undefined): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);
+}
+
+/**
+ * 指定したシナリオの絞り込み条件に合致するルアーを取得する。
+ */
+export function getLuresForScenario(
+  scenario: Scenario,
+  allLures: readonly LureListItem[],
+  allBrands: readonly Pick<BrandListItem, 'id' | 'priceRange'>[]
+): FilteredLure[] {
+  const priceMap = new Map(allBrands.map((b) => [b.id, b.priceRange]));
+
+  return filterAndSortLures(allLures, priceMap, {
+    selectedBrands: allBrands.map((b) => b.id),
+    allBrandsCount: allBrands.length,
+    selectedBuoyancies: ['floating', 'suspending', 'slow-sinking', 'sinking', 'heavy-sinking'],
+    selectedMaterials: ['metal', 'plastic', 'balsa', 'wood', 'resin'],
+    selectedCategories: scenario.categories ?? ALL_CATEGORIES,
+    selectedTargetFish: [],
+    selectedSwimRanges: scenario.swimRanges ?? [],
+    selectedRetrieveStyles: scenario.retrieveStyles ?? [],
+    selectedPriceRanges: ['entry', 'mid', 'high', 'premium'],
+    selectedReleaseYears: [],
+    minReleaseYear: null,
+    maxReleaseYear: null,
+    selectedTags: [],
+    lengthRange: LENGTH_DEFAULT,
+    weightRange: scenario.weightRange ?? WEIGHT_DEFAULT,
+    sortBy: 'recommended',
+    today: new Date(),
+  });
+}
+
+/**
+ * 該当ルアーが指定件数（デフォルト5件）以上ある、静的ページ生成対象のシナリオ一覧を返す。
+ */
+export function getScenariosWithMinLures(
+  allLures: readonly LureListItem[],
+  allBrands: readonly Pick<BrandListItem, 'id' | 'priceRange'>[],
+  minCount: number = MIN_SCENARIO_LURES
+): Scenario[] {
+  return SCENARIOS.filter((scenario) => {
+    const matched = getLuresForScenario(scenario, allLures, allBrands);
+    return matched.length >= minCount;
+  });
+}
+
+export interface ScenarioLuresByCategory {
+  category: LureCategory;
+  categoryLabel: string;
+  lures: FilteredLure[];
+}
+
+/**
+ * シナリオ該当ルアーを種類（カテゴリ）ごとにグループ化して返す。
+ * カテゴリの並び順は ALL_CATEGORIES（スプーン・クランク・ミノー・バイブ・ボトム・トップ・その他）に従う。
+ */
+export function groupScenarioLuresByCategory(
+  lures: readonly FilteredLure[]
+): ScenarioLuresByCategory[] {
+  const map = new Map<LureCategory, FilteredLure[]>();
+  for (const lure of lures) {
+    const list = map.get(lure.category);
+    if (list) {
+      list.push(lure);
+    } else {
+      map.set(lure.category, [lure]);
+    }
+  }
+
+  const result: ScenarioLuresByCategory[] = [];
+  for (const category of ALL_CATEGORIES) {
+    const categoryLures = map.get(category);
+    if (categoryLures && categoryLures.length > 0) {
+      result.push({
+        category,
+        categoryLabel: CATEGORY_LABELS[category] ?? category,
+        lures: categoryLures,
+      });
+    }
+  }
+  return result;
 }
