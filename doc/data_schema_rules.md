@@ -74,6 +74,7 @@ export type ActionType = 'wobbling' | 'rolling' | 'wobble-roll' | 'wiggle' | 'da
 export type LipType = 'standard' | 'short' | 'long' | 'deep' | 'lipless';
 export type WeightSystem = 'fixed' | 'moving' | 'tungsten-fixed' | 'tungsten-moving';
 export type SwimRange = 'surface' | 'shallow' | 'mid' | 'deep' | 'bottom'; // 得意な泳層
+export type FieldType = 'pond' | 'stream'; // 推奨・対応釣り場タイプ（ポンド/ストリーム）
 export type RetrieveStyle = 'steady' | 'dead-slow' | 'twitch' | 'stop-and-go' | 'lift-fall' | 'bottom-bump' | 'drift';
 export type HookType = 'single' | 'double' | 'treble' | 'hookless';
 export type LureColorType = 'metallic' | 'appeal' | 'natural' | 'dark' | 'pellet' | 'glow' | 'other';
@@ -114,6 +115,7 @@ export interface Lure {
   lipType?: LipType;
   weightSystem?: WeightSystem;
   swimRange?: SwimRange[];
+  fieldType?: FieldType[]; // 釣り場タイプ（ポンド/ストリーム）。メーカー明記時のみ
   retrieveStyle?: RetrieveStyle[];
   hookType?: HookType;
   barbless?: boolean;      // 標準フックがバーブレスと公式に明記されている場合のみ true
@@ -142,6 +144,7 @@ export interface Lure {
   - シリーズ内で浮力が混在する場合（例: `30F` と `30SS`）は、各 `variation.buoyancy` に個別の浮力を設定する。
   - 名前・コンセプトが別製品として売られている派生モデル（例: `MARSHAL` と `MARSHAL Tournament`、`鱒玄人` と `鱒玄人 LOKI`）は別エントリとして登録する。
 - **カラー (`colors`)**: メーカー通常ラインナップの全色を、公式のカラー名・コードのまま記録する（タックルボックス機能で色を選ぶため、代表色だけにしない）。`colorType` は色名からの大まかな系統分類。
+- **釣り場タイプ (`fieldType`)**: ポンド型エリア（`pond`）またはストリーム型エリア（`stream`）の向き不向き・対応。メーカーが公式に明記している場合のみ設定し、推測では設定しない（空配列や未設定のままにする）。
 - **対象魚 (`targetFish`)**: 基本は `rainbow`。イロモノ（`iwana` / `yamame` / `brown` / `tiger`）は、公式説明や評判でイロモノ向けと明記されている場合だけ付ける。ミノーは得意な操作（`retrieveStyle` の `twitch` / `stop-and-go` 等）も必ず埋める（比較ツールの「ミノーイング・イロモノ」はこの2項目で絞り込む）。
 - **フック (`hookType` / `barbless`)**: 多くの管理釣り場が「シングル・バーブレス」をルールにしているため重要な項目。公式に明記がある場合のみ記載する。
 - **タグ (`tags`)**: 検索サポート（クイックフィルター）およびカード・詳細ページのバッジ用。

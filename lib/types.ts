@@ -44,6 +44,9 @@ export type WeightSystem =
 /** 主に攻める泳層（レンジ） */
 export type SwimRange = 'surface' | 'shallow' | 'mid' | 'deep' | 'bottom';
 
+/** 釣り場の種類（ポンド・ストリーム）。メーカーが明記している場合のみ設定 */
+export type FieldType = 'pond' | 'stream';
+
 export type RetrieveStyle =
   | 'steady'
   | 'dead-slow'
@@ -146,6 +149,7 @@ export interface Lure {
   lipType?: LipType;
   weightSystem?: WeightSystem;
   swimRange?: SwimRange[];
+  fieldType?: FieldType[]; // 釣り場タイプ（ポンド/ストリーム）。メーカーが明記している場合のみ設定
   retrieveStyle?: RetrieveStyle[];
   hookType?: HookType;
   barbless?: boolean; // 標準フックがバーブレスの場合 true（メーカーが明記している場合のみ）
