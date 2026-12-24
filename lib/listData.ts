@@ -32,6 +32,7 @@ export type LureListItem = Pick<
   | 'buoyancy'
   | 'bodyMaterial'
   | 'targetFish'
+  | 'fieldType'
   | 'lipType'
   | 'swimRange'
   | 'hookType'
@@ -92,6 +93,7 @@ export function toLureListItem(lure: Lure, brandName: string): LureListItem {
     variations: lure.variations.map((v) => toListVariation(lure, v, brandName)),
   };
   if (lure.nameJa) item.nameJa = lure.nameJa;
+  if (lure.fieldType && lure.fieldType.length > 0) item.fieldType = lure.fieldType;
   if (lure.lipType) item.lipType = lure.lipType;
   if (lure.swimRange) item.swimRange = lure.swimRange;
   if (lure.hookType) item.hookType = lure.hookType;

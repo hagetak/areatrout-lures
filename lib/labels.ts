@@ -2,6 +2,7 @@ import {
   ActionType,
   BodyMaterial,
   BuoyancyType,
+  FieldType,
   HookType,
   LipType,
   LureCategory,
@@ -112,6 +113,15 @@ export const SWIM_RANGE_LABELS = {
   deep: '深場（ディープ）',
   bottom: 'ボトム',
 } as const satisfies Record<SwimRange, string>;
+
+export const FIELD_TYPE_LABELS = {
+  pond: 'ポンド向き',
+  stream: 'ストリーム向き',
+} as const satisfies Record<FieldType, string>;
+
+export function mapFieldTypeToJapanese(fieldType: FieldType): string {
+  return labelOf(FIELD_TYPE_LABELS, fieldType);
+}
 
 export const RETRIEVE_STYLE_LABELS = {
   steady: 'ただ巻き',
