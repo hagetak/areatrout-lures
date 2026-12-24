@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Box, Typography, Button, Paper, Chip, Stack } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
 const HERO_PILLARS = [
   'スプーン・クランク・ミノー・バイブを横断比較',
@@ -121,8 +122,28 @@ export const HeroSection: React.FC = () => {
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1.5}
-          sx={{ justifyContent: 'center', alignItems: 'center', mb: 3 }}
+          sx={{ justifyContent: 'center', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1.5 }}
         >
+          <Button
+            component={Link}
+            href="/diagnosis/"
+            variant="contained"
+            size="large"
+            startIcon={<AutoAwesomeIcon />}
+            sx={{
+              bgcolor: '#FFD166',
+              color: '#0E2240',
+              px: { xs: 2.5, sm: 3 },
+              py: 1.2,
+              fontWeight: 700,
+              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.18)',
+              '&:hover': {
+                bgcolor: '#FFE082',
+              },
+            }}
+          >
+            4問で選ぶ今日の1本
+          </Button>
           <Button
             variant="contained"
             size="large"
@@ -131,7 +152,7 @@ export const HeroSection: React.FC = () => {
             sx={{
               bgcolor: '#FFFFFF',
               color: '#14365F',
-              px: 3.5,
+              px: { xs: 2.5, sm: 3 },
               py: 1.2,
               fontWeight: 700,
               boxShadow: '0 6px 18px rgba(0, 0, 0, 0.18)',
@@ -151,7 +172,7 @@ export const HeroSection: React.FC = () => {
             sx={{
               color: '#EEF4FF',
               borderColor: 'rgba(238, 244, 255, 0.45)',
-              px: 3,
+              px: { xs: 2.5, sm: 2.8 },
               py: 1.2,
               fontWeight: 600,
               '&:hover': {

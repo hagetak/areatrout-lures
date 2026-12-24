@@ -243,7 +243,32 @@ export function diagnoseTopLures(
 
   scored.sort((a, b) => b.score - a.score || (b.lure.releaseYear || 0) - (a.lure.releaseYear || 0));
 
-  return scored.slice(0, limit).map((item, index) => ({
+  // 結果の3本（limit本）が同じ種類だけにならないよう、偏る場合は2本目以降に別の種類を混ぜる
+  const maxPerCategory = Math.max(1, limit - 1);
+  const selected: (typeof scored)[number][] = [];
+  const categoryCounts = new Map<string, number>();
+
+  for (const item of scored) {
+    const cat = item.lure.category;
+    const count = categoryCounts.get(cat) || 0;
+    if (count < maxPerCategory) {
+      selected.push(item);
+      categoryCounts.set(cat, count + 1);
+      if (selected.length >= limit) break;
+    }
+  }
+
+  // 候補の種類数が少なくlimitに満たない場合は、残りの上位候補から補充する
+  if (selected.length < limit) {
+    for (const item of scored) {
+      if (!selected.includes(item)) {
+        selected.push(item);
+        if (selected.length >= limit) break;
+      }
+    }
+  }
+
+  return selected.slice(0, limit).map((item, index) => ({
     ...item,
     rank: index + 1,
   }));
