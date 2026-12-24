@@ -7,39 +7,58 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const buildDate = new Date();
+  const allLures = getAllLures();
+  const listedBrands = getListedBrands();
 
-  const lures: MetadataRoute.Sitemap = getAllLures()
-    .map((lure) => ({
-      url: `${SITE_URL}/lures/${lure.slug}/`,
-      lastModified: toValidDate(lure.lastUpdatedAt) ?? buildDate,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    }));
+  // 一覧ページ・トップページの lastModified は、配下のルアー・メーカーの最新更新日時にそろえる
+  // （ビルドのたびに日時が変わると、中身が同じでも更新ありと伝えてしまうため）
+  const latestTime = (values: (string | undefined)[]): number | undefined => {
+    const times = values
+      .map((v) => toValidDate(v)?.getTime())
+      .filter((t): t is number => typeof t === 'number');
+    return times.length > 0 ? Math.max(...times) : undefined;
+  };
+  const latestLureTime = latestTime(allLures.map((l) => l.lastUpdatedAt));
+  const latestBrandTime = latestTime(listedBrands.map((b) => b.lastUpdatedAt));
+  const latestOverallTime =
+    latestLureTime !== undefined || latestBrandTime !== undefined
+      ? Math.max(latestLureTime ?? 0, latestBrandTime ?? 0)
+      : undefined;
 
-  const brands: MetadataRoute.Sitemap = getListedBrands()
-    .map((brand) => ({
-      url: `${SITE_URL}/brands/${brand.slug}/`,
-      lastModified: toValidDate(brand.lastUpdatedAt) ?? buildDate,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    }));
+  const rootLastMod = latestOverallTime !== undefined ? new Date(latestOverallTime) : buildDate;
+  const luresListLastMod = latestLureTime !== undefined ? new Date(latestLureTime) : buildDate;
+  const brandsListLastMod = latestBrandTime !== undefined ? new Date(latestBrandTime) : buildDate;
+
+  const lures: MetadataRoute.Sitemap = allLures.map((lure) => ({
+    url: `${SITE_URL}/lures/${lure.slug}/`,
+    lastModified: toValidDate(lure.lastUpdatedAt) ?? buildDate,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  const brands: MetadataRoute.Sitemap = listedBrands.map((brand) => ({
+    url: `${SITE_URL}/brands/${brand.slug}/`,
+    lastModified: toValidDate(brand.lastUpdatedAt) ?? buildDate,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
 
   return [
     {
       url: `${SITE_URL}/`,
-      lastModified: buildDate,
+      lastModified: rootLastMod,
       changeFrequency: 'daily',
       priority: 1,
     },
     {
       url: `${SITE_URL}/brands/`,
-      lastModified: buildDate,
+      lastModified: brandsListLastMod,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/lures/`,
-      lastModified: buildDate,
+      lastModified: luresListLastMod,
       changeFrequency: 'weekly',
       priority: 0.9,
     },

@@ -6,7 +6,7 @@ import { BrandArticle, References } from '@/src/components/PageArticle';
 import { JsonLd } from '@/src/components/JsonLd';
 import { getAllBrands, getBrandBySlug, getBrandLureCount, getLuresByBrandId } from '@/lib/data';
 import { getBrandPageContent } from '@/lib/content';
-import { buildFaqJsonLd } from '@/lib/jsonld';
+import { buildFaqJsonLd, generateBrandLuresItemListJsonLd } from '@/lib/jsonld';
 import { buildPageMetadata } from '@/lib/seo';
 import { SITE_NAME, generateBrandJsonLd } from '@/lib/utils';
 
@@ -37,11 +37,13 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   const lures = getLuresByBrandId(brand.id);
   const content = getBrandPageContent(brand.slug);
   const faqJsonLd = content ? buildFaqJsonLd(content.faqs) : null;
+  const brandLuresJsonLd = lures.length > 0 ? generateBrandLuresItemListJsonLd(brand, lures) : null;
   const displayName = brand.nameJa && brand.nameJa !== brand.name ? `${brand.name}（${brand.nameJa}）` : brand.name;
 
   return (
     <Box>
       <JsonLd data={generateBrandJsonLd(brand)} />
+      {brandLuresJsonLd && <JsonLd data={brandLuresJsonLd} />}
       {faqJsonLd && <JsonLd data={faqJsonLd} />}
       <BrandPageLayout brand={brand} lures={lures}>
         {content && <BrandArticle brandName={displayName} content={content} />}

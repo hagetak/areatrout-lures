@@ -58,7 +58,31 @@ export const getLureAllBuoyancies = (lure: Lure): BuoyancyType[] => {
   return Array.from(set);
 };
 
-export const generateLureJsonLd = (lure: Lure, brand: Brand): Record<string, unknown> | null => {
+/**
+ * 数値の配列から schema.org の QuantitativeValue を作る。1種類なら value、幅があれば minValue / maxValue。
+ */
+const buildQuantitativeValue = (
+  values: number[],
+  unitCode: string,
+  unitText: string
+): Record<string, unknown> | null => {
+  const finite = values.filter((n) => Number.isFinite(n) && n > 0);
+  if (finite.length === 0) return null;
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
+  return {
+    '@type': 'QuantitativeValue',
+    ...(min === max ? { value: min } : { minValue: min, maxValue: max }),
+    unitCode,
+    unitText,
+  };
+};
+
+export const generateLureJsonLd = (
+  lure: Lure,
+  brand: Brand,
+  relatedLures?: readonly Lure[]
+): Record<string, unknown> | null => {
   const variationPrices = (lure.variations || [])
     .map((v) => v.priceJpy)
     .filter((p): p is number => typeof p === 'number' && p > 0);
@@ -88,18 +112,47 @@ export const generateLureJsonLd = (lure: Lure, brand: Brand): Record<string, unk
     url: `${SITE_URL}/lures/${lure.slug}/`,
   };
 
+  // エリア用ルアーは自重(g)が主スペック。全長はスプーン等で非公表のことがあるため、あるときだけ出す
+  const variations = lure.variations || [];
+  const weight = buildQuantitativeValue(
+    variations.map((v) => v.weightG),
+    'GRM',
+    'g'
+  );
+  const length = buildQuantitativeValue(
+    variations.map((v) => v.lengthMm).filter((n): n is number => typeof n === 'number'),
+    'MMT',
+    'mm'
+  );
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: lure.nameJa || lure.name,
+    url: `${SITE_URL}/lures/${lure.slug}/`,
     image: lure.image ? `${SITE_URL}${lure.image}` : `${SITE_URL}/images/placeholder.png`,
     description: `${brand.nameJa || brand.name}のエリアトラウト用${mapCategoryToJapanese(lure.category)}「${lure.nameJa || lure.name}」。${formatWeightRange(lure.variations)}・${mapBuoyancyToJapanese(lure.buoyancy)}・${mapBodyMaterialToJapanese(lure.bodyMaterial)}製。${lure.targetFish.map(mapTargetFishToJapanese).join('・')}狙いに対応。`,
+    sku: lure.slug,
+    category: `エリアトラウト用${mapCategoryToJapanese(lure.category)}`,
+    material: mapBodyMaterialToJapanese(lure.bodyMaterial),
+    ...(weight ? { weight } : {}),
+    ...(length ? { additionalProperty: [{ ...length, '@type': 'PropertyValue', name: '全長' }] } : {}),
     ...(isoReleaseDate ? { releaseDate: isoReleaseDate } : {}),
     brand: {
       '@type': 'Brand',
       name: brand.nameJa || brand.name,
+      url: `${SITE_URL}/brands/${brand.slug}/`,
     },
     offers,
+    ...(relatedLures && relatedLures.length > 0
+      ? {
+          isRelatedTo: relatedLures.map((r) => ({
+            '@type': 'Product',
+            name: r.nameJa || r.name,
+            url: `${SITE_URL}/lures/${r.slug}/`,
+          })),
+        }
+      : {}),
   };
 };
 
