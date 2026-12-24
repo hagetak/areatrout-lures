@@ -13,6 +13,7 @@
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | Variable | 任意 | AdSense タグ（`ca-pub-...`） | AdSense 管理画面 |
 | `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` | Variable | 任意 | Amazon リンクの `tag=`（ビルド時とバッチの両方で使用） | Amazon アソシエイト |
 | `NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID` | Variable | 任意 | 楽天アフィリエイト ID（ビルド時とバッチの両方で使用） | 楽天アフィリエイト |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Variable | 任意 | Cloudflare Web Analytics のビーコン。空ならスクリプトを出さない。購入リンクのクリック数は、GA4 か Cloudflare Zaraz を入れたときだけ送られる（Web Analytics 単体ではクリックを数えられない） | Cloudflare ダッシュボード > Web Analytics > サイトを追加 > JS スニペットの `token` |
 | `NEXT_PUBLIC_CONTACT_FORM_URL` | Variable | 任意 | お問い合わせ（Google フォーム） | Google フォーム |
 | `RAKUTEN_REFERER` | Variable | 任意 | 楽天 API の Referer（未設定なら `NEXT_PUBLIC_SITE_URL/`） | 楽天アプリに登録した URL |
 | `GCP_PROJECT_ID` | Variable | ✅（AI 機能） | Gemini を使うワークフローすべて（video-* / agent-* / content-*。Vertex AI） | [doc/short-video.md](short-video.md) |

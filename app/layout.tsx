@@ -6,8 +6,14 @@ import ThemeRegistry from '@/src/components/ThemeRegistry';
 import { Header } from '@/src/components/Header';
 import { Footer } from '@/src/components/Footer';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/utils';
+import { AnalyticsListener } from '@/src/components/AnalyticsListener';
 
 const ADSENSE_CLIENT_ID = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '').trim();
+
+/** Cloudflare Web Analytics のトークン。空ならビーコンを読み込まない */
+export function getCloudflareBeaconToken(): string {
+  return (process.env.NEXT_PUBLIC_CF_BEACON_TOKEN || '').trim();
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,6 +38,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const cfBeaconToken = getCloudflareBeaconToken();
+
   return (
     <html lang="ja">
       <body>
@@ -43,6 +51,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             crossOrigin="anonymous"
           />
         ) : null}
+        {cfBeaconToken ? (
+          <Script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+          />
+        ) : null}
+        <AnalyticsListener />
         <ThemeRegistry>
           <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Header />
