@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -73,6 +74,15 @@ import {
   unreadWords,
   VIDEO_FORMATS,
   wrapTelop,
+  checkPreGenerationGates,
+  checkDifficultWordReadings,
+  checkAssetUsage,
+  checkDataStatNumberFields,
+  checkVisualNarrationMatch,
+  isForbiddenSoloAsset,
+  type GlossaryTerm,
+  DIFFICULT_READING_WORDS,
+  unreadDifficultWords,
 } from './shortVideo';
 
 const ATTACH = 'https://github.com/user-attachments/assets/0f1e2d3c-1111-2222-3333-444455556666';
@@ -423,7 +433,7 @@ describe('shortVideo', () => {
   });
 
   test('toSpeech rewrites lure units/symbols and kanji ranges; toSsml escapes XML and inserts pauses', () => {
-    assert.equal(toSpeech('50mm・4.5g、潜行0.3〜0.8m、水深60cm、比率22%'), '50ミリ・4.5グラム、潜行0.3から0.8メートル、水深60センチ、比率22パーセント');
+    assert.equal(toSpeech('50mm・4.5g、潜行0.3〜0.8m、水深60cm、比率22%'), '50ミリ・4点5グラム、潜行0点3から0点8メートル、水深60センチ、比率22パーセント');
     assert.equal(toSpeech('三〜五グラムの定番'), '三から五グラムの定番');
     const readings = buildReadings([
       { term: 'HS', reading: 'ヘビーシンキング' },
@@ -923,5 +933,48 @@ describe('shortVideo', () => {
     assert.match(formatted, /全面背景/);
     assert.match(formatted, /中央カード表示/);
     assert.equal(describeVideoAssets([]), '（なし）');
+  });
+
+  test('小数の重さは「てん」と読ませる', () => {
+    assert.equal(toSpeech('1.6gのスプーン'), '1点6グラムのスプーン');
+    assert.equal(toSpeech('0.8g〜1.2g'), '0点8グラムから1点2グラム');
+    assert.equal(toSpeech('2.2g / 3.5g'), '2点2グラム / 3点5グラム');
+    assert.equal(toSpeech('25mmと30mm'), '25ミリと30ミリ', '整数はそのまま');
+  });
+
+  test('エリアの難読語は、すべて読み辞書で読みに直る', () => {
+    const terms = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/video-glossary.json'), 'utf8')).terms as GlossaryTerm[];
+    const text = DIFFICULT_READING_WORDS.join('、');
+    assert.deepEqual(unreadDifficultWords(text), [...DIFFICULT_READING_WORDS], '辞書なしでは全部指摘される');
+    assert.deepEqual(unreadDifficultWords(text, terms), [], '辞書があれば指摘されない');
+    assert.equal(toSpeech('管釣りで放流魚を狙う', buildReadings(terms)).includes('管釣り'), false);
+  });
+
+  test('生成前ゲート: 読み辞書にない難読語・ロゴ素材・数の混同・カードと話の不一致を指摘する', () => {
+    const page = { kind: 'page' as const, path: '/' };
+    const plan = (scenes: ShortVideoPlan['scenes']) => ({ scenes });
+    assert.deepEqual(checkPreGenerationGates(plan([{ source: page, line: '1点6グラムで中層を通す' }])), []);
+    assert.match(checkDifficultWordReadings(plan([{ source: page, line: '魚影が濃い日は' }])).join(), /魚影/);
+    assert.deepEqual(
+      checkDifficultWordReadings(plan([{ source: page, line: '魚影が濃い日は' }]), [['魚影', 'ぎょえい']]),
+      [],
+      '読みを指定すれば指摘しない'
+    );
+    assert.equal(isForbiddenSoloAsset('/images/brands/forest.png'), true);
+    assert.equal(isForbiddenSoloAsset('/images/lures/forest-miu-logo.png'), true);
+    assert.equal(isForbiddenSoloAsset('/images/lures/forest-miu.webp'), false);
+    assert.match(
+      checkAssetUsage(plan([{ source: { kind: 'media', url: '/images/brands/forest.png' }, line: 'x' }])).join(),
+      /ロゴかパッケージ/
+    );
+    assert.match(checkDataStatNumberFields(plan([{ source: page, line: 'モデル数とカラー展開を合算すると120本' }])).join(), /混ぜている/);
+    const dataStat = (footnote?: string) =>
+      plan([{ source: { kind: 'card', card: { template: 'data-stat', title: 't', value: '12', unit: '本', ...(footnote ? { footnote } : {}) } as never }, line: 'スプーンは12本' }]);
+    assert.match(checkDataStatNumberFields(dataStat()).join(), /出典がない/);
+    assert.deepEqual(checkDataStatNumberFields(dataStat('図鑑の掲載モデル数を集計')), []);
+    const vsDepth = (line: string) =>
+      plan([{ source: { kind: 'card', card: { template: 'vs-depth', leftLabel: 'A', rightLabel: 'B' } as never }, line }]);
+    assert.match(checkVisualNarrationMatch(vsDepth('今日は晴れ')).join(), /vs-depth/);
+    assert.deepEqual(checkVisualNarrationMatch(vsDepth('沈む速さが違う')), []);
   });
 });

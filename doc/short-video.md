@@ -92,7 +92,12 @@ YouTube Shorts・TikTok・Instagram Reels 共通で 20〜25 秒（95〜140文字
 
 ### 音声・読み上げ・BGM・SE
 
-- **読み上げ（SSML）**: `toSpeech()` で単位・記号（`50mm` → `50ミリ`、`4.5g` → `4.5グラム`、`0.5〜1.0m` → `0.5から1.0メートル`）と用語集（`data/video-glossary.json` + 全メーカー和名 + Issue/コメントの `読み: A=B`）を適用し、`toSsml()` で句読点に自然な間を入れて Cloud TTS に渡す
+- **動画にする前のチェック（`checkPreGenerationGates`）**: 台本の採点のたびに、次の4つを機械的に確かめ、指摘があれば書き直す
+  - 読み辞書: 読み間違えやすい漢字の語（`DIFFICULT_READING_WORDS`。泳層・釣果・放流・魚影など）が、用語集にも台本の readings にもないまま使われていないか
+  - 素材: ルアーの製品画像だけを使い、ブランドのロゴやパッケージの画像を単独で使っていないか（使っていれば素材から外す）
+  - 数: 別々に数えた数（モデル数と重さ・カラーの展開数など）を混ぜていないか、data-stat カードの footnote に何を数えた数かがあるか
+  - 映像と話: vs-depth・range-fit カードのビートで、ナレーションがそのカードの話題（浮力・泳層・重さなど）に触れているか
+- **読み上げ（SSML）**: `toSpeech()` で単位・記号・小数点（`50mm` → `50ミリ`、`1.6g` → `1点6グラム`、`0.5〜1.0m` → `0点5から1点0メートル`）と用語集（`data/video-glossary.json` + 全メーカー和名 + Issue/コメントの `読み: A=B`）を適用し、`toSsml()` で句読点に自然な間を入れて Cloud TTS に渡す
 - **BGM**: プリセット4曲（`assets/bgm/`）から選択。ナレーションに合わせて自動で音量を下げるサイドチェーンダッキング（`sidechaincompress`）＋中盤の無音ブレイク時は一時ミュート＋ `-14 LUFS` 正規化（`loudnorm`）
 - **SE（効果音）**: `assets/se/` に 4 種のミニマル音源（`impact` / `whoosh` / `click` / `decide`）を同梱。既定オフ（`VIDEO_ENABLE_SE=true` で有効化）
 

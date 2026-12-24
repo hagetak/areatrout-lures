@@ -24,6 +24,7 @@ import {
   buildReadings,
   cardEscalationFeedback,
   checkPlanLength,
+  checkPreGenerationGates,
   critiquePassed,
   critiqueToFeedback,
   decide,
@@ -254,6 +255,8 @@ async function buildVideo(
   if (plan.scenes.length === 0) throw new Error('ビートがありません（ナレーションのある行が必要です）');
   const lengthIssues = checkPlanLength(plan, closingOf(issue.closing)?.text);
   if (lengthIssues.length > 0) notes.push(`尺・構成の目安から外れています（${lengthIssues.join(' / ')}）`);
+  const gateIssues = checkPreGenerationGates(plan, { readings: [...glossary(), ...ctx.issueReadings, ...(plan.readings ?? [])] });
+  if (gateIssues.length > 0) notes.push(`動画にする前のチェックで指摘があります（${gateIssues.join(' / ')}）`);
 
   console.log(`  素材を用意しています（${round} 本目）`);
   const before = new Set(ctx.veoGenerated);
@@ -347,7 +350,8 @@ async function main() {
     (asIs ||
       (onlyCommands(comments) &&
         checkPlanLength(stored.plan, requiredClosing).length === 0 &&
-        sitePageIssues(stored.plan).length === 0))
+        sitePageIssues(stored.plan).length === 0 &&
+        checkPreGenerationGates(stored.plan, { readings: [...glossary(), ...issueReadings, ...(stored.plan.readings ?? [])] }).length === 0))
       ? stored
       : undefined;
   if (stored && !checked) console.log('  チェック済みの台本はありますが、コメントの指示・前回の結果・尺の指摘があるため、書き直します');
@@ -366,7 +370,8 @@ async function main() {
     for (let round = 1; ; round++) {
       const crit = await critiqueScript(plan, catalog.text);
       quality.script.push(crit);
-      const structuralIssues = asIs ? [] : [...checkPlanLength(plan, requiredClosing), ...sitePageIssues(plan)];
+      const gateIssues = checkPreGenerationGates(plan, { readings: [...glossary(), ...issueReadings, ...(plan.readings ?? [])] });
+      const structuralIssues = asIs ? [] : [...checkPlanLength(plan, requiredClosing), ...sitePageIssues(plan), ...gateIssues];
       console.log(`  台本 ${round} 回目: ${crit.total}/100 事実の指摘 ${crit.factIssues.length} 件 / 必須の修正 ${crit.mustFix.length + structuralIssues.length} 件`);
       if (asIs || critiquePassed(crit, structuralIssues) || round >= MAX_SCRIPT_ROUNDS) break;
       const prevChanges = review.changes;
