@@ -86,6 +86,7 @@ jobs:
           ARTICLE_FORBIDDEN_TERMS: ${{ secrets.ARTICLE_FORBIDDEN_TERMS }}
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GCP_LOCATION: ${{ vars.CONTENT_GEMINI_LOCATION || 'global' }}
+          GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || 'flex' }}  # Flex PayGo（半額・応答は遅め）。標準に戻すならリポジトリ変数 GEMINI_SERVICE_TIER=standard
           BATCH_MODE: ${{ inputs.mode }}
           TARGET_BRANDS: ${{ inputs.brands }}
           TARGET_LURES: ${{ inputs.lures }}

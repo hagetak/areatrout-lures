@@ -1,4 +1,5 @@
 import { GoogleGenAI, Type, Schema, ThinkingLevel } from '@google/genai';
+import { createVertexGemini, flexSummary, tokenCostFactor } from '../lib/geminiFlex';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
@@ -310,7 +311,7 @@ function logUsageSummary(): void {
   const rates = getModelRatesUsdPer1M(GEMINI_MODEL);
   const inputCostUsd = (usageStats.promptTokens / 1_000_000) * rates.input;
   const outputCostUsd = ((usageStats.outputTokens + usageStats.thoughtTokens) / 1_000_000) * rates.output;
-  const totalUsd = inputCostUsd + outputCostUsd;
+  const totalUsd = (inputCostUsd + outputCostUsd) * tokenCostFactor();
   const totalJpy = totalUsd * 155;
 
   const backendLabel = USE_VERTEXAI
@@ -323,6 +324,7 @@ function logUsageSummary(): void {
     `Tokens: input=${usageStats.promptTokens.toLocaleString()}, output=${usageStats.outputTokens.toLocaleString()}, thoughts=${usageStats.thoughtTokens.toLocaleString()}`
   );
   console.log(`Google Searchクエリ数: ${usageStats.searchQueries}`);
+  if (flexSummary()) console.log(flexSummary());
   console.log(`概算トークン費用: $${totalUsd.toFixed(4)} (約 ¥${totalJpy.toFixed(2)})`);
 }
 
@@ -1975,7 +1977,7 @@ async function runFieldsMode(fields: EnrichableField[], dryRun: boolean): Promis
 
 function createGenAiClient(): GoogleGenAI {
   if (USE_VERTEXAI) {
-    return new GoogleGenAI({ vertexai: true, project: GCP_PROJECT_ID, location: GCP_LOCATION });
+    return createVertexGemini({ project: GCP_PROJECT_ID, location: GCP_LOCATION });
   }
   // APIキー指定なしで初期化（環境変数等による暗黙の認証を期待）
   return new GoogleGenAI();

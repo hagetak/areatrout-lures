@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import { GoogleAuth } from 'google-auth-library';
 import { GoogleGenAI } from '@google/genai';
 import { GCS_BUCKET, GEMINI_LOCATION, MAX_MEDIA_BYTES, PROJECT_ID, VEO_LOCATION } from './config';
+import { createVertexGemini } from '../../lib/geminiFlex';
 
 let authClient: Awaited<ReturnType<GoogleAuth['getClient']>> | undefined;
 export async function gcp() {
@@ -15,7 +16,7 @@ export async function gcp() {
 
 let textAi: GoogleGenAI | undefined;
 let veoAi: GoogleGenAI | undefined;
-export const gemini = () => (textAi ??= new GoogleGenAI({ vertexai: true, project: PROJECT_ID, location: GEMINI_LOCATION }));
+export const gemini = () => (textAi ??= createVertexGemini({ project: PROJECT_ID, location: GEMINI_LOCATION }));
 export const veo = () => (veoAi ??= new GoogleGenAI({ vertexai: true, project: PROJECT_ID, location: VEO_LOCATION }));
 
 const objectUrl = (bucket: string, name: string) => `https://storage.googleapis.com/storage/v1/b/${bucket}/o/${encodeURIComponent(name)}`;
